@@ -1373,6 +1373,8 @@ const owaPoses={
  plate:[472,41,43,9],raise:[472,49,48,9],bite:[472,49,49,9],satisfied:[472,43,37,9,0,-12],
  gather:[431,50,54,12],inhale:[454,50,46,8,0,-32],roar:[428,50,69,11,0,9],shout:[386,50,87,13,0,22]
 };
+// Scale the artwork around the feet. Match coordinates and hit detection stay in world units.
+function fighterScale(id){return id==='rappy' ? 0.91 : 1}
 const rappyFrames={
  idle:[453,50,56,13],ready:[413,51,66,16],crouch:[308,51,62,22],run1:[389,50,65,15,24],
  jab:[425,40,45,14],slap:[421,41,44,15],fan:[451,51,53,21],toss:[419,44,44,14],
@@ -1735,7 +1737,7 @@ function superBanner(p,alpha){
  for(let j=0;j<10;j++)rect(c,'#ffffff5c',14-(t*220+j*51)%90,10+j*12,210,2);
  const key=s.look==='owa'?'roar':'idle';
  const [h,anchor,fx,fy,lift=0]=registration[s.look][key];
- const png=art[s.look][key],w=h*png.width/png.height,zoom=s.look==='tusk'?.83+.09*t:1.87+.23*t;
+ const png=art[s.look][key],w=h*png.width/png.height,zoom=(s.look==='tusk'?.83+.09*t:1.87+.23*t)*fighterScale(s.look);
  c.translate(110+t*14,66);c.scale(zoom,zoom);
  c.translate(w*(anchor-fx)/100,h*(1-fy/100)+lift);
  drawSprite(c,s.look,key,s,side);
@@ -2207,7 +2209,8 @@ function drawBody(p,alpha,time){
  c.translate(0,-pose.y);
  // Face the opponent without squeezing the entire body.
  const facing=pose.turn<0?-1:1;
- c.scale(facing,1);
+ const scale=fighterScale(s.look);
+ c.scale(facing*scale,scale);
  if(techniques[p.move]?.super)glow(c,0,-237,266,color+'88');
  if(match.phase!=='result'&&p.barrier>0){
   c.save();c.globalAlpha=Math.min(1,p.shieldTime/15);c.strokeStyle='#91efff';
@@ -2310,7 +2313,8 @@ function previewCel(){
  const g=$('lineup').getContext('2d');
  g.clearRect(0,0,1152,552);
  roster.forEach((s,i)=>{
-  g.save();g.translate(i?870:282,523);g.scale(i?-1:1,1);
+  g.save();g.translate(i?870:282,523);
+  const scale=fighterScale(s.look);g.scale(i?-scale:scale,scale);
   drawSprite(g,s.look,registration[s.look][poseList.value]?poseList.value:'idle',s,i?-1:1);
   g.restore();
  });
@@ -2636,7 +2640,7 @@ function makeCards(){
   const g=btn.firstChild.getContext('2d'),img=art[f.look].idle;
   const [h,anchor,fx,fy]=registration[f.look].idle;
   const w=h*img.width/img.height;
-  const zoom=f.look==='tusk'?1.03:1.99;
+  const zoom=(f.look==='tusk'?1.03:1.99)*fighterScale(f.look);
   g.translate(142,91);g.scale(zoom,zoom);
   g.translate(w*(anchor-fx)/100,h*(1-fy/100));
   drawSprite(g,f.look,'idle',f);
@@ -2671,7 +2675,8 @@ function drawSelection(){
  rect(c,'#00212780',0,0,1600,900);
  rect(c,grad(c,0,900,'#001014bf','#03191705','#001115fa'),0,0,1600,900);
  roster.forEach((f,i)=>{
-  c.save();c.translate(i?1328:272,613);c.scale(i?-1:1,1);
+  const scale=fighterScale(f.look);
+  c.save();c.translate(i?1328:272,613);c.scale(i?-scale:scale,scale);
   c.fillStyle='#03041b9a';c.beginPath();c.ellipse(0,2,151,15,0,0,TAU);c.fill();
   const key=['julz','rappy'].includes(f.look)?'idle':loopCel(['idle','idle','ready','low','low','ready'],clock+i*27,94);
   drawSprite(c,f.look,key,f,i?-1:1);c.restore();
@@ -2736,7 +2741,7 @@ function drawTitle(){
   const f=fighters.find(v=>v.look===look);
   const key=look==='julz'?'ready':'idle';
   const direction=i?-1:1;
-  const scale=look==='tusk'?1.13:1.24;
+  const scale=(look==='tusk'?1.13:1.24)*fighterScale(look);
   c.save();c.translate(i?1301:299,749);c.scale(direction*scale,scale);
   c.fillStyle='#091a2b';c.beginPath();c.ellipse(0,0,look==='owa'?184:160,15,0,0,TAU);c.fill();
   drawSprite(c,look,key,f,direction);
@@ -2993,6 +2998,7 @@ function initGuide(){
   for(const [key,name,seq,pose,desc,value=techniques[key].damage] of list){
    const row=document.createElement('article'), image=document.createElement('img');
    image.src=art[id][pose].src;image.alt='';
+   if(id==='rappy')image.style.padding='5px';
    const type=seq.startsWith('guard')?'Guard + skill':act[seq];
    const buttons=seq.split(' ').map(k=>'<kbd>'+map[k]+'</kbd>').join(seq.startsWith('guard')?' + ':' ');
    row.innerHTML='<div class="guideDetail"><div class="guideLine"><h3>'+name+'</h3><span>'+(typeof value==='number'?value+' DMG':value)+'</span></div><p>'+desc+'</p></div><div class="guideKeys">'+(combos?'':'<small>'+type+'</small>')+'<div>'+buttons+'</div></div>';
@@ -3014,6 +3020,7 @@ function initGuide(){
   g.style.setProperty('--tone',f.color);
   Array.from(pick.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
   $('guideArt').src=art[f.look].idle.src;
+  $('guideArt').style.transform='scale('+fighterScale(f.look)+')';
   $('guideNumber').textContent=String(i+1).padStart(2,'0');
   $('guideName').textContent=f.name;
   $('guideRole').textContent=f.role;
