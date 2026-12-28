@@ -244,7 +244,7 @@ button:focus-visible{outline:.2cqw solid white;outline-offset:.15cqw}
 }
 
 
-dialog:has(>#setup:not([hidden])),dialog:has(>#broadcast:not([hidden])){max-height:94dvh}
+dialog:has(>#setup:not([hidden])),dialog:has(>#mapDetails:not([hidden])),dialog:has(>#broadcast:not([hidden])){max-height:94dvh}
 .venueList{display:grid;grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,.65vw,10px)}
 .bgBox .venueList button{padding:0;display:flex;flex-direction:column;gap:0;background:#051d23;color:#bbd3d6;border:1px solid #31535c;font:clamp(12px,2.9vw,18px) Ring;text-transform:uppercase;overflow:hidden;margin:0}
 .bgBox .venueList button[aria-pressed=true]{border-color:#5bffde;color:#062121;background:#5bffde}
@@ -534,6 +534,46 @@ nav button{white-space:nowrap}
  #selectActions #start{font-size:5.2cqw;width:39%;height:12.4cqw}
 }
 
+/* Map selection shares the live stage renderer and the fighter screen's navigation. */
+#mapScreen,.choosing.mapPick #selectScreen{display:none}
+.choosing.mapPick #mapScreen{display:block;position:absolute;inset:0;text-align:center;text-transform:uppercase;font:1.5cqw Ring;background:linear-gradient(#020918ec 0%,#020918b0 16%,#0106180a 32%,#01061119 42%,#031020da 62%,#020a17 90%)}
+#mapScreen h1,#mapScreen h2{margin:0;position:absolute;text-shadow:0 .27cqw #03101f;letter-spacing:-.025em}
+#mapScreen h1{top:9%;width:100%;font:italic 4cqw/1 Ring}
+#mapScreen em{color:#54ffdd}
+#mapPair{position:absolute;top:17.4%;width:100%;font-size:1.45cqw;letter-spacing:.07em;text-shadow:0 .13cqw .3cqw #020718}
+#mapPair b{color:#ffca78;font:italic 1em Ring;margin:0 .72em}
+.mapCaption{position:absolute;left:4%;right:4%;bottom:39%;display:flex;align-items:end;justify-content:space-between}
+#mapScreen h2{position:relative;padding-left:1.1cqw;border-left:.42cqw solid var(--light);font:italic 4.25cqw/.95 Ring}
+#mapHint{font-size:1.55cqw;letter-spacing:.04em;color:#e1edff;text-shadow:0 .15em .25em #000}
+#mapTiles{position:absolute;left:4%;width:92%;top:64%;display:grid;grid-template-columns:repeat(6,1fr);gap:1cqw}
+#mapScreen button{font-family:Ring;text-transform:uppercase;white-space:nowrap;padding:0}
+#mapTiles button{position:relative;border:.19cqw solid #638397;background:#081727;border-radius:.35cqw;overflow:hidden;display:block;line-height:1.45;font-size:1.8cqw;color:#dce9f1;box-shadow:0 .25cqw 0 #010915}
+#mapTiles canvas,#mapTiles .shuffle{display:block;width:100%;aspect-ratio:16/9}
+#mapTiles .shuffle{display:grid;place-items:center;color:#ffdc77;background:repeating-linear-gradient(125deg,#ffffff06 0 .55cqw,transparent .55cqw 1.12cqw),radial-gradient(ellipse at center,#47324a,#18172e)}
+#mapTiles .shuffle svg{width:34%;height:auto;stroke-width:2.5;filter:drop-shadow(0 .3cqw #452619)}
+#mapTiles button:hover{border-color:#fff;filter:brightness(1.16)}
+#mapTiles button[aria-pressed=true]{background:#52ffdb;border-color:#52ffdb;color:#011627;box-shadow:0 0 1.3cqw #41ffd866;transform:translateY(-.55cqw)}
+#mapTiles button[aria-pressed=true]::after{content:"";position:absolute;top:0;right:0;width:1.6em;height:1.6em;clip-path:polygon(0 0,100% 0,100% 100%);background:#52ffdb}
+#mapActions{position:absolute;bottom:3.4%;left:0;width:100%;display:flex;align-items:center;justify-content:center;gap:1.4cqw}
+#mapActions button{height:3.75cqw;width:16cqw;font-size:1.8cqw;border-radius:.26cqw;transform:skew(-8deg);background:#091b2de6;border-color:#83b0c1}
+#mapActions #mapStart{font-size:2.5cqw;width:23cqw;height:4.55cqw;background:#50f4d3;border-color:#8affeb;box-shadow:0 .33cqw #03776f}
+#mapActions button:hover{filter:brightness(1.25)}
+#mapActions svg{height:.9em;width:.9em;margin-right:-.4em}
+@media(max-aspect-ratio:4/5){
+ .choosing.mapPick #scene{top:18%;height:35.16%}
+ .choosing.mapPick #mapScreen{background:linear-gradient(#020918 0%,#020918 17%,transparent 28%,transparent 39%,#061321 54%)}
+ #mapScreen h1{top:8.5%;font-size:7.5cqw}
+ #mapPair{top:14.2%;font-size:3.45cqw}
+ .mapCaption{bottom:48%;width:92%;display:block}
+ #mapScreen h2{border:none;padding:0;font-size:7.6cqw;color:var(--light)}
+ #mapHint{font-size:3.5cqw;line-height:1.55}
+ #mapTiles{grid-template-columns:repeat(3,1fr);gap:2.5cqw 2cqw;top:55%}
+ #mapTiles button{font-size:3.9cqw;border-width:.46cqw;border-radius:1cqw}
+ #mapTiles button[aria-pressed=true]{transform:translateY(-.9cqw)}
+ #mapActions{bottom:3.6%;gap:2.6cqw}
+ #mapActions button{font-size:3.7cqw;width:26%;height:10cqw}
+ #mapActions #mapStart{font-size:5.2cqw;width:39%;height:12.4cqw}
+}
 </style>
 </head>
 <body class="loading">
@@ -576,8 +616,19 @@ nav button{white-space:nowrap}
   <div class="bio left" id="bio0"></div><div class="bio right" id="bio1"></div>
   <div id="selectActions">
    <button id="back">Main menu</button>
-   <button id="start" class="primary">Start fight</button>
+   <button id="start" class="primary">Choose map</button>
    <button id="ruleSummary" title="Match setup"></button>
+  </div>
+ </section>
+ <section id="mapScreen" aria-label="Map select">
+  <h1>Choose <em>map</em></h1>
+  <div id="mapPair"></div>
+  <div class="mapCaption"><h2 id="mapTitle" aria-live="polite"></h2><span id="mapHint"></span></div>
+  <div id="mapTiles" role="group" aria-label="Maps"></div>
+  <div id="mapActions">
+   <button id="mapBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>Fighters</button>
+   <button id="mapStart" class="primary">Start fight</button>
+   <button id="mapOptions">Map options</button>
   </div>
  </section>
  <span id="loading">Loading fighters…</span>
@@ -603,12 +654,17 @@ nav button{white-space:nowrap}
  <button id="close" aria-label="Close">×</button>
  <section id="setup">
   <h1>Match setup</h1>
-  <div id="matchBg"></div>
+
   <div class="ruleRow"><label>Rounds to win<select id="rounds"><option value="1">1 round</option><option value="2" selected>2 rounds</option><option value="3">3 rounds</option></select></label>
   <label>Round timer<select id="seconds"><option value="60">60 seconds</option><option value="75">75 seconds</option><option value="99" selected>99 seconds</option></select></label></div>
   <div class="ruleRow"><label class="check"><input type="checkbox" id="shake" checked> Camera shake on impact</label>
   <label class="check"><input type="checkbox" id="audioCheck"> Sound effects</label></div>
   <button class="primary" id="apply">Apply setup</button>
+ </section>
+ <section id="mapDetails">
+  <h1>Map options</h1>
+  <div id="matchBg"></div>
+  <button class="primary" id="applyMap">Use background</button>
  </section>
  <section id="moves">
   <h1>Move list <button id="viewPoses">View poses</button></h1>
@@ -2548,7 +2604,7 @@ function setup(live,training=false){
  altButton.setAttribute('aria-label',altNames[alternate[roster[0].style]]);
  cheerAt=-1000;impacts.length=0;resetKeys();match=new Match(roster,eventFX,Math.random,{...rules,practice:training});paused=false;loop=0;particles=[];shake=0;
  body.className=[live?'running':'',mode.value,clean?'clean':'',preview?'preview':''].join(' ');
- if(!live){titleDirty=true;artTicks=0;body.classList.add(selecting?'choosing':'menu');refreshMenu();}
+ if(!live){titleDirty=true;artTicks=0;body.classList.add(selecting?'choosing':'menu');if(mapDraft)body.classList.add('mapPick');refreshMenu();}
  syncBackground();motion=new Motion(match,clock);
  touchMode();$('resume').textContent='Resume';$('restart').hidden=false;
 }
@@ -2558,7 +2614,7 @@ function pause(){
 }
 function cleanFeed(){
  if(match.practice)return;
- if(preview){feedBg=transparentBg;preview=clean=false;mode.value=oldMode;setup(false);return;}
+ if(preview){feedBg=transparentBg;preview=clean=false;mode.value=oldMode;setup(false);if(mapDraft)$('mapStart').focus({preventScroll:true});return;}
  clean=!clean;
  if(paused)pauseAfterClean();
  if(!running())setup(true);
@@ -2575,7 +2631,7 @@ function tick(){
   if(!loop++){
    body.classList.add('ended');$('resume').textContent='Rematch';$('restart').hidden=true;
   }
-  if(mode.value==='auto'&&loop>=240)setup(true);
+  if(mode.value==='auto'&&loop>=240)rematch();
  }else{
   if(match.phase!=='fight')press.forEach(a=>a.length=0);
   if(match.stop)match.advance();else match.advance([input(0),input(1)]);
@@ -3095,7 +3151,7 @@ function render(alpha=1){
 function showPanel(section){
  for(const el of panel.querySelectorAll(':scope > section'))el.hidden=el.id!==section;
  resetKeys();panel.showModal();panel.scrollTop=0;
- if(section==='setup')matchEditor.refresh();
+ if(section==='mapDetails')matchEditor.refresh();
  if(section==='broadcast')outputEditor.refresh();
 }
 const poseList=$('pickPose');
@@ -3136,12 +3192,13 @@ $('cast').onclick=()=>{
  showPanel('broadcast');
 };
 $('changePair').onclick=()=>{panel.close();enterSelect(modeIndex)};
-$('preview').onclick=()=>{if(!outputEditor.ready())return;feedBg=outputEditor.value();panel.close();hud=$('hud').checked;preview=clean=true;oldMode=mode.value;mode.value=$('castMode').value;setup(true);};
+$('preview').onclick=()=>{if(!outputEditor.ready())return;feedBg=resolveMap(outputEditor.value());panel.close();hud=$('hud').checked;preview=clean=true;oldMode=mode.value;mode.value=$('castMode').value;setup(true);};
 $('arena').addEventListener('click',e=>{if(preview&&e.target===canvas)cleanFeed();});
-$('start').onclick=$('restart').onclick=startMatch;
+$('start').onclick=()=>openMaps();
+$('restart').onclick=startMatch;
 $('home').onclick=mainMenu;
 $('reselect').onclick=()=>enterSelect(modeIndex);
-$('pause').onclick=pause;$('resume').onclick=()=>match.finished?setup(true):pause();
+$('pause').onclick=pause;$('resume').onclick=()=>match.finished?rematch():pause();
 $('sound').onclick=()=>toggleSound(!soundOn);
 $('full').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
@@ -3151,7 +3208,7 @@ window.addEventListener('keydown',e=>{
  if(panel.open||e.metaKey||e.ctrlKey||e.altKey)return;
  if(!running()){menuKey(e);return;}
  if(e.code==='Enter'&&match.finished){
-  e.preventDefault();if(!e.repeat)startMatch();return;
+  e.preventDefault();if(!e.repeat)rematch();return;
  }
  if(e.code==='KeyB'&&!e.repeat){cleanFeed();return;}
  if(e.code==='Escape'&&!e.repeat){if(preview)cleanFeed();else pause();return;}
@@ -3179,7 +3236,7 @@ mode.value=menuModes[modeIndex];
 if(embedded){$('castMode').value=embedded.mode;$('hud').checked=hud;body.classList.add('clean')}
 body.inert=true;
 Promise.all([loadSprites(),loadVenues(),Promise.resolve().then(restoreBackground)]).then(()=>{
- makeCards();setup(!!embedded);body.inert=false;initGuide();requestAnimationFrame(frame);
+ makeCards();if(!embedded)makeMaps();setup(!!embedded);body.inert=false;initGuide();requestAnimationFrame(frame);
 }).catch(e=>{$('loading').textContent='Could not load game art. Refresh to try again.';console.error(e)});
 
 // Media stays in this page. Only an explicit custom OBS export includes it.
@@ -3196,8 +3253,8 @@ function syncBackground(){
  updatePlayback();
 }
 function updatePlayback(){
- const sample=panel.open?($('setup').hidden?outputEditor:matchEditor):null;
- const media=sample?.visible()?sample.value():running()&&!panel.open?activeBg:null;
+ const sample=panel.open?($('mapDetails').hidden?outputEditor:matchEditor):null;
+ const media=sample?.visible()?sample.value():panel.open?null:running()?activeBg:mapDraft;
  for(const v of videos){
   if(media?.kind==='custom'&&media.file?.node===v){
    if(v.paused)v.play().catch(()=>{});
@@ -3223,7 +3280,7 @@ function paintBackground(ctx,bg,cam=800,ticks=clock,live=false){
  ctx.restore();
 }
 function freeMedia(file){
- if(!file||file===playBg.file||file===activeBg.file)return;
+ if(!file||file===playBg.file||file===activeBg.file||file===mapDraft?.file)return;
  if(file.video){
   videos.delete(file.node);file.node.pause();file.node.removeAttribute('src');file.node.load();
  }
@@ -3268,7 +3325,7 @@ function backgroundEditor(id,output){
  animated.checked=!reducedMotion.matches;
  const tiles=[];
  function tileMenu(){
-  if(tiles.length||!venueArt)return;
+  if(!output||tiles.length||!venueArt)return;
   for(const [id,v] of Object.entries(venues)){
    const b=document.createElement('button'),tile=document.createElement('canvas'),caption=document.createElement('span');
    b.type='button';b.title=v.name;b.setAttribute('aria-label',v.name);caption.textContent=v.tag;
@@ -3282,12 +3339,12 @@ function backgroundEditor(id,output){
  if(output){
   kind.add(new Option('Use match background','match'));
   kind.value='alpha';
- }
+ }else kind.add(new Option('Random','random'));
  function value(){
-  if(kind.value==='match')return playBg;
+  if(kind.value==='match')return mapDraft||playBg;
   if(kind.value==='alpha')return transparentBg;
   const result={kind:kind.value,opacity:Number(opacity.value)};
-  if(isVenue(result.kind))result.still=!animated.checked;
+  if(isVenue(result.kind)||result.kind==='random')result.still=!animated.checked;
   if(result.kind==='custom')Object.assign(result,{file,fit:fit.value});
   return result;
  }
@@ -3296,18 +3353,19 @@ function backgroundEditor(id,output){
  function draw(now){
   cancelAnimationFrame(frame);
   if(now!==undefined&&!visible())return;
-  const moving=isVenue(value().kind)&&!value().still;
+  const moving=(isVenue(value().kind)||value().kind==='random')&&!value().still;
   if(moving&&now!==undefined&&now-lastSample<49){frame=requestAnimationFrame(draw);return}
   lastSample=now??performance.now();
   sample.setTransform(.2,0,0,.2,0,0);sample.clearRect(0,0,1600,900);
   const bg=value();
-  paintBackground(sample,bg,800,lastSample*.06);
+  paintBackground(sample,mapPreview(bg,lastSample*.06),800,lastSample*.06);
   if((moving||bg.file?.video)&&bg.opacity&&visible())frame=requestAnimationFrame(draw);
  }
  function refresh(){
   const custom=kind.value==='custom',bg=value();
   tileMenu();
-  item('.motionOption').hidden=list.hidden=!isVenue(kind.value);
+  item('.motionOption').hidden=!isVenue(kind.value)&&kind.value!=='random';
+  list.hidden=!output||!isVenue(kind.value);
   for(const [id,b] of tiles){b.disabled=busy;b.setAttribute('aria-pressed',String(id===kind.value))}
   item('.picker').hidden=!custom;
   item('.removeFile').hidden=!file;
@@ -3353,7 +3411,10 @@ function backgroundEditor(id,output){
  return {value,visible,ready,open,refresh,file:()=>file};
 }
 const matchEditor=backgroundEditor('matchBg',false),outputEditor=backgroundEditor('outputBg',true);
-panel.addEventListener('close',()=>{updatePlayback();});
+panel.addEventListener('close',()=>{
+ if(mapDraft&&!running()&&!panel.open)$('mapStart').focus({preventScroll:true});
+ updatePlayback();
+});
 async function restoreBackground(){
  const saved=embedded?.background;
  if(!saved)return;
@@ -3377,7 +3438,7 @@ function encodePart(blob){
 }
 async function obsDocument(bg=outputEditor.value()){
  const fighters=roster.map(({look})=>({look}));
- const {file,...background}=bg.opacity?bg:transparentBg;
+ const {file,...background}=bg.opacity?resolveMap(bg):transparentBg;
  if(file)background.type=file.blob.type;
  const json=JSON.stringify({...rules,fighters,hud:$('hud').checked,mode:$('castMode').value,background}).replace(/</g,'\\u003c');
  const html=portable.replace(/(<script id="settings"[^>]*>).*?(<\/script>)/s,(_,before,after)=>before+json+after);
@@ -3410,7 +3471,7 @@ $('export').onclick=async()=>{
 const modes=Array.from(document.querySelectorAll('[data-mode]'));
 function saveMatch(){
  if(embedded)return;
- try{localStorage.setItem('wxc-match-v2',JSON.stringify({...rules,venue:isVenue(playBg.kind)?playBg.kind:undefined,still:playBg.still,mode:mode.value,fighters:roster.map(({look})=>({look}))}))}catch{}
+ try{localStorage.setItem('wxc-match-v2',JSON.stringify({...rules,randomMap,venue:isVenue(playBg.kind)?playBg.kind:undefined,still:playBg.still,mode:mode.value,fighters:roster.map(({look})=>({look}))}))}catch{}
 }
 function toggleSound(value){
  if(value)unlock();soundOn=value;
@@ -3422,11 +3483,94 @@ function setMode(n){
  mode.value=menuModes[modeIndex];
  modes.forEach((b,i)=>b.classList.toggle('active',i===modeIndex));
 }
+// Only commit the highlighted map on confirmation. Random is a preference,
+// while playBg always contains the concrete map used throughout a match.
+const mapIds=Object.keys(venues),mapOrder=[...mapIds,'random'];
+let mapDraft=null,randomMap=preferences.randomMap===true,trainingMap=false;
+function makeMaps(){
+ for(const id of mapOrder){
+  const button=document.createElement('button');
+  button.dataset.map=id;
+  if(id==='random'){
+   button.innerHTML='<span class="shuffle"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 8h4c7 0 11 16 17 16h5m-5-5 5 5-5 5M3 24h4q3 0 6-5m6-6q3-5 5-5h5m-5-5 5 5-5 5"/></svg></span>Random';
+  }else{
+   const pic=document.createElement('canvas');pic.width=384;pic.height=216;
+   const ink=pic.getContext('2d');ink.scale(.24,.24);drawVenue(ink,{kind:id,still:true});
+   button.append(pic,venues[id].name);
+  }
+  button.onclick=e=>{pickMap(id);if(e.detail)button.blur()};
+  $('mapTiles').append(button);
+ }
+}
+function openMaps(training=false){
+ trainingMap=training;
+ mapDraft={...playBg,kind:randomMap?'random':playBg.kind};
+ body.classList.add('mapPick');document.activeElement.blur();
+ $('mapPair').innerHTML=roster[0].name+'<b>VS</b>'+roster[1].name;
+ $('mapStart').textContent=training?'Start practice':'Start fight';
+ refreshMap();tone(320,790,.18);updatePlayback();
+}
+function refreshMap(){
+ const {kind}=mapDraft,v=venues[kind];
+ $('mapScreen').style.setProperty('--light',v?.light||'#ffda74');
+ $('mapTitle').textContent=v?.name||({random:'Random',alpha:'Transparent',custom:'Custom map'})[kind];
+ $('mapHint').textContent=kind==='random'?'One of '+mapIds.length+' maps per match':trainingMap?'Practice':'First to '+rules.toWin+'  ·  '+rules.seconds+'s';
+ for(const b of $('mapTiles').children)b.setAttribute('aria-pressed',String(b.dataset.map===kind));
+}
+function pickMap(id){
+ const {opacity,still,kind}=mapDraft;
+ mapDraft={kind:id,opacity:kind==='alpha'?100:opacity,still:still??playBg.still??reducedMotion.matches};
+ refreshMap();updatePlayback();tone(480,720,.1);
+}
+function moveMap(d){
+ const i=mapOrder.indexOf(mapDraft.kind);
+ pickMap(mapOrder[i<0?0:(i+d+mapOrder.length)%mapOrder.length]);
+ document.activeElement.blur();
+}
+function backToFighters(){
+ mapDraft=null;body.classList.remove('mapPick');document.activeElement.blur();
+ refreshMenu();syncBackground();tone(490,320,.13);
+}
+function rollMap(previous){
+ const pool=mapIds.filter(id=>id!==previous);
+ return pool[Math.floor(Math.random()*pool.length)];
+}
+function resolveMap(bg){return bg.kind==='random'?{...bg,kind:rollMap()}:bg}
+function confirmMap(){
+ if(!mapDraft||running())return;
+ randomMap=mapDraft.kind==='random';
+ playBg=resolveMap(mapDraft);
+ mapDraft=null;
+ unlock();saveMatch();setup(true,trainingMap);document.activeElement.blur();
+}
+function rematch(){
+ if(randomMap&&!embedded&&!preview)playBg={...playBg,kind:rollMap(playBg.kind)};
+ setup(true,match.practice);
+}
+function mapPreview(bg,ticks=clock){
+ if(bg.kind!=='random')return bg;
+ const i=bg.still?0:Math.floor(ticks/105)%mapIds.length;
+ return {...bg,kind:mapIds[i]};
+}
+function drawMap(){
+ rect(c,'#071322',0,0,1600,900);
+ paintBackground(c,mapPreview(mapDraft));
+}
+$('mapBack').onclick=backToFighters;
+$('mapStart').onclick=confirmMap;
+$('mapOptions').onclick=()=>{matchEditor.open(mapDraft);showPanel('mapDetails')};
+$('applyMap').onclick=()=>{
+ if(!matchEditor.ready())return;
+ mapDraft=matchEditor.value();refreshMap();panel.close();
+};
+
 function mainMenu(){
+ mapDraft=null;
  clean=preview=selecting=false;
  setMode(modeIndex);setup(false);document.activeElement.blur();
 }
 function enterSelect(n){
+ mapDraft=null;
  clean=preview=false;selecting=true;sideIndex=0;
  setMode(n);setup(false);document.activeElement.blur();
  tone(320,790,.18);
@@ -3436,7 +3580,7 @@ function startMatch(){
 }
 function practice(){
  if(!selecting||running()||mode.value!=='solo')return;
- unlock();setup(true,true);document.activeElement.blur();
+ openMaps(true);
 }
 $('train').onclick=practice;
 function choose(side,n,swap=false){
@@ -3461,7 +3605,7 @@ function refreshMenu(){
  setMode(modeIndex);
  if(!selecting)return;
  $('train').hidden=mode.value!=='solo';
- $('matchLabel').textContent=modes[modeIndex].textContent+(isVenue(playBg.kind)?'   ·   '+venues[playBg.kind].name:'');
+ $('matchLabel').textContent=modes[modeIndex].textContent;
  $('ruleSummary').textContent='First to '+rules.toWin+'  ·  '+rules.seconds+'s';
  const buttons=$('grid').children;
  for(let j=0;j<buttons.length;j++){
@@ -3481,7 +3625,7 @@ function refreshMenu(){
   info.innerHTML='<div><small>'+name+'</small> '+f.role+'</div><b>'+f.name+'</b><span>'+f.skill+'</span><span><em>ULT</em> '+f.ult+'</span>';
  });
 }
-function drawSelection(){selectBackdrop()}
+function drawSelection(){if(mapDraft)drawMap();else selectBackdrop()}
 modes.forEach((b,n)=>{
  b.onpointerenter=e=>{if(e.pointerType==='mouse')setMode(n)};
  b.onfocus=()=>setMode(n);
@@ -3493,28 +3637,38 @@ $('random').onclick=()=>{
  choices[0]=a;choose(1,a+1+Math.floor(Math.random()*(fighters.length-1)),true);
 };
 $('editStage').onclick=$('settingsBtn').onclick=$('ruleSummary').onclick=()=>{
- matchEditor.open(playBg);
+
  $('rounds').disabled=$('seconds').disabled=running();
  $('rounds').value=rules.toWin;$('seconds').value=rules.seconds;
  $('shake').checked=rules.shake;$('audioCheck').checked=soundOn;
  showPanel('setup');
 };
 $('apply').onclick=()=>{
- if(!matchEditor.ready())return;
- playBg=matchEditor.value();syncBackground();
+
  rules.toWin=Number($('rounds').value);rules.seconds=Number($('seconds').value);
  rules.shake=$('shake').checked;toggleSound($('audioCheck').checked);
+ if(mapDraft)refreshMap();
  saveMatch();refreshMenu();panel.close();
 };
 $('back').onclick=mainMenu;
 function menuKey(e){
  const k=e.code;
+ if(mapDraft){
+  const row=portraitMode.matches?3:1;
+  const d={KeyA:-1,ArrowLeft:-1,KeyD:1,ArrowRight:1,KeyW:-row,ArrowUp:-row,KeyS:row,ArrowDown:row}[k];
+  if(d){e.preventDefault();moveMap(d)}
+  else if(k==='Escape'){e.preventDefault();if(!e.repeat)backToFighters()}
+  else if(k==='Enter'&&!(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))){
+   e.preventDefault();if(!e.repeat)confirmMap();
+  }
+  return;
+ }
  if(k==='KeyT'&&selecting&&!e.repeat){practice();return}
  if(k==='Escape'&&selecting){e.preventDefault();mainMenu();return}
  if(k==='KeyB'&&!e.repeat){cleanFeed();return}
  if(k==='Enter'){
   if(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return;
-  e.preventDefault();if(!e.repeat)selecting?startMatch():enterSelect(modeIndex);
+  e.preventDefault();if(!e.repeat)selecting?openMaps():enterSelect(modeIndex);
   return;
  }
  if(!selecting){
@@ -3680,6 +3834,14 @@ function pollPads(){
   if(document.hidden)continue;
   if(panel.open){if(edge(8))panel.close();else if(!$('guide').hidden)$('guide').padInput?.(edge);continue;}
   if(!running()){
+   if(mapDraft){
+    const row=portraitMode.matches?3:1;
+    const d=edge(0)?-1:edge(1)?1:edge(11)?-row:edge(12)?row:0;
+    if(edge(8))backToFighters();
+    else if(edge(9)||edge(10))confirmMap();
+    else if(d)moveMap(d);
+    continue;
+   }
    if(edge(4)&&!clean){$('fighterGuide').click();continue;}
    if(!selecting){
     if(edge(0)||edge(1))banner(edge(0)?-1:1);
@@ -3691,7 +3853,7 @@ function pollPads(){
     if(edge(5)&&mode.value==='solo'){practice();continue;}
     const side=mode.value==='local'&&pads.length>1?i:sideIndex;
     if(d)choose(side,choices[side]+d);
-    if(edge(9)||edge(10)&&sideIndex)startMatch();
+    if(edge(9)||edge(10)&&sideIndex)openMaps();
     else if(edge(10)){sideIndex=1;refreshMenu();}
    }
    continue;
@@ -3864,7 +4026,7 @@ function initGuide(){
   closeGuide();
   choices[0]=current;
   if(choices[1]===current)choices[1]=(current+1)%fighters.length;
-  roster=lineup();enterSelect(0);practice();
+  roster=lineup();enterSelect(0);unlock();setup(true,true);
  };
  Array.from(sections.children).forEach((b,i)=>b.onclick=()=>{
   combos=!!i;Array.from(sections.children).forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));rows();
