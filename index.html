@@ -574,6 +574,66 @@ nav button{white-space:nowrap}
  #mapActions button{font-size:3.7cqw;width:26%;height:10cqw}
  #mapActions #mapStart{font-size:5.2cqw;width:39%;height:12.4cqw}
 }
+#panel:has(>#audience:not([hidden]),>#ssHistory:not([hidden])){max-height:94dvh;width:min(620px,96vw);padding:clamp(16px,3vw,28px);background:linear-gradient(140deg,#082c33,#061725 75%);border-color:#32757d}
+#ssOpen{width:100%;gap:10px;padding:12px 14px;border:1px solid #41dabe66;background:#0a383e;margin-bottom:16px;text-align:left}
+#ssOpen:hover{background:#0c4950}
+#ssOpen svg{color:#55ffdb;width:24px;height:24px;flex-shrink:0}
+#ssOpen b{font:italic 21px Ring;text-transform:uppercase;flex:1}
+#ssBadge,#ssState{font:16px Ring;text-transform:uppercase;letter-spacing:.035em;color:#abc2cb}
+#ssBadge[data-s=on],#ssState[data-s=on],#audience em,#ssHistory em,#audience b{color:#5dffdb}
+#ssBadge[data-s=wait],#ssState[data-s=wait]{color:#ffcd78}
+#ssForm,#ssFields{min-width:0;margin:0;padding:0;border:0}
+#ssFields:disabled{display:none}
+#ssFields label,#ssRulesText,#audience p,#ssHistory p,#ssSteps ol,#ssHelp,#ssStats{font:14px/1.45 Arial;color:#b7d2d8}
+#ssFields label{color:#ebf6ff;font-weight:bold}
+#ssFields input:not([type=checkbox]),#ssFields select,#ssSeconds{width:100%;color:#fff;border:1px solid #407077;border-radius:5px;padding:9px 10px;background:#041b26;font:16px Arial;margin:4px 0 10px;box-sizing:border-box}
+#ssID::placeholder{color:#92aab5}
+.ssHead,.ssLine,.ssRules,.ssGrid,.ssCheck{display:flex;align-items:center;gap:12px}
+.ssHead{justify-content:space-between}
+.ssHead strong{font:italic 19px Ring;text-transform:uppercase;letter-spacing:0;transform:none}
+#ssState{font-size:19px}
+#ssStats{margin:5px 0 12px;border-bottom:1px solid #82e9ed36;padding-bottom:10px;overflow-wrap:anywhere}
+.ssGrid label:first-child{flex:2;min-width:0}
+#ssPortRow{flex:1;min-width:86px}
+.ssCheck{gap:7px}
+.ssCheck input{flex-shrink:0;margin:0}
+#ssRoute,#ssRulesText{margin:6px 0 12px}
+#ssSteps{border-block:1px solid #82e9ed36;padding:10px 0;margin:14px 0 10px}
+#ssSteps summary{color:#62fddb;font:bold 14px Arial;cursor:pointer}
+#ssSteps ol{padding-left:23px}
+#ssSteps li{margin:5px 0}
+.ssLine{flex-wrap:wrap;gap:8px}
+.ssLine button{padding:10px;font-size:14px}
+.ssLine .primary{font-size:20px;padding:8px 18px}
+#ssHelp{flex:1;min-width:125px;font-size:13px}
+.ssRules{justify-content:space-between}
+.ssRules label:first-child{font-size:15px}
+.ssRules label:last-child{width:95px;flex-shrink:0}
+#ssSeconds{margin-bottom:0}
+#ssRows{max-height:49dvh;overflow:auto;margin:12px 0}
+#ssRows div{padding:9px;border-bottom:1px solid #386068;display:grid;gap:4px}
+#ssRows small{color:#afd4db}
+#ssRows b{color:#60f9d7;font:20px Ring;text-transform:uppercase}
+#ssWait{position:absolute;inset:0;display:grid;place-items:center;background:#051522;z-index:5}
+#ssWait button{font:2.8cqw Ring;text-transform:uppercase;flex-direction:column;color:#6affdf}
+#ssWait span{font:1.55cqw Arial;color:white}
+#ssPreviewNote{font-size:14px;color:#9ff7e6}
+@media(max-width:490px){
+ #ssFields label,#audience p,#ssHistory p,#ssSteps ol,#ssStats,#ssHelp{font-size:13px}
+ #audience h1,#ssHistory h1{font-size:28px}
+ #ssOpen b{font-size:17px}
+ .ssRules label:first-child{font-size:14px}
+}
+.menu .ssHead strong{visibility:visible}
+@media(max-width:480px){.ssHead strong{font-size:15px}#ssState{font-size:16px}}
+@media(max-height:700px) and (min-width:630px){
+ #panel:has(>#audience:not([hidden])){padding:15px 22px}
+ #audience h1{font-size:29px;margin-bottom:7px}
+ #audience #ssSteps{margin:9px 0;padding:7px 0}
+ #audience #ssStats{padding-bottom:6px;margin-bottom:6px}
+ #ssFields input:not([type=checkbox]),#ssFields select,#ssSeconds{padding:6px 8px;margin-bottom:6px}
+ #audience #ssRulesText,#audience #ssRoute{margin:4px 0 8px}
+}
 </style>
 </head>
 <body class="loading">
@@ -631,6 +691,7 @@ nav button{white-space:nowrap}
    <button id="mapOptions">Map options</button>
   </div>
  </section>
+ <div id="ssWait" hidden><button id="ssPrompt">Set up chat predictions<span>OBS · Open Interact, then click here</span></button></div>
  <span id="loading">Loading fighters…</span>
  <button id="pause" aria-label="Pause"></button>
  <div id="pads" hidden>
@@ -722,8 +783,61 @@ nav button{white-space:nowrap}
    <select id="pickPose" aria-label="Choose pose"></select>
    <button id="nextPose" aria-label="Next pose">❯</button></div>
  </section>
+ <section id="audience" hidden>
+  <h1>Audience <em>picks</em></h1>
+  <div class="ssHead"><span id="ssState" role="status">Offline</span><strong>Social Stream Ninja</strong></div>
+  <div id="ssStats" aria-live="off">Waiting for chat</div>
+  <form id="ssForm" autocomplete="off">
+   <fieldset id="ssFields">
+    <label>Session ID or private SSN dock link
+     <input type="password" autocomplete="off" id="ssID" spellcheck="false" placeholder="Paste from Social Stream Ninja" maxlength="4096" required>
+    </label>
+    <div class="ssGrid">
+     <label>Connection<select id="ssMode"><option value="auto">Auto · local first</option><option value="local">Local only</option><option value="remote">Remote</option></select></label>
+     <label id="ssPortRow">Local port<input id="ssPort" type="number" min="1024" max="65535" value="3003" required></label>
+    </div>
+    <label id="ssFallbackRow" class="ssCheck"><input id="ssFallback" type="checkbox">Allow SSN’s hosted relay if the local connection fails</label>
+    <p id="ssRoute"></p>
+   </fieldset>
+   <div class="ssLine">
+    <button id="ssConnect" type="submit" class="primary">Connect</button>
+    <button id="ssDisconnect" type="button" hidden>Disconnect</button>
+    <span id="ssHelp" role="status">Your session ID stays in memory until you disconnect or reload.</span>
+   </div>
+  </form>
+  <details id="ssSteps">
+   <summary>How to connect</summary>
+   <ol>
+    <li>In Social Stream Ninja, activate the chats you want to include.</li>
+    <li>Under Mechanics, turn on <b>Send chat messages to API server</b>.</li>
+    <li>For Local, use <b>File → Enable Local Server</b> in the desktop app on this PC. Match the port above to the one shown in SSN. Allow local access if your browser asks.</li>
+    <li>For Remote, use SSN’s hosted relay. Make sure SSN itself routes chat there. WXC cannot switch SSN’s outgoing route.</li>
+    <li>Use <b>Copy ID</b> beside the SSN chat link. Paste it here, connect, then send <b>!1</b> in chat to check reception. Only the session ID is read from a pasted link.</li>
+   </ol>
+   <p>Keep your ID private. WXC listens on channel 4 and sends no chat or moderation commands. Use N to reopen this panel, including through OBS Interact.</p>
+  </details>
+  <div class="ssRules">
+   <label class="ssCheck"><input type="checkbox" id="ssEnabled">Open predictions before each match</label>
+   <label>Voting time<select id="ssSeconds"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></label>
+  </div>
+  <p id="ssRulesText">First valid <b>!1</b> or <b>!2</b> per account and platform counts. Display names are used when IDs are unavailable. Press <b>V</b> to lock early. Practice skips predictions.</p>
+  <div class="ssLine">
+   <button id="ssDone" class="primary">Done</button>
+   <button id="ssLock" hidden>Lock now</button>
+   <button id="ssReport">Match history</button>
+  </div>
+ </section>
+ <section id="ssHistory" hidden>
+  <h1>Prediction <em>history</em></h1>
+  <p id="ssStorage">Last 100 completed polls on this device. Only totals are saved. An asterisk marks a connection gap.</p>
+  <div id="ssRows"></div>
+  <div class="ssLine"><button id="ssReturn">Back</button><button id="ssCsv">Export totals</button><button id="ssViewers">Latest picks CSV</button></div>
+  <p>Latest picks include viewer names, platform, side and result. Available only in this tab until you reload. Treat the download as private.</p>
+ </section>
  <section id="broadcast">
   <h1>Broadcast output</h1>
+  <button id="ssOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 1-2ZM8 13V9m4 4V6m4 7v-3"/></svg><b>Social Stream Ninja</b><span id="ssBadge">Offline</span> ❯</button>
+  <p id="ssPreviewNote" hidden>Predictions on · Preview votes are for testing. In OBS, open Interact to connect your session privately before going live. Press N to manage chat or see results.</p>
   <div id="outputBg"></div>
   <div class="castRow"><h2 id="castPair"></h2><button id="changePair">Change fighters</button></div>
   <label>Output mode<select id="castMode"><option value="auto">CPU vs CPU · automatic rematches</option><option value="solo">Player vs CPU</option><option value="local">Player vs Player</option></select></label>
@@ -2597,6 +2711,315 @@ function input(i){
  if(mode.value==='auto'||mode.value==='solo'&&i)return null;
  return {dir:Number(down.has(keys[1]))-Number(down.has(keys[0])),guard:down.has(keys[2]),press:hits};
 }
+// One receive-only connection. Use the same channel and join frame as SSN's
+// server2 game templates. Neither the private ID nor an input URL is exported.
+const audience=(()=>{
+ const el=$,local='Local',remote='Remote',historyKey='wxc-poll-totals-v1';
+ const options=embedded?.audience;
+ const modes=['auto','local','remote'];
+ let id='',socket=null,retry=0,timeout=0,failures=0,online=false,via='',prefs=null;
+ let poll=null,lastResult=null,history=[],unavailable=false;
+ let received=0,latest='',sources=new Map(),seen=new Set(),lastPaint=0;
+ let needsSetup=!!options;
+ const open=()=>panel.open&&!el('audience').hidden;
+ const status=(text,state='')=>{
+  for(const e of [el('ssBadge'),el('ssState')]){e.textContent=text;e.dataset.s=state}
+ };
+ function stats(force=false){
+  if(!force&&(!open()||performance.now()-lastPaint<220))return;
+  lastPaint=performance.now();
+  el('ssStats').textContent=received
+    ?received+(received===1?' message · ':' messages · ')+[...sources].map(([name,n])=>name+' '+n).join(' · ')+(latest?' · Last pick '+latest:'')
+    :online?'Relay open. Send !1 in chat to verify the feed.':'Waiting for chat';
+ }
+ function updatePanel(){
+  el('ssFields').disabled=!!id;
+  el('ssConnect').hidden=!!id;
+  el('ssDisconnect').hidden=!id;
+  el('ssLock').hidden=!poll?.open;
+  el('ssEnabled').disabled=!id;
+  el('ssSeconds').disabled=false;
+  el('ssPreviewNote').hidden=!el('ssEnabled').checked||!id;
+  el('ssDone').textContent=needsSetup&&!id?'Continue without chat':'Done';
+  stats(true);
+ }
+ function explain(){
+  const mode=el('ssMode').value;
+  el('ssFallbackRow').hidden=mode!=='auto';
+  el('ssPortRow').hidden=el('ssPort').disabled=mode==='remote';
+  el('ssRoute').textContent=mode==='remote'?'Sends your session ID to the Social Stream Ninja hosted relay.'
+   :mode==='auto'&&el('ssFallback').checked?'Tries this PC first. If unavailable, sends your session ID to the SSN hosted relay.'
+   :'Connects only to the SSN desktop app on this PC. Check its port before connecting.';
+ }
+ function settings(){
+  return {mode:el('ssMode').value,port:Number(el('ssPort').value)||3003,seconds:Number(el('ssSeconds').value)};
+ }
+ if(options){
+  if(modes.includes(options.mode))el('ssMode').value=options.mode;
+  if(options.port>=1024&&options.port<=65535)el('ssPort').value=options.port;
+  if([15,30,45,60,90].includes(options.seconds))el('ssSeconds').value=options.seconds;
+ }
+ el('ssMode').onchange=el('ssFallback').onchange=explain;
+ el('ssEnabled').onchange=updatePanel;
+ function dispose(){
+  clearTimeout(retry);clearTimeout(timeout);online=false;
+  const old=socket;socket=null;
+  if(old){old.onopen=old.onmessage=old.onclose=old.onerror=null;old.close()}
+ }
+ function attempt(route){
+  dispose();via=route;
+  status('Connecting · '+route,'wait');
+  el('ssHelp').textContent=route===local?'Checking the desktop relay on port '+prefs.port+'…':'Connecting to the SSN hosted relay…';
+  const lost=()=>{
+   if(poll?.open)poll.gap=true;
+   dispose();
+   if(!id)return;
+   if(route===local&&prefs.fallback){attempt(remote);return}
+   const wait=Math.min(30,2**Math.min(5,++failures));
+   status('Retrying · '+route,'wait');
+   el('ssHelp').textContent=(route===local?'Check the SSN local server, port and local network permission. ':'Check your connection and SSN routing. ')+'Retry in '+wait+'s. Disconnect to edit.';
+   retry=setTimeout(()=>attempt(prefs.mode==='remote'?remote:local),wait*1000);
+  };
+  let ws;
+  try{ws=socket=new WebSocket(route===local?'ws://127.0.0.1:'+prefs.port:'wss://io.socialstream.ninja/extension')}
+  catch{lost();return}
+  timeout=setTimeout(lost,route===local?5000:10000);
+  ws.onopen=()=>{
+   if(ws!==socket)return;
+   clearTimeout(timeout);
+   try{ws.send(JSON.stringify({join:id,in:4,out:3}))}catch{lost();return}
+   online=true;failures=0;status(route+' · Listening','on');
+   el('ssHelp').textContent='Connected to the relay. Disconnect to change session or route.';
+   stats(true);
+   if(poll?.waiting){startWindow();if(open())updatePanel()}
+  };
+  ws.onclose=ws.onerror=()=>{if(ws===socket)lost()};
+  ws.onmessage=e=>{
+   if(ws!==socket||!online||typeof e.data!=='string'||e.data.length>1048576)return;
+   let data;
+   try{data=JSON.parse(e.data)}catch{return}
+   receive(data);stats();
+  };
+ }
+ el('ssForm').onsubmit=e=>{
+  e.preventDefault();
+  if(id)return;
+  let value=el('ssID').value.trim();
+  if(/^https?:\/\//i.test(value)){
+   try{value=new URL(value).searchParams.get('session')||''}catch{value=''}
+  }
+  if(!/^[a-zA-Z0-9_.~-]{1,160}$/.test(value)){
+   el('ssHelp').textContent='Paste the ID from Copy ID or a dock link with a session parameter.';
+   el('ssID').focus();return;
+  }
+  id=value;el('ssID').value='';
+  prefs=settings();prefs.fallback=prefs.mode==='auto'&&el('ssFallback').checked;
+  el('ssEnabled').checked=true;
+  updatePanel();attempt(prefs.mode==='remote'?remote:local);
+ };
+ el('ssDisconnect').onclick=()=>{
+  if(poll?.open)poll.gap=true;
+  dispose();id='';prefs=null;via='';failures=received=0;latest='';sources.clear();seen.clear();
+  el('ssFallback').checked=false;el('ssEnabled').checked=false;
+  el('ssHelp').textContent='Disconnected. Session ID cleared.';
+  status('Offline');explain();updatePanel();
+ };
+ // Never insert chat HTML into the DOM. Accept only the exact two commands.
+ const platforms={youtube:'YouTube',youtubeshorts:'YouTube',facebook:'Facebook',facebooklive:'Facebook',twitch:'Twitch',kick:'Kick'};
+ function receive(data,depth=0){
+  if(!data||typeof data!=='object'||depth>6)return;
+  if(Array.isArray(data)){for(const item of data)receive(item,depth+1);return}
+  if(data.target&&data.target!=='null'&&data.target!=='dock')return;
+  if(typeof data.chatmessage!=='string'){
+   receive(data.overlayNinja??data.content??data.dataReceived??data.data,depth+1);return;
+  }
+  if(data.event&&data.event!=='message'&&data.event!=='chat'||data.bot||data.isBot||data.deleted)return;
+  const type=String(data.type||data.platform||'').toLowerCase();
+  if(!Object.hasOwn(platforms,type))return;
+  const source=platforms[type];
+  const msg=data.meta?.messageId??data.msgId??data.id;
+  if(msg!=null&&msg!==''){
+   const key=source+':'+String(msg).slice(0,192);
+   if(seen.has(key))return;
+   seen.add(key);if(seen.size>10000)seen.delete(seen.values().next().value);
+  }
+  received++;
+  if(received===1||el('ssState').textContent!==via+' · Chat received')status(via+' · Chat received','on');
+  sources.set(source,(sources.get(source)||0)+1);
+  const text=data.chatmessage;
+  const command=(data.textonly===false?text.replace(/<\/?(?:span|b|i|strong|em)(?:\s[^>]*)?>/gi,''):text).trim();
+  if(command!=='!1'&&command!=='!2')return;
+  latest=source+' '+command;
+  if(!poll?.open||performance.now()>=poll.deadline)return;
+  let stamp=Number(data.timestamp);
+  if(stamp>1e9&&stamp<1e11)stamp*=1000;
+  if(stamp>1e12&&stamp<poll.started-1000)return;
+  const uid=data.userid??data.userId??data.authorChannelId;
+  const name=String(data.chatname||data.username||'').trim().slice(0,120);
+  const stable=(typeof uid==='number'||typeof uid==='string')&&String(uid).trim()!=='';
+  if(!stable&&!name)return;
+  const who=source+':'+(stable?'id:'+String(uid).slice(0,200):'name:'+String(data.username||name).slice(0,120).normalize('NFKC').toLowerCase());
+  if(poll.voters.has(who))return;
+  const side=command==='!1'?0:1;
+  poll.voters.set(who,{source,name,side,stable});poll.count[side]++;
+ }
+ // Voting has a real-time deadline independent of rendering or hit pauses.
+ // A poll belongs to exactly one full Match, including every round.
+ function startWindow(){
+  poll.waiting=false;poll.open=true;poll.started=Date.now();
+  poll.deadline=performance.now()+poll.seconds*1000;
+ }
+ function begin(live,training){
+  poll=null;
+  if(!live||training||needsSetup||!el('ssEnabled').checked||!id)return;
+  poll={waiting:true,open:false,deadline:performance.now()+10000,seconds:settings().seconds,
+   count:[0,0],voters:new Map(),gap:false,done:false,preview};
+  if(online)startWindow();
+ }
+ function lock(){
+  if(!poll?.open&&!poll?.waiting)return;
+  if(poll.waiting)poll=null;
+  else{poll.open=false}
+  resetKeys();
+  if(open())updatePanel();
+ }
+ function hold(){
+  if(needsSetup)return true;
+  if(!poll||!poll.waiting&&!poll.open)return false;
+  if(performance.now()>=poll.deadline){lock();return false}
+  return true;
+ }
+ function settle(){
+  if(!poll||poll.done||!match.finished||match.winner<0)return;
+  poll.done=true;
+  if(poll.preview)return;
+  const summary={date:new Date().toISOString(),names:roster.map(f=>f.name),count:[...poll.count],winner:match.winner,gap:poll.gap};
+  lastResult={summary,voters:poll.voters};
+  try{
+   history=[summary,...readHistory()].slice(0,100);
+   localStorage.setItem(historyKey,JSON.stringify(history));
+  }catch{unavailable=true}
+ }
+ function readHistory(){
+  if(unavailable)return history;
+  try{
+   const rows=JSON.parse(localStorage.getItem(historyKey)||'[]');
+   return rows.filter(r=>r&&Array.isArray(r.names)&&Array.isArray(r.count)&&[0,1].includes(r.winner)).slice(0,100);
+  }catch{unavailable=true;return history}
+ }
+ function csv(file,rows){
+  const escapeCell=value=>{
+   let s=String(value).replace(/[\u0000-\u001f\u007f]/g,' ');
+   if(/^\s*[=+@-]/.test(s))s="'"+s;
+   return '"'+s.replace(/"/g,'""')+'"';
+  };
+  const blob=new Blob(['\ufeff'+rows.map(row=>row.map(escapeCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);link.download='WXC-'+file+'.csv';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ }
+ el('ssCsv').onclick=()=>csv('prediction-history',[
+  ['UTC','Side 1','Side 2','Picks 1','Picks 2','Winning side','Winner','Correct','Connection gap'],
+  ...history.map(r=>[r.date,...r.names,...r.count,r.winner+1,r.names[r.winner],r.count[r.winner],r.gap?'Yes':'No'])
+ ]);
+ el('ssViewers').onclick=()=>{
+  if(!lastResult)return;
+  const {summary:r,voters}=lastResult;
+  csv('latest-picks',[
+   ['UTC','Platform','Viewer','Matched by','Side','Pick','Winning side','Winner','Correct','Connection gap'],
+   ...[...voters.values()].map(v=>[r.date,v.source,v.name,v.stable?'Platform ID':'Name',v.side+1,r.names[v.side],r.winner+1,r.names[r.winner],v.side===r.winner?'Yes':'No',r.gap?'Yes':'No'])
+  ]);
+ };
+ function display(){
+  explain();updatePanel();showPanel('audience');
+ }
+ el('ssReport').onclick=()=>{
+  history=readHistory();
+  el('ssRows').replaceChildren();
+  if(!history.length)el('ssRows').textContent='No completed predictions yet.';
+  if(unavailable)el('ssStorage').textContent='Browser storage unavailable. Results last only for this session.';
+  for(const r of history){
+   const row=document.createElement('div'),title=document.createElement('b'),info=document.createElement('small');
+   title.textContent=r.names[0]+' '+r.count[0]+'  /  '+r.names[1]+' '+r.count[1];
+   info.textContent=new Date(r.date).toLocaleString()+' · '+r.names[r.winner]+' (!'+(r.winner+1)+') won · '+r.count[r.winner]+' correct'+(r.gap?' *':'');
+   row.append(title,info);el('ssRows').append(row);
+  }
+  el('ssCsv').disabled=!history.length;
+  el('ssViewers').disabled=!lastResult?.voters.size;
+  showPanel('ssHistory');
+ };
+ el('ssReturn').onclick=display;
+ el('ssOpen').onclick=display;
+ el('ssLock').onclick=()=>{lock();panel.close()};
+ el('ssDone').onclick=()=>{
+  el('ssID').value='';
+  if(needsSetup){
+   needsSetup=false;el('ssWait').hidden=true;
+   begin(true,false);
+  }
+  if(!running())showPanel('broadcast');else panel.close();
+ };
+ el('ssPrompt').onclick=display;
+ el('ssWait').hidden=!needsSetup;
+ panel.addEventListener('close',()=>{el('ssID').value=''});
+ function key(code){
+  if(code==='KeyN'){display();return true}
+  if(code==='KeyV'&&(poll?.open||poll?.waiting)){lock();return true}
+  return false;
+ }
+ // Render the pre-match matchup and the in-game tally in the same canvas
+ // that OBS captures. No chat strings or credentials reach the overlay.
+ function draw(){
+  if(!poll)return;
+  const [a,b]=poll.count,total=a+b,pct=total?Math.round(100*a/total):50;
+  const colors=['#53ffda','#ffc456'];
+  const time=Math.max(0,Math.ceil((poll.deadline-performance.now())/1000));
+  c.save();
+  if(poll.open||poll.waiting){
+   if(!clean||isOpaqueStage())rect(c,'#010b19aa',0,0,1600,900);
+   c.translate(800,450);
+   poly(c,'#031324f7',[[-656,-327],[683,-327],[656,327],[-683,327]],'#498092',3);
+   rect(c,'#4cfada',-76,-328,152,6);
+   textAt(poll.waiting?'Connecting to chat':'Who will win?',0,-220,86);
+   textAt(poll.waiting?'Waiting for relay':poll.gap&&!online?'Chat reconnecting':preview?'Preview   /   Type !1 or !2 in chat':'Type !1 or !2 in chat',0,-171,32,'#b3cee2','center',false);
+   for(let i=0;i<2;i++){
+    const f=roster[i],dir=i?-1:1,col=colors[i],x=dir*-366;
+    c.save();c.translate(x,0);c.scale(dir,1);
+    c.save();c.beginPath();c.moveTo(-242,-121);c.lineTo(261,-121);c.lineTo(237,99);c.lineTo(-266,99);c.clip();
+    panelArtAt(col);portrait(c,f,-265,-123,305,256,.91);
+    poly(c,'#031521ed',[[-20,-121],[274,-121],[246,99],[-45,99]]);
+    c.restore();
+    line(c,col,5,[-266,99],[237,99]);
+    c.translate(104,0);c.scale(dir,1);
+    textAt('!'+(i+1),0,-9,114,col);
+    textAt(f.name,0,64,65,'#fff','center',true,226);
+    c.restore();
+    textAt(total?(i?100-pct:pct)+'%':'—',x,185,79,col);
+    textAt(poll.count[i]+(poll.count[i]===1?' pick':' picks'),x,223,31,'#cedfe8','center',false);
+   }
+   const t=clamp((poll.deadline-performance.now())/(1000*(poll.waiting?10:poll.seconds)),0,1);
+   c.save();c.translate(0,-12);
+   arcFX(85,0,TAU,9,'#253a50');arcFX(85,-Math.PI/2,-Math.PI/2+TAU*t,9,time<=5?'#ffb467':'#56fcdc');
+   textAt(String(time),0,25,86,'white','center',false);textAt('SEC',0,55,23,'#adccdc','center',false);c.restore();
+   textAt(poll.waiting?'Fight starts automatically':total+' total',0,183,32,'#fff','center',false,220);
+   rect(c,total?colors[1]:'#2b435a',-597,263,1194,16);
+   if(total)rect(c,colors[0],-597,263,1194*pct/100,16);
+  }else if(!paused&&(match.finished||match.phase==='fight')){
+   const end=match.finished;
+   c.translate(800,end&&!clean?645:852);
+   poly(c,'#041426f5',[[-367,-26],[380,-26],[364,26],[-380,26]]);
+   textAt('!1   '+(total?pct+'%':'—'),-277,12,36,colors[0]);
+   textAt('!2   '+(total?(100-pct)+'%':'—'),277,12,36,colors[1]);
+   const label=!total?'No picks':end?poll.count[match.winner]+' of '+total+' correct':total+(total===1?' pick locked':' picks locked');
+   textAt(label+(poll.gap?' *':''),0,11,33,'#fff','center',true,349);
+   if(total){rect(c,colors[1],-355,25,710,4);rect(c,colors[0],-355,25,710*pct/100,4)}
+  }
+  c.restore();
+ }
+ function panelArtAt(col){c.save();c.translate(-266,-121);panelArt(c,530,220,col);c.restore()}
+ return {begin,hold,settle,draw,key,stats,voting:()=>!!(poll?.waiting||poll?.open),config:()=>el('ssEnabled').checked&&id?settings():undefined};
+})();
+
 function setup(live,training=false){
  document.querySelector('[data-code=KeyG] span').textContent=({tusk:'Axe',julz:'Smash',rappy:'Slap'})[roster[0].style]||'Heavy';
  const altButton=document.querySelector('[data-code=KeyR]');
@@ -2605,7 +3028,7 @@ function setup(live,training=false){
  cheerAt=-1000;impacts.length=0;resetKeys();match=new Match(roster,eventFX,Math.random,{...rules,practice:training});paused=false;loop=0;particles=[];shake=0;
  body.className=[live?'running':'',mode.value,clean?'clean':'',preview?'preview':''].join(' ');
  if(!live){titleDirty=true;artTicks=0;body.classList.add(selecting?'choosing':'menu');if(mapDraft)body.classList.add('mapPick');refreshMenu();}
- syncBackground();motion=new Motion(match,clock);
+ syncBackground();motion=new Motion(match,clock);audience.begin(live,training);
  touchMode();$('resume').textContent='Resume';$('restart').hidden=false;
 }
 function pause(){
@@ -2625,6 +3048,7 @@ function tick(){
  if(paused||panel.open)return;
  clock++;
  if(!running()){if(!selecting&&cycle&&++artTicks>=300)banner(1);return;}
+ if(audience.hold()){resetKeys();return}
  for(const s of match.shots)s.previousX=s.x;
  const round=match.round;
  if(match.finished){
@@ -2635,6 +3059,7 @@ function tick(){
  }else{
   if(match.phase!=='fight')press.forEach(a=>a.length=0);
   if(match.stop)match.advance();else match.advance([input(0),input(1)]);
+  if(match.finished)audience.settle();
   if(match.phase==='intro'&&match.delay===1)tone(420,990,.31);
  }
  if(match.round!==round){impacts.length=0;particles=[];shake=0;}
@@ -3121,6 +3546,7 @@ function render(alpha=1){
  const view=motion.view(alpha),{time,shake:impact}=view;
  const {cam,zoom}=finishCamera(view.cam,view.zoom);
  paintBackground(c,activeBg,cam,clock,true);
+ if(audience.voting()&&!paused){audience.draw();return}
  resultLighting();
  if(!clean&&isVenue(activeBg.kind)&&activeBg.opacity===100&&match.players.some(charging))
   rect(c,'#00131c44',0,0,1600,900);
@@ -3146,6 +3572,7 @@ function render(alpha=1){
   }
   callRound();
  }
+ audience.draw();
  if(paused){rect(c,'#001316c7',0,0,1600,900);textAt('Paused',800,467,114);}
 }
 function showPanel(section){
@@ -3206,6 +3633,7 @@ $('full').onclick=async()=>{
 };
 window.addEventListener('keydown',e=>{
  if(panel.open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(!e.repeat&&audience.key(e.code)){e.preventDefault();return}
  if(!running()){menuKey(e);return;}
  if(e.code==='Enter'&&match.finished){
   e.preventDefault();if(!e.repeat)rematch();return;
@@ -3220,6 +3648,7 @@ window.addEventListener('blur',()=>{resetKeys();if(!paused&&mode.value!=='auto')
 const stepMs=1000/60;
 let last,acc=0,frozenAlpha=1;
 function frame(time){
+ if(panel.open&&!$('audience').hidden)audience.stats();
  pollPads();
  const dt=last===undefined?0:clamp(time-last,0,100);
  last=time;
@@ -3440,7 +3869,7 @@ async function obsDocument(bg=outputEditor.value()){
  const fighters=roster.map(({look})=>({look}));
  const {file,...background}=bg.opacity?resolveMap(bg):transparentBg;
  if(file)background.type=file.blob.type;
- const json=JSON.stringify({...rules,fighters,hud:$('hud').checked,mode:$('castMode').value,background}).replace(/</g,'\\u003c');
+ const json=JSON.stringify({...rules,fighters,audience:audience.config(),hud:$('hud').checked,mode:$('castMode').value,background}).replace(/</g,'\\u003c');
  const html=portable.replace(/(<script id="settings"[^>]*>).*?(<\/script>)/s,(_,before,after)=>before+json+after);
  const marker=html.indexOf('<script id="settings"');
  if(marker<0)throw Error('No settings block');
