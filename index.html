@@ -34,8 +34,6 @@ nav button{background:transparent;border:1px solid transparent;font:bold 1.07cqw
 .ended #result,.paused #result{display:flex}
 .clean,.transparentPlay{background:transparent}
 .clean #arena{background:none}
-.preview #arena{background:repeating-conic-gradient(#363846 0% 25%,#232535 0% 50%) 50%/36px 36px}
-.preview #arena:after{pointer-events:none;content:"PREVIEW    /    TAP TO EXIT";position:absolute;bottom:3%;left:50%;transform:translateX(-50%);background:#042528;padding:.6em 1.3em;font:1.4cqw Ring}
 dialog{width:min(640px,95vw);max-height:min(94dvh,53vw);color:white;padding:clamp(16px,3vw,32px);border-radius:12px;background:#062426;border:1px solid #245559;color-scheme:dark}
 dialog::backdrop{background:#001112bc;backdrop-filter:blur(7px)}
 #close{position:absolute;top:12px;right:12px;font-size:22px;padding:.18em .5em}
@@ -48,7 +46,6 @@ dialog label,th{font:bold 13px Arial;color:#d3f3ef}
 table{border-collapse:collapse;width:100%;text-align:left}
 th,td{border-bottom:1px solid #295050;padding:9px 4px}
 td:nth-child(n+2){color:#63ffe1;font:19px Ring}
-#preview{display:inline-flex;margin-left:8px;font:18px Ring;text-transform:uppercase}
 [hidden]{display:none!important}
 @media(pointer:coarse),(max-width:900px){
  nav button{font-size:1.55cqw}header{height:6.2cqw}
@@ -136,7 +133,6 @@ kbd{font:1.14cqw Ring;display:inline-block;min-width:1.7cqw;text-align:center;ba
 #result{gap:1cqw}
 #result button,#pads button{font:1.7cqw Ring;letter-spacing:.035em;text-transform:uppercase}
 #result button{height:4.6cqw}
-#castPair{font:italic 23px Ring;text-transform:uppercase;color:#63ffe1;margin:.5em 0}
 .check{display:flex;align-items:center;margin:18px 0;gap:10px}
 dialog input[type=checkbox]{width:18px;height:18px;accent-color:#40ffda;vertical-align:middle}
 button:focus-visible{outline:.2cqw solid white;outline-offset:.15cqw}
@@ -224,7 +220,7 @@ button:focus-visible{outline:.2cqw solid white;outline-offset:.15cqw}
  dialog p,td{font-size:13px}
  th,td{padding:4px}
  .check{margin:7px 0}
- dialog .primary,#preview{font-size:16px}
+ dialog .primary{font-size:16px}
 }
 /* Give the illuminated crest clearance between the two groups of controls. */
 @media(pointer:coarse),(max-width:900px){
@@ -234,7 +230,7 @@ button:focus-visible{outline:.2cqw solid white;outline-offset:.15cqw}
  .running #pause:after{content:'';position:absolute;inset:0 -1cqw -4cqw}
 }
 @media(max-width:600px){
- .menu :is(#settingsBtn,#controls,#cast) svg{display:none}
+ .menu :is(#settingsBtn,#controls,#switchSide) svg{display:none}
  .menu nav button{font-size:2.55cqw;padding:.65em}
  .menu #full{left:10.5%}
  .bio{top:68%;line-height:1}
@@ -244,13 +240,7 @@ button:focus-visible{outline:.2cqw solid white;outline-offset:.15cqw}
 }
 
 
-dialog:has(>#setup:not([hidden])),dialog:has(>#mapDetails:not([hidden])),dialog:has(>#broadcast:not([hidden])){max-height:94dvh}
-.venueList{display:grid;grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,.65vw,10px)}
-.bgBox .venueList button{padding:0;display:flex;flex-direction:column;gap:0;background:#051d23;color:#bbd3d6;border:1px solid #31535c;font:clamp(12px,2.9vw,18px) Ring;text-transform:uppercase;overflow:hidden;margin:0}
-.bgBox .venueList button[aria-pressed=true]{border-color:#5bffde;color:#062121;background:#5bffde}
-.bgBox .venueList button:hover{border-color:white;color:#fff;background:#14706d}
-.venueList canvas{width:100%;display:block;aspect-ratio:16/9}
-.venueList span{display:block;line-height:1.4;text-align:center;width:100%}
+dialog:has(>#setup:not([hidden])),dialog:has(>#mapDetails:not([hidden])){max-height:94dvh}
 .motionOption{display:flex;align-items:center;gap:7px;margin-bottom:9px}
 .motionOption input{accent-color:#42fad5}
 .bgHelp:empty{display:none}
@@ -258,8 +248,8 @@ dialog:has(>#setup:not([hidden])),dialog:has(>#mapDetails:not([hidden])),dialog:
 .bgBox{display:grid;grid-template-columns:minmax(0,1fr) 42%;gap:10px 18px;align-items:start;border-bottom:1px solid #346060;margin:0 0 16px;padding-bottom:15px}
 .bgSample{align-self:center;background:repeating-conic-gradient(#274148 0 25%,#152f37 0 50%) 0 0/20px 20px;border:1px solid #397074}
 .bgSample canvas{width:100%;height:auto}
-.bgHelp,#exportNote{font:14px/1.4 Arial;color:#bcdad8;grid-column:1/-1}
-.bgHelp.error,#exportNote{color:#ffd38b}
+.bgHelp{font:14px/1.4 Arial;color:#bcdad8;grid-column:1/-1}
+.bgHelp.error{color:#ffd38b}
 .bgBox select{margin-bottom:9px}
 .bgBox button{display:inline-flex;padding:.5em .8em;margin:1px 5px 0 0}
 .browse{color:#55ffe3;border-color:#43b6aa}
@@ -269,18 +259,13 @@ dialog:has(>#setup:not([hidden])),dialog:has(>#mapDetails:not([hidden])),dialog:
 .fade input{width:100%;margin:8px 0 0;accent-color:#49edce;cursor:pointer}
 .ruleRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ruleRow .check{margin:4px 0 18px}
-.castRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-#castPair{margin:0;font-size:20px}
-#changePair{font-size:13px;white-space:nowrap}
 button:disabled{opacity:.55;cursor:wait}
-#exportNote:not(:empty){margin:0 0 12px}
 .ended #editStage{display:none}
 @media(max-width:600px){
  .bgBox{grid-template-columns:minmax(0,1fr) 35%;gap:7px 10px;margin-bottom:10px;padding-bottom:8px}
- .bgHelp,#exportNote,.bgBox button,#changePair{font-size:12px}
+ .bgHelp,.bgBox button{font-size:12px}
  .bgBox select{font-size:14px}
  .bgBox button{padding:.4em .55em}
- #castPair{font-size:16px}
  .ruleRow .check{margin:1px 0 10px}
  #result button{padding:0 .6em}
 }
@@ -614,10 +599,6 @@ nav button{white-space:nowrap}
 #ssRows div{padding:9px;border-bottom:1px solid #386068;display:grid;gap:4px}
 #ssRows small{color:#afd4db}
 #ssRows b{color:#60f9d7;font:20px Ring;text-transform:uppercase}
-#ssWait{position:absolute;inset:0;display:grid;place-items:center;background:#051522;z-index:5}
-#ssWait button{font:2.8cqw Ring;text-transform:uppercase;flex-direction:column;color:#6affdf}
-#ssWait span{font:1.55cqw Arial;color:white}
-#ssPreviewNote{font-size:14px;color:#9ff7e6}
 @media(max-width:490px){
  #ssFields label,#audience p,#ssHistory p,#ssSteps ol,#ssStats,#ssHelp{font-size:13px}
  #audience h1,#ssHistory h1{font-size:28px}
@@ -634,6 +615,70 @@ nav button{white-space:nowrap}
  #ssFields input:not([type=checkbox]),#ssFields select,#ssSeconds{padding:6px 8px;margin-bottom:6px}
  #audience #ssRulesText,#audience #ssRoute{margin:4px 0 8px}
 }
+/* Mode picker and broadcast lobby share the title artwork. */
+.pathMenu,#switchSide,#liveControls,#studioNav{display:none}
+[data-side=pick] #paths,[data-side=studio] #showLobby{display:grid}
+body:not([data-side=normal]) #gameModes,body:not([data-side=normal]) nav :is(#settingsBtn,#controls,#fighterGuide),body:not([data-side=normal]) #showcase{display:none}
+body:not([data-side=normal]) .legend{bottom:4%}
+.menu[data-side=studio] #studioNav,.menu:not([data-side=pick]) #switchSide{display:flex}
+.pathMenu{position:absolute;left:35%;top:49%;width:30%;gap:1.2cqw}
+.pathMenu button{position:relative;height:7cqw;padding:.2cqw 1.2cqw .2cqw 3.7cqw;gap:1.7cqw;transform:skew(-9deg);justify-content:flex-start;text-align:left;color:#fff;background:linear-gradient(105deg,#102e43,#051522);border:.16cqw solid #74a4b0;box-shadow:0 .37cqw #020c15;border-radius:.24cqw;font:2.85cqw/1 Ring;text-transform:uppercase}
+.pathMenu button svg{width:3.55cqw;height:3.55cqw;transform:skew(9deg)}
+.pathMenu button small{display:block;font:1.24cqw/1.55 Ring;letter-spacing:.055em;opacity:.82}
+.pathMenu button.active{background:linear-gradient(100deg,#6bffe0,#2ce5c8);border-color:#9affef;color:#06222b;scale:1.04;box-shadow:0 .37cqw #057a77}
+.pathMenu button.active:after{content:"";position:absolute;right:.9cqw;top:30%;height:40%;width:1.4cqw;background:repeating-linear-gradient(90deg,#06283366 0 .28cqw,transparent .28cqw .54cqw)}
+#showLobby{top:47%;gap:.86cqw}
+#showLobby button{height:4.8cqw;padding:0;justify-content:center;font-size:2.35cqw}
+#station{font:1.5cqw Ring;letter-spacing:.07em;text-align:center;text-transform:uppercase;text-shadow:0 .12em #001222;margin-bottom:.35cqw}
+#station i{display:inline-block;vertical-align:.1em;width:.62em;height:.62em;margin-right:.4em;background:#ffc45c;border-radius:50%}
+#station.ready i{background:#52ffda}
+#studioSettings h1,#studioControls h1{margin:0 0 15px;font-size:clamp(28px,5.5vw,39px)}
+#studioSettings em,#studioControls em{color:#56ffdd}
+#panel:has(>#studioSettings:not([hidden]),>#studioControls:not([hidden])){width:min(670px,96vw);max-height:95dvh;background:linear-gradient(145deg,#092d36,#041525);padding:clamp(16px,2.25vw,28px)}
+#studioSettings h2{font:italic 20px Ring;text-transform:uppercase;margin:13px 0 8px;color:#8ff9e6}
+.studioGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#showRules{grid-template-columns:1fr 1fr 1.6fr}
+.studioGrid select{margin:5px 0 9px;padding:8px 5px;background:#041824;border-color:#3b6875}
+.studioChecks,.studioCheck{display:flex;align-items:center;gap:6px}
+.studioChecks{flex-wrap:wrap;gap:9px 16px}
+.studioCheck input{margin:0;flex-shrink:0}
+#studioSettings p,#studioControls p{color:#bbd7df;font-size:14px;line-height:1.4}
+#studioNote:empty{display:none}
+#studioSettings #ssOpen{margin-bottom:8px}
+[data-side=studio] :is(#ssRulesText,.ssRules){display:none}
+body:not([data-side=studio]) #showChatHelp{display:none}
+[data-side=studio]:not(.menu) header,[data-side=studio] #result,[data-side=studio] #pause{display:none!important}
+body[data-side=studio]:not(.menu):not([data-tools=hide]) #liveControls{display:flex;position:absolute;right:2%;bottom:2.4%;align-items:center;gap:.75cqw}
+#liveControls button{font:1.55cqw Ring;letter-spacing:.03em;text-transform:uppercase;background:#051523ed;border-color:#73a1ae;padding:.52em .9em}
+#liveControls #fastVote{color:#5bfadc}
+#liveControls #again{background:#55fddd;color:#02181e}
+#liveControls button:hover{filter:brightness(1.28)}
+#liveControls button:focus-visible{outline:2px solid white}
+@media(max-width:720px),(pointer:coarse){
+ .pathMenu{left:32.5%;width:35%;top:48%}
+ .pathMenu button{height:8.3cqw;font-size:3.4cqw;padding-left:3cqw}
+ .pathMenu button small,#station{font-size:1.65cqw}
+ #showLobby button{height:5.5cqw;font-size:2.9cqw}
+ #liveControls button{font-size:2.1cqw}
+}
+@media(max-width:495px){
+ #voteTimes{grid-template-columns:1fr 1fr}
+ .studioGrid label{font-size:12px}
+ .studioGrid{gap:4px 7px}
+ #showRules{grid-template-columns:1fr 1fr}
+ #showRules label:last-child{grid-column:1/-1}
+ #studioSettings .ssLine button{flex:1;white-space:nowrap}
+ #toLobby{flex-basis:100%!important}
+}
+[data-side=studio]{background:#020914}
+body[data-side=studio][data-tools=hide]:not(.menu):not(:has(dialog[open])) #scene{cursor:none}
+body[data-side=studio] .legend{display:none}
+#showChatHelp{font-size:14px}
+#studioSettings .ssLine{margin-top:14px}
+#studioSettings #studioNote{margin-bottom:0;color:#99b9c9;font-size:13px}
+#showHint{display:none}
+.menu[data-side=studio] #showHint{display:block;position:absolute;bottom:3%;text-align:center;font:1.42cqw Ring;letter-spacing:.08em;color:#c6dfed;text-transform:uppercase;width:100%}
+@media(max-width:650px){#showHint{font-size:1.9cqw!important}}
 </style>
 </head>
 <body class="loading">
@@ -645,7 +690,8 @@ nav button{white-space:nowrap}
    <button id="settingsBtn"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Setup</button>
    <button id="controls"><svg viewBox="0 0 24 24"><path d="M6 5h12q3 0 4 12-1 5-6-1H8q-5 6-6 1Q3 5 6 5Z M6 10h5m-2.5-2.5v5M15 11h2m0-2h2"/></svg>Moves</button>
    <button id="fighterGuide" title="Fighter guide · Controller X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM6 16q3-5 6 0m3-6h3m-3 4h3"/><circle cx="9" cy="10" r="2"/></svg>Fighters</button>
-   <button id="cast"><svg viewBox="0 0 24 24"><circle cx="12" cy="11" r="2"/><path d="M7 6q-5 5 0 10M17 6q5 5 0 10M4 3q-8 8 0 16M20 3q8 8 0 16M12 14v8"/></svg>Broadcast</button>
+   <button id="studioNav">Chat</button>
+   <button id="switchSide">Modes</button>
    <button id="sound" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z M16 8q4 4 0 8M19 5q7 7 0 14"/><path id="muted" d="M2 2l20 20"/></svg></button>
    <button id="full" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
   </nav>
@@ -653,6 +699,17 @@ nav button{white-space:nowrap}
  <input id="mode" type="hidden" value="solo">
  <div id="mainMenu" aria-label="Main menu">
   <h1 id="wordmark" aria-label="WXC Knockout"><span>WXC</span><b>KNOCKOUT</b></h1>
+  <div id="paths" class="pathMenu">
+   <button id="normalSide" class="active"><svg viewBox="0 0 24 24"><path d="M6 5h12q3 0 4 12-1 5-6-1H8q-5 6-6 1Q3 5 6 5Z M6 10h5m-2.5-2.5v5M15 11h2m0-2h2"/></svg><span>Normal<small>Play or practice</small></span></button>
+   <button id="studioSide"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="2"/><path d="M8 6q-4 4 0 8M16 6q4 4 0 8M5 3q-7 7 0 14M19 3q7 7 0 14M12 13v8M8 21h8"/></svg><span>Broadcast<small>Chat votes and live matches</small></span></button>
+  </div>
+  <div id="showLobby" class="pathMenu">
+   <div id="station"><i></i><span id="stationText">Broadcast</span></div>
+   <button id="startShow" class="active">Start voting</button>
+   <button id="rehearse">Rehearse</button>
+   <button id="showSettings">Settings</button>
+  </div>
+  <div id="showHint">H · Controls &nbsp; / &nbsp; V · Lock vote &nbsp; / &nbsp; Esc · Pause</div>
   <div id="gameModes">
    <button data-mode="solo"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/></svg>Player vs CPU</button>
    <button data-mode="local"><svg viewBox="0 0 24 24"><circle cx="8" cy="7.5" r="3.6"/><path d="M1 20a7 6 0 0 1 14 0Zm14-16a3.5 3.5 0 0 1 0 7m2 3q5 0 6 6h-4"/></svg>Local versus</button>
@@ -691,7 +748,9 @@ nav button{white-space:nowrap}
    <button id="mapOptions">Map options</button>
   </div>
  </section>
- <div id="ssWait" hidden><button id="ssPrompt">Set up chat predictions<span>OBS · Open Interact, then click here</span></button></div>
+ <div id="liveControls">
+  <button id="fastVote">Lock vote</button><button id="again" hidden>Restart</button><button id="airMenu" aria-label="Broadcast controls">Ⅱ Menu</button>
+ </div>
  <span id="loading">Loading fighters…</span>
  <button id="pause" aria-label="Pause"></button>
  <div id="pads" hidden>
@@ -750,7 +809,7 @@ nav button{white-space:nowrap}
   <p><b>Owa</b> · Tap skill to Roar. Hold guard and tap skill for Hotcake Break to recover up to 12 HP and gain 10 ultimate points. Getting hit before the bite cancels recovery. At full meter, Thunder Roar sends three shockwaves.</p>
   <p><b>Marci</b> · Use skill up close to throw with Dispose, or from a distance to leap with Rebound. Hold guard and tap skill for Bodyguard. These share one cooldown. Heavy hits restore health. At full meter, use Unleash for five rapid punches including a final pulse.</p>
   <p>Time four jabs for a jab, cross, body hook and uppercut. Hold a direction and jump to cross over an opponent. Tap heavy in the air for a flying punch or kick. Chain hits at close range. Skills recharge in 2.75 seconds of combat. Land or take hits to charge your ultimate to 100%.</p>
-  <p>Choose the timer and rounds to win in Setup. Press Esc to pause, Enter to start or replay, and B to toggle the clean transparent feed. For local versus, use a shared keyboard, two controllers, or a controller for P1 and keyboard for P2.</p>
+  <p>Choose the timer and rounds to win in Setup. Press Esc to pause and Enter to start or replay. For local versus, use a shared keyboard, two controllers, or a controller for P1 and keyboard for P2.</p>
  </section>
  <section id="guide" hidden aria-label="Fighter guide">
   <div class="guideTop">
@@ -814,13 +873,9 @@ nav button{white-space:nowrap}
     <li>For Remote, use SSN’s hosted relay. Make sure SSN itself routes chat there. WXC cannot switch SSN’s outgoing route.</li>
     <li>Use <b>Copy ID</b> beside the SSN chat link. Paste it here, connect, then send <b>!1</b> in chat to check reception. Only the session ID is read from a pasted link.</li>
    </ol>
-   <p>Keep your ID private. WXC listens on channel 4 and sends no chat or moderation commands. Use N to reopen this panel, including through OBS Interact.</p>
+   <p>Keep your ID private. WXC listens on channel 4 and sends no chat or moderation commands. Use N to reopen this panel.</p>
   </details>
-  <div class="ssRules">
-   <label class="ssCheck"><input type="checkbox" id="ssEnabled">Open predictions before each match</label>
-   <label>Voting time<select id="ssSeconds"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></label>
-  </div>
-  <p id="ssRulesText">First valid <b>!1</b> or <b>!2</b> per account and platform counts. Display names are used when IDs are unavailable. Press <b>V</b> to lock early. Practice skips predictions.</p>
+  <p id="showChatHelp">One vote per viewer per stage. The first valid command counts. Where platform IDs are unavailable, viewers are matched by display name.</p>
   <div class="ssLine">
    <button id="ssDone" class="primary">Done</button>
    <button id="ssLock" hidden>Lock now</button>
@@ -834,16 +889,46 @@ nav button{white-space:nowrap}
   <div class="ssLine"><button id="ssReturn">Back</button><button id="ssCsv">Export totals</button><button id="ssViewers">Latest picks CSV</button></div>
   <p>Latest picks include viewer names, platform, side and result. Available only in this tab until you reload. Treat the download as private.</p>
  </section>
- <section id="broadcast">
-  <h1>Broadcast output</h1>
-  <button id="ssOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 1-2ZM8 13V9m4 4V6m4 7v-3"/></svg><b>Social Stream Ninja</b><span id="ssBadge">Offline</span> ❯</button>
-  <p id="ssPreviewNote" hidden>Predictions on · Preview votes are for testing. In OBS, open Interact to connect your session privately before going live. Press N to manage chat or see results.</p>
-  <div id="outputBg"></div>
-  <div class="castRow"><h2 id="castPair"></h2><button id="changePair">Change fighters</button></div>
-  <label>Output mode<select id="castMode"><option value="auto">CPU vs CPU · automatic rematches</option><option value="solo">Player vs CPU</option><option value="local">Player vs Player</option></select></label>
-  <label><input id="hud" type="checkbox" checked> Include health bars, timer and round graphics</label>
-  <p>In OBS, use a 1920 × 1080 local Browser Source above your video. Choose Transparent for a clean overlay. The checkerboard appears only in the preview.</p><div id="exportNote" role="status"></div>
-  <button class="primary" id="export">Export OBS file</button><button id="preview">Preview output</button>
+ <section id="studioSettings" hidden>
+  <h1>Broadcast <em>settings</em></h1>
+    <button id="ssOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 1-2ZM8 13V9m4 4V6m4 7v-3"/></svg><b>Social Stream Ninja</b><span id="ssBadge">Offline</span> ❯</button>
+  <h2>Chat voting</h2>
+  <div class="studioGrid" id="voteTimes">
+   <label>P1 fighter<select id="p1Time"></select></label>
+   <label>P2 fighter<select id="p2Time"></select></label>
+   <label>Map<select id="mapTime"></select></label>
+   <label>Prediction<select id="predictTime"></select></label>
+  </div>
+  <label class="studioCheck"><input type="checkbox" id="mirrorPicks">Allow the same fighter on both sides</label>
+  <h2>Match &amp; results</h2>
+  <div class="studioGrid" id="showRules">
+   <label>First to<select id="showWins"><option value="1">1 win</option><option value="2" selected>2 wins</option><option value="3">3 wins</option></select></label>
+   <label>Round timer<select id="showTime"><option value="60">60 s</option><option value="75">75 s</option><option value="99" selected>99 s</option></select></label>
+   <label>Restart after results<select id="showRepeat"><option value="0">Manual</option><option value="5">5 seconds</option><option value="10" selected>10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option></select></label>
+  </div>
+  <div class="studioChecks">
+   <label class="studioCheck"><input type="checkbox" id="showSound">Sound effects</label>
+   <label class="studioCheck"><input type="checkbox" id="showShake" checked>Camera shake</label>
+   <label class="studioCheck"><input type="checkbox" id="showMotion" checked>Animated maps</label>
+  </div>
+  <p>Chat picks both fighters and the map, then predicts the winner of a CPU match. Ties draw from the leaders. Empty votes draw from all available choices.</p>
+  <div class="ssLine">
+   <button class="primary" id="toLobby">Continue to menu</button>
+   <button id="leaveStudio">Switch mode</button>
+  </div>
+  <p id="studioNote" role="status"></p>
+ </section>
+ <section id="studioControls" hidden>
+  <h1>Broadcast <em>paused</em></h1>
+  <p id="pauseSummary"></p>
+  <div class="ssLine">
+   <button class="primary" id="goOn">Resume</button>
+   <button id="forceVote">Lock vote</button>
+   <button id="manageChat">Manage chat</button>
+   <button id="restartShow">Restart at P1</button>
+   <button id="stopShow">Broadcast menu</button>
+  </div>
+  <p>V locks the vote. N opens chat. Esc opens these controls. Enter restarts voting from the results screen.</p>
  </section>
 </dialog>
 <template id="backgroundFields">
@@ -869,11 +954,9 @@ nav button{white-space:nowrap}
    <label class="fade">Opacity <output>100%</output><input type="range" min="0" max="100" value="100" step="1"></label>
   </div>
   <div class="bgSample"><canvas width="320" height="180" aria-label="Background preview"></canvas></div>
-  <div class="venueList" role="group" aria-label="Choose arena"></div>
   <div class="bgHelp" role="status"></div>
  </div>
 </template>
-<script id="settings" type="application/json">null</script>
 <script>
 'use strict';
 // All timing and distances use 60 Hz simulation ticks and stage units.
@@ -2098,7 +2181,7 @@ const poseLabels={
 
 if(typeof module!=='undefined')module.exports={registration,chooseCel,drawSprite,shadowCel};
 
-// One embedded atlas shared by the offline player, Pages and broadcast exports.
+// One embedded atlas shared by the offline player and GitHub Pages.
 // Source rects, followed by the registration point of the bright leading edge.
 const shotCells={
  roar:     [12,30,593,555,.93,.49],
@@ -2542,11 +2625,6 @@ function drawPayout(p,side,i){
  c.restore();
 }
 
-// Strip binary attachments before capturing the reusable export template.
-const mediaParts=Array.from(document.querySelectorAll('script[data-wxc-media]'),el=>{
- const bytes=Uint8Array.from(atob(el.textContent),ch=>ch.charCodeAt(0));el.remove();return bytes;
-});
-const portable=document.documentElement.outerHTML, embedded=JSON.parse($('settings').textContent);
 const fighters=[
  {name:'Marci',style:'marci',look:'marci',color:'#ffb33d',role:'Brawler',skill:'Dispose / Rebound',ult:'Unleash'},
  {name:'Owa',style:'owa',look:'owa',color:'#33dfdf',role:'Powerhouse',skill:'Roar / Hotcake',ult:'Thunder Roar'},
@@ -2557,7 +2635,7 @@ const fighters=[
 const menuModes=['solo','local','auto'];
 let memory;
 try{memory=JSON.parse(localStorage.getItem('wxc-match-v2'))}catch{}
-const preferences=embedded||memory||{};
+const preferences=memory||{};
 // Keep surviving picks in their slots. Don't create accidental mirror matches.
 function restoreChoices(saved){
  const pair=[0,1].map(i=>fighters.findIndex(f=>f.look===saved?.[i]?.look));
@@ -2576,8 +2654,7 @@ function lineup(){
 let roster=lineup();
 const body=document.body,mode=$('mode'),panel=$('panel');
 const running=()=>body.classList.contains('running');
-let motion,match,clock=0,paused=false,clean=!!embedded,preview=false,hud=embedded?.hud??true,loop=0;
-let oldMode;
+let motion,match,clock=0,paused=false,clean=false,hud=true,loop=0;
 let shake=0,particles=[],soundOn=false,audio;
 const down=new Set(),press=[[],[]],maps=[
  ['KeyA','KeyD','KeyS','KeyW','KeyF','KeyG','KeyH','KeyJ','KeyR'],
@@ -2712,18 +2789,16 @@ function input(i){
  return {dir:Number(down.has(keys[1]))-Number(down.has(keys[0])),guard:down.has(keys[2]),press:hits};
 }
 // One receive-only connection. Use the same channel and join frame as SSN's
-// server2 game templates. Neither the private ID nor an input URL is exported.
+// server2 game templates. Keep credentials in memory only.
 const audience=(()=>{
  const el=$,local='Local',remote='Remote',historyKey='wxc-poll-totals-v1';
- const options=embedded?.audience;
- const modes=['auto','local','remote'];
  let id='',socket=null,retry=0,timeout=0,failures=0,online=false,via='',prefs=null;
  let poll=null,lastResult=null,history=[],unavailable=false;
  let received=0,latest='',sources=new Map(),seen=new Set(),lastPaint=0;
- let needsSetup=!!options;
  const open=()=>panel.open&&!el('audience').hidden;
  const status=(text,state='')=>{
   for(const e of [el('ssBadge'),el('ssState')]){e.textContent=text;e.dataset.s=state}
+  studio.updateStation();
  };
  function stats(force=false){
   if(!force&&(!open()||performance.now()-lastPaint<220))return;
@@ -2737,10 +2812,6 @@ const audience=(()=>{
   el('ssConnect').hidden=!!id;
   el('ssDisconnect').hidden=!id;
   el('ssLock').hidden=!poll?.open;
-  el('ssEnabled').disabled=!id;
-  el('ssSeconds').disabled=false;
-  el('ssPreviewNote').hidden=!el('ssEnabled').checked||!id;
-  el('ssDone').textContent=needsSetup&&!id?'Continue without chat':'Done';
   stats(true);
  }
  function explain(){
@@ -2751,16 +2822,7 @@ const audience=(()=>{
    :mode==='auto'&&el('ssFallback').checked?'Tries this PC first. If unavailable, sends your session ID to the SSN hosted relay.'
    :'Connects only to the SSN desktop app on this PC. Check its port before connecting.';
  }
- function settings(){
-  return {mode:el('ssMode').value,port:Number(el('ssPort').value)||3003,seconds:Number(el('ssSeconds').value)};
- }
- if(options){
-  if(modes.includes(options.mode))el('ssMode').value=options.mode;
-  if(options.port>=1024&&options.port<=65535)el('ssPort').value=options.port;
-  if([15,30,45,60,90].includes(options.seconds))el('ssSeconds').value=options.seconds;
- }
  el('ssMode').onchange=el('ssFallback').onchange=explain;
- el('ssEnabled').onchange=updatePanel;
  function dispose(){
   clearTimeout(retry);clearTimeout(timeout);online=false;
   const old=socket;socket=null;
@@ -2791,7 +2853,6 @@ const audience=(()=>{
    online=true;failures=0;status(route+' · Listening','on');
    el('ssHelp').textContent='Connected to the relay. Disconnect to change session or route.';
    stats(true);
-   if(poll?.waiting){startWindow();if(open())updatePanel()}
   };
   ws.onclose=ws.onerror=()=>{if(ws===socket)lost()};
   ws.onmessage=e=>{
@@ -2813,18 +2874,17 @@ const audience=(()=>{
    el('ssID').focus();return;
   }
   id=value;el('ssID').value='';
-  prefs=settings();prefs.fallback=prefs.mode==='auto'&&el('ssFallback').checked;
-  el('ssEnabled').checked=true;
+  prefs={mode:el('ssMode').value,port:Number(el('ssPort').value)||3003};prefs.fallback=prefs.mode==='auto'&&el('ssFallback').checked;
   updatePanel();attempt(prefs.mode==='remote'?remote:local);
  };
  el('ssDisconnect').onclick=()=>{
   if(poll?.open)poll.gap=true;
   dispose();id='';prefs=null;via='';failures=received=0;latest='';sources.clear();seen.clear();
-  el('ssFallback').checked=false;el('ssEnabled').checked=false;
+  el('ssFallback').checked=false;
   el('ssHelp').textContent='Disconnected. Session ID cleared.';
   status('Offline');explain();updatePanel();
  };
- // Never insert chat HTML into the DOM. Accept only the exact two commands.
+ // Never insert chat HTML into the DOM. Only count commands that belong to the active ballot.
  const platforms={youtube:'YouTube',youtubeshorts:'YouTube',facebook:'Facebook',facebooklive:'Facebook',twitch:'Twitch',kick:'Kick'};
  function receive(data,depth=0){
   if(!data||typeof data!=='object'||depth>6)return;
@@ -2848,9 +2908,10 @@ const audience=(()=>{
   sources.set(source,(sources.get(source)||0)+1);
   const text=data.chatmessage;
   const command=(data.textonly===false?text.replace(/<\/?(?:span|b|i|strong|em)(?:\s[^>]*)?>/gi,''):text).trim();
-  if(command!=='!1'&&command!=='!2')return;
+  if(!/^![1-6]$/.test(command))return;
+  const side=Number(command[1])-1;
   latest=source+' '+command;
-  if(!poll?.open||performance.now()>=poll.deadline)return;
+  if(!poll?.open||!poll.allowed[side]||panel.open||poll.demo||performance.now()>=poll.deadline)return;
   let stamp=Number(data.timestamp);
   if(stamp>1e9&&stamp<1e11)stamp*=1000;
   if(stamp>1e12&&stamp<poll.started-1000)return;
@@ -2860,39 +2921,27 @@ const audience=(()=>{
   if(!stable&&!name)return;
   const who=source+':'+(stable?'id:'+String(uid).slice(0,200):'name:'+String(data.username||name).slice(0,120).normalize('NFKC').toLowerCase());
   if(poll.voters.has(who))return;
-  const side=command==='!1'?0:1;
   poll.voters.set(who,{source,name,side,stable});poll.count[side]++;
  }
- // Voting has a real-time deadline independent of rendering or hit pauses.
- // A poll belongs to exactly one full Match, including every round.
- function startWindow(){
-  poll.waiting=false;poll.open=true;poll.started=Date.now();
-  poll.deadline=performance.now()+poll.seconds*1000;
+ // Discard the previous stage's voter set. Keep message IDs across
+ // stages so a reconnect cannot count a replay as a fresh vote.
+ function ballot(allowed,seconds){
+  poll={allowed,seconds,open:true,started:Date.now(),deadline:studio.now()+seconds*1000,
+   count:allowed.map(()=>0),voters:new Map(),gap:!online&&!studio.isDemo(),done:false,demo:studio.isDemo()};
  }
  function begin(live,training){
   poll=null;
-  if(!live||training||needsSetup||!el('ssEnabled').checked||!id)return;
-  poll={waiting:true,open:false,deadline:performance.now()+10000,seconds:settings().seconds,
-   count:[0,0],voters:new Map(),gap:false,done:false,preview};
-  if(online)startWindow();
+  if(live&&!training&&studio.live())ballot([true,true],studio.predictTime());
  }
  function lock(){
-  if(!poll?.open&&!poll?.waiting)return;
-  if(poll.waiting)poll=null;
-  else{poll.open=false}
-  resetKeys();
+  if(!poll?.open)return;
+  poll.open=false;resetKeys();
   if(open())updatePanel();
- }
- function hold(){
-  if(needsSetup)return true;
-  if(!poll||!poll.waiting&&!poll.open)return false;
-  if(performance.now()>=poll.deadline){lock();return false}
-  return true;
  }
  function settle(){
   if(!poll||poll.done||!match.finished||match.winner<0)return;
   poll.done=true;
-  if(poll.preview)return;
+  if(poll.demo)return;
   const summary={date:new Date().toISOString(),names:roster.map(f=>f.name),count:[...poll.count],winner:match.winner,gap:poll.gap};
   lastResult={summary,voters:poll.voters};
   try{
@@ -2949,39 +2998,24 @@ const audience=(()=>{
   showPanel('ssHistory');
  };
  el('ssReturn').onclick=display;
- el('ssOpen').onclick=display;
- el('ssLock').onclick=()=>{lock();panel.close()};
- el('ssDone').onclick=()=>{
-  el('ssID').value='';
-  if(needsSetup){
-   needsSetup=false;el('ssWait').hidden=true;
-   begin(true,false);
-  }
-  if(!running())showPanel('broadcast');else panel.close();
- };
- el('ssPrompt').onclick=display;
- el('ssWait').hidden=!needsSetup;
+ el('ssLock').onclick=()=>{studio.closeVote();panel.close()};
+ el('ssDone').onclick=()=>{el('ssID').value='';studio.afterChat()};
  panel.addEventListener('close',()=>{el('ssID').value=''});
- function key(code){
-  if(code==='KeyN'){display();return true}
-  if(code==='KeyV'&&(poll?.open||poll?.waiting)){lock();return true}
-  return false;
- }
  // Render the pre-match matchup and the in-game tally in the same canvas
- // that OBS captures. No chat strings or credentials reach the overlay.
+ // used for window capture. No chat strings or credentials reach the overlay.
  function draw(){
   if(!poll)return;
   const [a,b]=poll.count,total=a+b,pct=total?Math.round(100*a/total):50;
   const colors=['#53ffda','#ffc456'];
-  const time=Math.max(0,Math.ceil((poll.deadline-performance.now())/1000));
+  const time=Math.max(0,Math.ceil((poll.deadline-studio.now())/1000));
   c.save();
-  if(poll.open||poll.waiting){
+  if(poll.open){
    if(!clean||isOpaqueStage())rect(c,'#010b19aa',0,0,1600,900);
    c.translate(800,450);
    poly(c,'#031324f7',[[-656,-327],[683,-327],[656,327],[-683,327]],'#498092',3);
    rect(c,'#4cfada',-76,-328,152,6);
-   textAt(poll.waiting?'Connecting to chat':'Who will win?',0,-220,86);
-   textAt(poll.waiting?'Waiting for relay':poll.gap&&!online?'Chat reconnecting':preview?'Preview   /   Type !1 or !2 in chat':'Type !1 or !2 in chat',0,-171,32,'#b3cee2','center',false);
+   textAt('Who will win?',0,-220,86);
+   textAt(poll.demo?'Rehearsal   /   Tap a fighter to vote':poll.gap&&!online?'Chat reconnecting':'Type !1 or !2 in chat',0,-171,32,'#b3cee2','center',false);
    for(let i=0;i<2;i++){
     const f=roster[i],dir=i?-1:1,col=colors[i],x=dir*-366;
     c.save();c.translate(x,0);c.scale(dir,1);
@@ -2997,14 +3031,15 @@ const audience=(()=>{
     textAt(total?(i?100-pct:pct)+'%':'—',x,185,79,col);
     textAt(poll.count[i]+(poll.count[i]===1?' pick':' picks'),x,223,31,'#cedfe8','center',false);
    }
-   const t=clamp((poll.deadline-performance.now())/(1000*(poll.waiting?10:poll.seconds)),0,1);
+   const t=clamp((poll.deadline-studio.now())/(1000*poll.seconds),0,1);
    c.save();c.translate(0,-12);
    arcFX(85,0,TAU,9,'#253a50');arcFX(85,-Math.PI/2,-Math.PI/2+TAU*t,9,time<=5?'#ffb467':'#56fcdc');
    textAt(String(time),0,25,86,'white','center',false);textAt('SEC',0,55,23,'#adccdc','center',false);c.restore();
-   textAt(poll.waiting?'Fight starts automatically':total+' total',0,183,32,'#fff','center',false,220);
+   textAt(total+' total',0,183,32,'#fff','center',false,220);
    rect(c,total?colors[1]:'#2b435a',-597,263,1194,16);
    if(total)rect(c,colors[0],-597,263,1194*pct/100,16);
   }else if(!paused&&(match.finished||match.phase==='fight')){
+   if(poll.demo)textAt('Rehearsal',58,862,32,'#ffda82','left',true,290);
    const end=match.finished;
    c.translate(800,end&&!clean?645:852);
    poly(c,'#041426f5',[[-367,-26],[380,-26],[364,26],[-380,26]]);
@@ -3017,7 +3052,8 @@ const audience=(()=>{
   c.restore();
  }
  function panelArtAt(col){c.save();c.translate(-266,-121);panelArt(c,530,220,col);c.restore()}
- return {begin,hold,settle,draw,key,stats,voting:()=>!!(poll?.waiting||poll?.open),config:()=>el('ssEnabled').checked&&id?settings():undefined};
+ return {begin,ballot,current:()=>poll,lock,settle,draw,stats,display,online:()=>online,
+   voting:()=>!!poll?.open,disconnect:()=>el('ssDisconnect').click()};
 })();
 
 function setup(live,training=false){
@@ -3026,7 +3062,7 @@ function setup(live,training=false){
  altButton.querySelector('span').textContent=roster[0].style==='owa'?'Boot':'Kick';
  altButton.setAttribute('aria-label',altNames[alternate[roster[0].style]]);
  cheerAt=-1000;impacts.length=0;resetKeys();match=new Match(roster,eventFX,Math.random,{...rules,practice:training});paused=false;loop=0;particles=[];shake=0;
- body.className=[live?'running':'',mode.value,clean?'clean':'',preview?'preview':''].join(' ');
+ body.className=[live?'running':'',mode.value,clean?'clean':''].join(' ');
  if(!live){titleDirty=true;artTicks=0;body.classList.add(selecting?'choosing':'menu');if(mapDraft)body.classList.add('mapPick');refreshMenu();}
  syncBackground();motion=new Motion(match,clock);audience.begin(live,training);
  touchMode();$('resume').textContent='Resume';$('restart').hidden=false;
@@ -3035,27 +3071,18 @@ function pause(){
  if(!running()||match.finished||clean)return;
  paused=!paused;resetKeys();body.classList.toggle('paused',paused);
 }
-function cleanFeed(){
- if(match.practice)return;
- if(preview){feedBg=transparentBg;preview=clean=false;mode.value=oldMode;setup(false);if(mapDraft)$('mapStart').focus({preventScroll:true});return;}
- clean=!clean;
- if(paused)pauseAfterClean();
- if(!running())setup(true);
- body.classList.toggle('clean',clean);syncBackground();
-}
-function pauseAfterClean(){paused=false;body.classList.remove('paused');resetKeys();}
 function tick(){
  if(paused||panel.open)return;
  clock++;
+ if(studio.step())return;
  if(!running()){if(!selecting&&cycle&&++artTicks>=300)banner(1);return;}
- if(audience.hold()){resetKeys();return}
  for(const s of match.shots)s.previousX=s.x;
  const round=match.round;
  if(match.finished){
   if(!loop++){
    body.classList.add('ended');$('resume').textContent='Rematch';$('restart').hidden=true;
   }
-  if(mode.value==='auto'&&loop>=240)rematch();
+  if(!studio.on()&&mode.value==='auto'&&loop>=240)rematch();
  }else{
   if(match.phase!=='fight')press.forEach(a=>a.length=0);
   if(match.stop)match.advance();else match.advance([input(0),input(1)]);
@@ -3334,7 +3361,7 @@ function selectBackdrop(){
 }
 const portraitMode=matchMedia('(max-aspect-ratio:4/5)'),pickAt=[-100,-100];
 function versus(t){
- // Keep the video visible on custom backgrounds and transparent broadcasts.
+ // Keep local video visible on custom backgrounds.
  if(!isOpaqueStage()){
   const k=reducedMotion.matches?1:ease(t/8)*ease((49-t)/9);
   c.save();c.globalAlpha=k;
@@ -3383,7 +3410,7 @@ function versus(t){
 }
 function isOpaqueStage(){return isVenue(activeBg.kind)&&activeBg.opacity===100}
 function finishCamera(cam,zoom){
- if(match.phase!=='result'||reducedMotion.matches||clean||!isOpaqueStage())return {cam,zoom};
+ if(match.phase!=='result'||reducedMotion.matches||!isOpaqueStage())return {cam,zoom};
  const t=endAge(),shot=ease(t/10)*(1-ease((t-18)/26));
  const win=match.winner;
  if(win<0)return {cam,zoom};
@@ -3391,7 +3418,7 @@ function finishCamera(cam,zoom){
  return {cam:lerp(lerp(cam,b.x,shot*.26),a.x,u*.64),zoom:lerp(zoom+shot*.1,.924,u)};
 }
 function resultLighting(){
- if(!isOpaqueStage()||clean||match.phase!=='result')return;
+ if(!isOpaqueStage()||match.phase!=='result')return;
  const t=endAge(),won=match.winner;
  const k=reducedMotion.matches?1:ease(t/18);
  c.save();c.globalAlpha=k*.59;rect(c,'#030a19',0,0,1600,900);c.restore();
@@ -3536,6 +3563,7 @@ function drawBody(p,alpha,time){
  c.restore();
 }
 function render(alpha=1){
+ if(studio.render())return;
  if(!running()&&!selecting){
   if(titleDirty)drawTitle();
   return;
@@ -3548,7 +3576,7 @@ function render(alpha=1){
  paintBackground(c,activeBg,cam,clock,true);
  if(audience.voting()&&!paused){audience.draw();return}
  resultLighting();
- if(!clean&&isVenue(activeBg.kind)&&activeBg.opacity===100&&match.players.some(charging))
+ if(isOpaqueStage()&&match.players.some(charging))
   rect(c,'#00131c44',0,0,1600,900);
  c.save();c.translate(800+impact*.55*Math.sin(time*1.2),760+impact*.34*Math.cos(time*1.45));
  c.scale(zoom,zoom);c.translate(-cam,0);
@@ -3576,10 +3604,10 @@ function render(alpha=1){
  if(paused){rect(c,'#001316c7',0,0,1600,900);textAt('Paused',800,467,114);}
 }
 function showPanel(section){
+ studio.suspend();
  for(const el of panel.querySelectorAll(':scope > section'))el.hidden=el.id!==section;
  resetKeys();panel.showModal();panel.scrollTop=0;
  if(section==='mapDetails')matchEditor.refresh();
- if(section==='broadcast')outputEditor.refresh();
 }
 const poseList=$('pickPose');
 function previewCel(){
@@ -3613,14 +3641,6 @@ function loadImage(src){
  });
 }
 $('close').onclick=()=>panel.close();$('controls').onclick=()=>showPanel('moves');
-$('cast').onclick=()=>{
- $('exportNote').textContent='';outputEditor.open();
- $('castPair').textContent=roster.map(f=>f.name).join(' vs ')+' · First to '+rules.toWin+' · '+rules.seconds+'s';
- showPanel('broadcast');
-};
-$('changePair').onclick=()=>{panel.close();enterSelect(modeIndex)};
-$('preview').onclick=()=>{if(!outputEditor.ready())return;feedBg=resolveMap(outputEditor.value());panel.close();hud=$('hud').checked;preview=clean=true;oldMode=mode.value;mode.value=$('castMode').value;setup(true);};
-$('arena').addEventListener('click',e=>{if(preview&&e.target===canvas)cleanFeed();});
 $('start').onclick=()=>openMaps();
 $('restart').onclick=startMatch;
 $('home').onclick=mainMenu;
@@ -3633,13 +3653,15 @@ $('full').onclick=async()=>{
 };
 window.addEventListener('keydown',e=>{
  if(panel.open||e.metaKey||e.ctrlKey||e.altKey)return;
- if(!e.repeat&&audience.key(e.code)){e.preventDefault();return}
+ if(document.body.dataset.side!=='normal'){
+  if(e.repeat||studio.key(e.code,e))e.preventDefault();
+  return;
+ }
  if(!running()){menuKey(e);return;}
  if(e.code==='Enter'&&match.finished){
   e.preventDefault();if(!e.repeat)rematch();return;
  }
- if(e.code==='KeyB'&&!e.repeat){cleanFeed();return;}
- if(e.code==='Escape'&&!e.repeat){if(preview)cleanFeed();else pause();return;}
+ if(e.code==='Escape'&&!e.repeat){pause();return;}
  if(!running()||paused||match.finished)return;
  if(maps.some(m=>m.includes(e.code))){e.preventDefault();if(!e.repeat)keyDown(e.code);}
 });
@@ -3662,27 +3684,26 @@ function frame(time){
  requestAnimationFrame(frame);
 }
 mode.value=menuModes[modeIndex];
-if(embedded){$('castMode').value=embedded.mode;$('hud').checked=hud;body.classList.add('clean')}
 body.inert=true;
-Promise.all([loadSprites(),loadVenues(),Promise.resolve().then(restoreBackground)]).then(()=>{
- makeCards();if(!embedded)makeMaps();setup(!!embedded);body.inert=false;initGuide();requestAnimationFrame(frame);
+Promise.all([loadSprites(),loadVenues()]).then(()=>{
+ makeCards();makeMaps();setup(false);body.inert=false;studio.init();initGuide();requestAnimationFrame(frame);
 }).catch(e=>{$('loading').textContent='Could not load game art. Refresh to try again.';console.error(e)});
 
-// Media stays in this page. Only an explicit custom OBS export includes it.
+// Normal mode keeps local media in this page.
 const transparentBg={kind:'alpha',opacity:0};
 let playBg={kind:isVenue(preferences.venue)?preferences.venue:'studio',opacity:100,
- still:preferences.still??reducedMotion.matches},feedBg=transparentBg,activeBg=playBg;
+ still:preferences.still??reducedMotion.matches},activeBg=playBg;
 const videos=new Set(),mediaPool=new Set();
 function syncBackground(){
- activeBg=clean?(preview||embedded?feedBg:transparentBg):playBg;
+ activeBg=studio.live()?studio.background():playBg;
  body.classList.toggle('transparentPlay',running()&&!clean&&(!isVenue(activeBg.kind)||activeBg.opacity<100));
  for(const file of mediaPool){
-  if(file!==matchEditor.file()&&file!==outputEditor.file()&&file!==feedBg.file)freeMedia(file);
+  if(file!==matchEditor.file())freeMedia(file);
  }
  updatePlayback();
 }
 function updatePlayback(){
- const sample=panel.open?($('mapDetails').hidden?outputEditor:matchEditor):null;
+ const sample=panel.open&&!$('mapDetails').hidden?matchEditor:null;
  const media=sample?.visible()?sample.value():panel.open?null:running()?activeBg:mapDraft;
  for(const v of videos){
   if(media?.kind==='custom'&&media.file?.node===v){
@@ -3745,32 +3766,16 @@ async function readMedia(blob){
   freeMedia(file);throw Error('Could not open the file. Try a PNG, JPEG or browser-compatible MP4 or WebM.');
  }finally{clearTimeout(timer);node.onloadeddata=node.onerror=null;}
 }
-function backgroundEditor(id,output){
+function backgroundEditor(id){
  const box=$(id);
  box.append($('backgroundFields').content.cloneNode(true));
  const item=selector=>box.querySelector(selector),kind=item('.kind'),input=item('[type=file]'),
  opacity=item('[type=range]'),fit=item('.fit'),help=item('.bgHelp'),sample=item('canvas').getContext('2d');
- const animated=item('.animated'),list=item('.venueList');
+ const animated=item('.animated');
  animated.checked=!reducedMotion.matches;
- const tiles=[];
- function tileMenu(){
-  if(!output||tiles.length||!venueArt)return;
-  for(const [id,v] of Object.entries(venues)){
-   const b=document.createElement('button'),tile=document.createElement('canvas'),caption=document.createElement('span');
-   b.type='button';b.title=v.name;b.setAttribute('aria-label',v.name);caption.textContent=v.tag;
-   tile.width=224;tile.height=126;
-   const ink=tile.getContext('2d');ink.scale(.14,.14);drawVenue(ink,{kind:id,still:true});
-   b.append(tile,caption);list.append(b);tiles.push([id,b]);
-   b.onclick=()=>{kind.value=id;lastError='';refresh()};
-  }
- }
  let file=null,busy=false,frame=0,lastError='';
- if(output){
-  kind.add(new Option('Use match background','match'));
-  kind.value='alpha';
- }else kind.add(new Option('Random','random'));
+ kind.add(new Option('Random','random'));
  function value(){
-  if(kind.value==='match')return mapDraft||playBg;
   if(kind.value==='alpha')return transparentBg;
   const result={kind:kind.value,opacity:Number(opacity.value)};
   if(isVenue(result.kind)||result.kind==='random')result.still=!animated.checked;
@@ -3792,18 +3797,14 @@ function backgroundEditor(id,output){
  }
  function refresh(){
   const custom=kind.value==='custom',bg=value();
-  tileMenu();
   item('.motionOption').hidden=!isVenue(kind.value)&&kind.value!=='random';
-  list.hidden=!output||!isVenue(kind.value);
-  for(const [id,b] of tiles){b.disabled=busy;b.setAttribute('aria-pressed',String(id===kind.value))}
   item('.picker').hidden=!custom;
   item('.removeFile').hidden=!file;
   item('.fileName').textContent=file?.blob.name||'';
-  item('.fade').hidden=kind.value==='alpha'||kind.value==='match';
+  item('.fade').hidden=kind.value==='alpha';
   item('output').textContent=opacity.value+'%';
   kind.disabled=busy;item('.browse').disabled=busy;item('.removeFile').disabled=busy;
-  const copy=bg.kind==='alpha'?'No backdrop. In OBS, put the video source below the game.':
-   bg.kind==='custom'?(output?'This export includes the original file, including any audio track. Video playback is muted.':'Files stay on this device for this session. Videos loop without sound.'):(output?'Use opacity to blend this arena with a video layer in OBS.':'');
+  const copy=bg.kind==='alpha'?'No backdrop.':bg.kind==='custom'?'Files stay on this device for this session. Videos loop without sound.':'';
   help.textContent=busy?'Opening file…':lastError||copy;
   help.classList.toggle('error',!!lastError);
   draw();if(visible())updatePlayback();
@@ -3834,72 +3835,19 @@ function backgroundEditor(id,output){
   }catch(e){lastError=e.message;}
   finally{busy=false;refresh();}
  };
- item('.removeFile').onclick=()=>{freeMedia(file);file=null;kind.value=output?'alpha':'stage';lastError='';refresh()};
+ item('.removeFile').onclick=()=>{freeMedia(file);file=null;kind.value='stage';lastError='';refresh()};
  kind.onchange=()=>{lastError='';refresh()};
  animated.onchange=fit.onchange=opacity.oninput=refresh;
  return {value,visible,ready,open,refresh,file:()=>file};
 }
-const matchEditor=backgroundEditor('matchBg',false),outputEditor=backgroundEditor('outputBg',true);
+const matchEditor=backgroundEditor('matchBg');
 panel.addEventListener('close',()=>{
  if(mapDraft&&!running()&&!panel.open)$('mapStart').focus({preventScroll:true});
  updatePlayback();
 });
-async function restoreBackground(){
- const saved=embedded?.background;
- if(!saved)return;
- try{
-  if(isVenue(saved.kind))feedBg=saved;
-  if(saved.kind==='custom'&&mediaParts.length){
-   const blob=new Blob(mediaParts,{type:saved.type});
-   feedBg={...saved,file:await readMedia(blob)};
-  }
- }catch(e){console.warn('Background unavailable. Using transparency.',e);}
- finally{mediaParts.length=0;}
-}
-// Keep HTML and file data separate. Encoding chunks avoids a single huge JS
-// string and allows binary data, including untrusted filenames, to stay inert.
-function encodePart(blob){
- return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onerror=reject;reader.onload=()=>resolve(reader.result.split(',')[1]);
-  reader.readAsDataURL(blob);
- });
-}
-async function obsDocument(bg=outputEditor.value()){
- const fighters=roster.map(({look})=>({look}));
- const {file,...background}=bg.opacity?resolveMap(bg):transparentBg;
- if(file)background.type=file.blob.type;
- const json=JSON.stringify({...rules,fighters,audience:audience.config(),hud:$('hud').checked,mode:$('castMode').value,background}).replace(/</g,'\\u003c');
- const html=portable.replace(/(<script id="settings"[^>]*>).*?(<\/script>)/s,(_,before,after)=>before+json+after);
- const marker=html.indexOf('<script id="settings"');
- if(marker<0)throw Error('No settings block');
- const parts=['<!doctype html>\n',html.slice(0,marker)];
- if(file){
-  const size=3*1024*1024;
-  for(let i=0;i<file.blob.size;i+=size){
-   parts.push('<script type="application/octet-stream" data-wxc-media>',await encodePart(file.blob.slice(i,i+size)),'<\/script>');
-  }
- }
- parts.push(html.slice(marker));
- return new Blob(parts,{type:'text/html'});
-}
-$('export').onclick=async()=>{
- if(!outputEditor.ready())return;
- const note=$('exportNote');
- $('export').disabled=true;note.textContent='Preparing OBS file…';
- try{
-  const blob=await obsDocument(outputEditor.value());
-  const a=document.createElement('a');a.download='WXC-Knockout-OBS.html';a.href=URL.createObjectURL(blob);
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  note.textContent='OBS file ready. Add it as a local Browser Source.';
- }catch{note.textContent='Could not export. Try a smaller file or choose Transparent.';}
- finally{$('export').disabled=false;}
-};
-
 // The roster is authored with the game. Persist only picks and match settings.
 const modes=Array.from(document.querySelectorAll('[data-mode]'));
 function saveMatch(){
- if(embedded)return;
  try{localStorage.setItem('wxc-match-v2',JSON.stringify({...rules,randomMap,venue:isVenue(playBg.kind)?playBg.kind:undefined,still:playBg.still,mode:mode.value,fighters:roster.map(({look})=>({look}))}))}catch{}
 }
 function toggleSound(value){
@@ -3973,7 +3921,7 @@ function confirmMap(){
  unlock();saveMatch();setup(true,trainingMap);document.activeElement.blur();
 }
 function rematch(){
- if(randomMap&&!embedded&&!preview)playBg={...playBg,kind:rollMap(playBg.kind)};
+ if(randomMap)playBg={...playBg,kind:rollMap(playBg.kind)};
  setup(true,match.practice);
 }
 function mapPreview(bg,ticks=clock){
@@ -3995,12 +3943,12 @@ $('applyMap').onclick=()=>{
 
 function mainMenu(){
  mapDraft=null;
- clean=preview=selecting=false;
+ clean=selecting=false;
  setMode(modeIndex);setup(false);document.activeElement.blur();
 }
 function enterSelect(n){
  mapDraft=null;
- clean=preview=false;selecting=true;sideIndex=0;
+ clean=false;selecting=true;sideIndex=0;
  setMode(n);setup(false);document.activeElement.blur();
  tone(320,790,.18);
 }
@@ -4093,8 +4041,8 @@ function menuKey(e){
   return;
  }
  if(k==='KeyT'&&selecting&&!e.repeat){practice();return}
+ if(k==='Escape'&&!selecting){e.preventDefault();$('switchSide').click();return}
  if(k==='Escape'&&selecting){e.preventDefault();mainMenu();return}
- if(k==='KeyB'&&!e.repeat){cleanFeed();return}
  if(k==='Enter'){
   if(e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return;
   e.preventDefault();if(!e.repeat)selecting?openMaps():enterSelect(modeIndex);
@@ -4262,6 +4210,7 @@ function pollPads(){
   const edge=j=>keys[j]&&!prev[j];
   if(document.hidden)continue;
   if(panel.open){if(edge(8))panel.close();else if(!$('guide').hidden)$('guide').padInput?.(edge);continue;}
+  if(studio.pad(edge))continue;
   if(!running()){
    if(mapDraft){
     const row=portraitMode.matches?3:1;
@@ -4273,6 +4222,7 @@ function pollPads(){
    }
    if(edge(4)&&!clean){$('fighterGuide').click();continue;}
    if(!selecting){
+    if(edge(8)){$('switchSide').click();continue}
     if(edge(0)||edge(1))banner(edge(0)?-1:1);
     if(edge(11)||edge(12))setMode(modeIndex+(edge(11)?-1:1));
     if(edge(10)||edge(9))enterSelect(modeIndex);
@@ -4305,8 +4255,345 @@ function pollPads(){
 }
 
 // Keep the guide shareable without loading a second copy of the game or its art.
+// The show owns its picks, timing and match rules. Returning to Normal restores
+// the operator's original game, even after many automatic broadcast cycles.
+const studio=(()=>{
+ const side=()=>body.dataset.side, on=()=>side()==='studio';
+ const buttons=()=>[...(side()==='pick'?$('paths'):$('showLobby')).querySelectorAll('button')];
+ const timed=['p1Time','p2Time','mapTime','predictTime'];
+ const defaultPlan={p1Time:30,p2Time:30,mapTime:20,predictTime:30,showWins:2,showTime:99,showRepeat:10,mirrorPicks:false,showMotion:!reducedMotion.matches,showShake:true,showSound:false};
+ let plan={...defaultPlan},saved=null,phase='',demo=false,roundNo=0,pair=[],arenaId='',winner=-1,reason='',until=0,pausedAt=null,nav=0;
+ let fromChat='',locked=false;
+ const live=()=>on()&&phase!=='menu';
+ const voting=()=>['p1','p2','map'].includes(phase);
+ const now=()=>pausedAt??performance.now();
+ const art=new Map();
+ const total=p=>p.count.reduce((a,b)=>a+b,0);
+ const options=()=>phase==='map'?mapOrder:fighters.map(f=>f.look);
+ const allowed=i=>phase!=='p2'||plan.mirrorPicks||pair[0]!==i;
+ const sounds=enabled=>{if(enabled)unlock();toggleSound(enabled)};
+ function init(){
+  for(const k of timed)for(const n of [10,15,20,30,45,60,90])$(k).add(new Option(n+' s',n));
+  let local=null;
+  try{local=JSON.parse(localStorage.getItem('wxc-show-v1'))}catch{}
+  const initial=local;
+  for(const [k,v] of Object.entries(defaultPlan)){
+   const next=initial?.[k];
+   if(typeof v==='boolean')plan[k]=typeof next==='boolean'?next:v;
+   else if([...$(k).options].some(o=>o.value===String(next)))plan[k]=Number(next);
+  }
+  body.dataset.side=location.hash.startsWith('#fighters')?'normal':'pick';highlight(0);
+ }
+ function form(){
+  for(const [k,v] of Object.entries(plan)){
+   if(typeof v==='boolean')$(k).checked=v;else $(k).value=v;
+  }
+  $('studioNote').textContent='For window capture, live controls start hidden. Press H or tap the game to show them. V locks a vote. Esc pauses the show.';
+  showPanel('studioSettings');
+ }
+ function read(){
+  const next={};
+  for(const [k,v] of Object.entries(defaultPlan))next[k]=typeof v==='boolean'?$(k).checked:Number($(k).value);
+  return next;
+ }
+ function apply(){
+  plan=read();
+  try{localStorage.setItem('wxc-show-v1',JSON.stringify(plan))}catch{}
+  sounds(plan.showSound);panel.close();lobby();
+ }
+ function highlight(n){
+  const list=buttons();nav=(n+list.length)%list.length;
+  list.forEach((b,i)=>b.classList.toggle('active',i===nav));
+ }
+ function entry(){
+  if(panel.open)panel.close();
+  if(on()){
+   audience.disconnect();
+   Object.assign(rules,saved.rules);choices=saved.choices;roster=lineup();playBg=saved.bg;hud=saved.hud;
+   toggleSound(saved.sound);modeIndex=saved.modeIndex;saved=null;
+  }
+  phase='';demo=false;body.dataset.side='pick';mainMenu();highlight(0);
+ }
+ function enter(){
+  if(!on())saved={rules:{...rules},choices:[...choices],bg:playBg,sound:soundOn,hud,modeIndex};
+  body.dataset.side='studio';lobby();form();
+ }
+ function lobby(){
+  if(panel.open)panel.close();
+  phase='menu';demo=false;pausedAt=null;locked=false;roundNo=0;mapDraft=null;
+  clean=selecting=false;setup(false);highlight(0);updateStation();document.activeElement.blur();
+ }
+ function updateStation(){
+  const state=audience.online();
+  $('station').classList.toggle('ready',state);
+  $('stationText').textContent='Broadcast   /   '+(state?($('ssBadge').textContent):'Chat offline');
+ }
+ function start(test=false){
+  if(!test&&!audience.online()){chat('lobby');return}
+  if(panel.open)panel.close();
+  demo=test;body.dataset.tools=test?"show":"hide";roundNo=0;pausedAt=null;sounds(plan.showSound);cycleStart();
+ }
+ function cycleStart(){
+  document.activeElement.blur();roundNo++;pair=[];arenaId='';clean=true;paused=false;
+  mode.value='auto';body.className='ballot clean auto';touchMode();resetKeys();updatePlayback();
+  chooseStage('p1');
+ }
+ function controls(){
+  $('fastVote').hidden=!voting()&&phase!=='predict'||locked;
+  $('again').hidden=phase!=='results';
+ }
+ function chooseStage(id){
+  phase=id;locked=false;winner=-1;reason='';controls();
+  audience.ballot(options().map((_,i)=>allowed(i)),plan[id+'Time']);
+  tone(420,820,.15);
+ }
+ function drawWinner(candidates){return candidates[Math.floor(Math.random()*candidates.length)]}
+ function closeVote(){
+  if(phase==='predict'){audience.lock();phase='fight';controls();return}
+  if(!voting()||locked)return;
+  const p=audience.current();
+  audience.lock();locked=true;
+  const available=p.count.map((_,i)=>i).filter(allowed);
+  const best=Math.max(...available.map(i=>p.count[i]));
+  const tied=available.filter(i=>p.count[i]===best);
+  winner=drawWinner(tied);
+  reason=!best?'No votes · Random pick':tied.length>1?'Tie · Random pick':'Chat picked';
+  if(phase==='map'){
+   arenaId=mapOrder[winner];
+   if(arenaId==='random'){arenaId=rollMap();reason='Random map'}
+  }else pair[phase==='p1'?0:1]=winner;
+  until=now()+2700;controls();tone(490,1040,.3);
+ }
+ function predict(){
+  phase='predict';locked=false;controls();
+  choices=[...pair];roster=lineup();
+  rules.toWin=plan.showWins;rules.seconds=plan.showTime;rules.shake=plan.showShake;
+  mode.value='auto';hud=true;clean=true;
+  setup(true);resetKeys();
+ }
+ function step(){
+  if(!live())return false;
+  if(voting()){
+   if(!locked&&now()>=audience.current().deadline)closeVote();
+   else if(locked&&now()>=until){
+    if(phase==='map')predict();
+    else chooseStage(phase==='p1'?'p2':'map');
+   }
+   return true;
+  }
+  if(phase==='predict'){
+   if(now()>=audience.current().deadline)closeVote();
+   return true;
+  }
+  if(phase==='fight'&&match.finished&&loop>=125){
+   phase='results';until=now()+plan.showRepeat*1000;controls();resetKeys();
+  }
+  if(phase==='results'){
+   if(plan.showRepeat&&now()>=until)cycleStart();
+   return true;
+  }
+  return false;
+ }
+ function suspend(){
+  if(live()&&pausedAt===null)pausedAt=performance.now();
+ }
+ function resume(){
+  if(pausedAt===null||panel.open)return;
+  const extra=performance.now()-pausedAt;
+  if(live()){
+   until+=extra;
+   const p=audience.current();if(p?.open)p.deadline+=extra;
+  }
+  pausedAt=null;
+ }
+ function pauseShow(){
+  if(!live())return;
+  $('pauseSummary').textContent=(demo?'Rehearsal':'Broadcast')+' · Match '+roundNo+' · '+({p1:'P1 vote',p2:'P2 vote',map:'Map vote',predict:'Predictions',fight:'Fight',results:'Results'})[phase];
+  $('forceVote').hidden=$('fastVote').hidden;
+  $('restartShow').hidden=phase==='results';
+  showPanel('studioControls');
+ }
+ function chat(origin){
+  fromChat=origin|| (live()?'live':'lobby');
+  audience.display();
+ }
+ function afterChat(){
+  if(fromChat==='settings'){showPanel('studioSettings');return}
+  if(fromChat==='pause'){pauseShow();return}
+  panel.close();updateStation();
+ }
+ function key(code,e){
+  if(side()==='normal'||code==='Tab'||/^F\d+$/.test(code))return false;
+  if(live()){
+   if(code==="Escape")pauseShow();else if(code==="KeyH")toggleControls();
+   else if(code==='KeyN')chat();
+   else if(code==='KeyV')closeVote();
+   else if(phase==='results'&&code==='Enter')cycleStart();
+   else if(demo&&/^Digit[1-6]$/.test(code))sample(Number(code.slice(5))-1);
+   else if(code==='Space'||code==='Enter')return !e?.target?.matches('button:focus-visible');
+   return true;
+  }
+  if(code==='Escape'){if(on())entry();return true}
+  if(on()&&code==='KeyN'){chat();return true}
+  if(['ArrowDown','KeyS','ArrowUp','KeyW'].includes(code)){
+   document.activeElement.blur();highlight(nav+(['ArrowDown','KeyS'].includes(code)?1:-1));tone(480,230,.09);
+  }else if(code==='Enter'){
+   if(e?.target?.matches('button:focus-visible'))return false;
+   buttons()[nav].click();
+  }else if(code==='Space')return false;
+  return true;
+ }
+ function pad(edge){
+  if(side()==='normal')return false;
+  if(live()){
+   if(edge(8)||edge(9))pauseShow();
+   else if(edge(10)){if(phase==='results')cycleStart();else closeVote()}
+  }else if(edge(8)&&on())entry();
+  else if(edge(11)||edge(12))highlight(nav+(edge(11)?-1:1));
+  else if(edge(9)||edge(10))buttons()[nav].click();
+  return true;
+ }
+ function sample(i){
+  const p=audience.current();
+  if(demo&&p?.open&&now()<p.deadline&&i>=0&&i<p.count.length&&(!voting()||allowed(i)))p.count[i]++;
+ }
+ canvas.addEventListener('click',e=>{
+  if(!live()||panel.open)return;
+  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*1600/r.width,y=(e.clientY-r.top)*900/r.height;
+  if(demo&&voting()&&!locked&&y>=258&&y<=653){
+   const stride=1460/options().length;
+   sample(Math.floor((x-70)/stride));return;
+  }
+  if(demo&&phase==='predict'&&y>=320&&y<=555&&Math.abs(x-800)>100&&Math.abs(x-800)<635){sample(x<800?0:1);return}
+  toggleControls();
+ });
+ panel.addEventListener('close',resume);
+ $('normalSide').onclick=()=>{body.dataset.side='normal';document.activeElement.blur();setMode(modeIndex)};
+ $('studioSide').onclick=enter;
+ $('switchSide').onclick=$('leaveStudio').onclick=entry;
+ $('showSettings').onclick=form;$('toLobby').onclick=apply;
+ $('ssOpen').onclick=()=>chat('settings');
+ $('studioNav').onclick=()=>chat('lobby');
+ $('startShow').onclick=()=>start(false);$('rehearse').onclick=()=>start(true);
+ $('fastVote').onclick=closeVote;$('again').onclick=cycleStart;$('airMenu').onclick=pauseShow;
+ $('stopShow').onclick=lobby;
+ $('manageChat').onclick=()=>chat('pause');
+ $('goOn').onclick=()=>panel.close();
+ $('forceVote').onclick=()=>{closeVote();panel.close()};
+ $('restartShow').onclick=()=>{panel.close();pausedAt=null;cycleStart()};
+ for(const group of ['paths','showLobby']){
+  [...$(group).querySelectorAll('button')].forEach((b,i)=>{
+   b.onfocus=()=>highlight(i);b.onpointerenter=e=>{if(e.pointerType==='mouse')highlight(i)};
+  });
+ }
+ function toggleControls(){body.dataset.tools=body.dataset.tools==='hide'?'show':'hide'}
+ function header(label,accent){
+  textAt('WXC  /  KNOCKOUT',78,68,40,'#60f4dc','left',true,300);
+  textAt((demo?'Rehearsal':'Broadcast')+'   /   Match '+String(roundNo).padStart(2,'0'),1520,65,31,demo?'#ffda82':'#b6d6e9','right',false,410);
+  line(c,'#7fbac055',2,[74,93],[1526,93]);
+  textAt(label,800,197,94,accent,'center',true,1210);
+ }
+ function thumb(id,w,h){
+  if(id==='random'){
+   rect(c,grad(c,0,h,'#392650','#170f29'),0,0,w,h);
+   textAt('?',w/2,h*.81,h*.94,'#ffdc73');return;
+  }
+  if(!art.has(id)){
+   const tile=document.createElement('canvas');tile.width=480;tile.height=270;
+   const ctx=tile.getContext('2d');ctx.scale(.3,.3);drawVenue(ctx,{kind:id,still:true});art.set(id,tile);
+  }
+  const img=art.get(id),sw=Math.min(480,w/h*270);
+  c.drawImage(img,(480-sw)/2,0,sw,270,0,0,w,h);
+ }
+ function fighterTile(f,w,h,zoom){
+  const id=[f.look,f.color,w,h,zoom].join('/');
+  if(!art.has(id)){
+   const tile=document.createElement('canvas');tile.width=w;tile.height=h;
+   const g=tile.getContext('2d');
+   panelArt(g,w,h,f.color);portrait(g,f,0,0,w,h,zoom);art.set(id,tile);
+  }
+  c.drawImage(art.get(id),0,0);
+ }
+ function ballotView(){
+  const p=audience.current(),n=total(p),map=phase==='map',ids=options(),step=map?2:phase==='p1'?0:1;
+  const tint=['#54ffda','#ffbe6d','#96c7ff'][step],best=Math.max(...p.count);
+  const remaining=Math.max(0,p.deadline-now()),seconds=Math.ceil(remaining/1000);
+  const name=i=>map?(venues[ids[i]]?.name||'Random'):fighters[i].name;
+  header(locked?(map?venues[arenaId].name:name(winner))+' locked':map?'Choose the map':'Choose player '+(step+1),locked?tint:'#ffffff');
+  for(let i=0;i<4;i++){
+   const label=['P1','P2','Map','Winner'][i],x=565+i*122;
+   rect(c,i===step?tint:i<step?'#1c635f':'#112b40',x,31,114,45);
+   textAt(label,x+57,63,29,i===step?'#061522':'#dcf3ff','center',true,96);
+  }
+  const prompt=locked?reason:demo?'Rehearsal   /   Tap a card to add a vote':!audience.online()?'Chat reconnecting   /   Voting continues':'Type the command in chat   /   One vote each';
+  textAt(prompt,800,244,32,locked?tint:'#c7dcef','center',false,1120);
+  const stride=1460/ids.length,w=Math.floor(stride)-17;
+  for(let i=0;i<ids.length;i++){
+   const f=fighters[i],available=allowed(i),lead=locked?winner===i:available&&best>0&&p.count[i]===best;
+   const col=lead?tint:'#66899e',x=79+i*stride,y=286-(lead?10:0);
+   c.save();c.translate(x,y);
+   if(!available||locked&&!lead)c.globalAlpha=.46;
+   rect(c,'#010812',0,7,w,367);rect(c,col,0,0,w,367);rect(c,'#061725',3,3,w-6,361);
+   c.save();c.translate(4,4);
+   if(map)thumb(ids[i],w-8,193);
+   else fighterTile(f,w-8,193,.94);
+   c.restore();
+   rect(c,lead?tint:'#18334a',3,197,w-6,70);
+   textAt(name(i),w/2,249,map?39:54,lead?'#071a27':'white','center',true,w-21);
+   const cmd=available?'!'+(i+1):'P1';
+   poly(c,available?tint:'#dfebef',[[3,3],[88,3],[76,59],[3,59]]);
+   textAt(cmd,40,47,45,'#041920','center',true,64);
+   if(available){
+    textAt(p.count[i]+' '+(p.count[i]===1?'vote':'votes'),14,316,33,'#dbefff','left',false,w*.57);
+    textAt(n?Math.round(100*p.count[i]/n)+'%':'—',w-15,316,34,tint,'right',false,w*.34);
+    rect(c,'#213c50',14,331,w-28,12);if(n)rect(c,tint,14,331,(w-28)*p.count[i]/n,12);
+   }else textAt('P1 pick',w/2,330,37,'#dbefff');
+   c.restore();
+  }
+  const list=pair.map((v,i)=>'P'+(i+1)+'  '+fighters[v].name).join('    /    ');
+  textAt(list||'Player 1   /   Open slot',78,732,36,'#e6f4ff','left',true,600);
+  textAt(n+' total',1520,732,36,'#c7dcec','right',false,310);
+  textAt(locked?'Locked':seconds+' s',800,740,62,seconds<=5&&!locked?'#ffb975':tint);
+  rect(c,'#19384c',78,769,1444,14);
+  rect(c,tint,78,769,1444*(locked?1:clamp(remaining/(p.seconds*1000),0,1)),14);
+ }
+ function resultView(){
+  const p=audience.current(),n=total(p),i=match.winner,f=roster[i],tone=i?'#ffbf6d':'#59ffda',wins=match.wins;
+  header('Match results','#effbff');
+  const y=241;
+  for(let j=0;j<2;j++){
+   const x=j?833:83,w=684,win=j===i,col=j?'#ffbf6d':'#59ffda';
+   c.save();c.translate(x,y);
+   rect(c,win?col:'#416174',0,0,w,313);rect(c,'#061827',4,4,w-8,305);
+   c.save();c.translate(5,5);if(j){c.translate(w-10,0);c.scale(-1,1)}
+   fighterTile(roster[j],300,303,.86);c.restore();
+   const center=j?190:494;
+   textAt('P'+(j+1)+(win?'  /  Winner':''),center,64,40,col);
+   textAt(roster[j].name,center,151,85,'white','center',true,325);
+   textAt(wins[j]+(wins[j]===1?' win':' wins'),center,220,55,col);
+   textAt(p.count[j]+(p.count[j]===1?' prediction':' predictions'),center,278,34,'#c0d9ea','center',false,305);
+   c.restore();
+  }
+  textAt(venues[arenaId].name+'    /    '+wins[0]+' – '+wins[1],800,625,39,'#c2e5ff');
+  const correct=p.count[i],pct=n?Math.round(100*correct/n):0;
+  textAt(n?correct+' of '+n+' picked '+f.name+'   ·   '+pct+'% correct':'No predictions',800,704,59,tone,'center',true,1320);
+  if(p.gap)textAt('Chat connection interrupted',800,748,28,'#ffd6a2','center',false);
+  textAt(plan.showRepeat?'Next vote in '+Math.max(1,Math.ceil((until-now())/1000))+' s':'Ready for the next match',800,821,39,'#fff','center',false,620);
+ }
+ function render(){
+  if(!live()||!voting()&&phase!=='results')return false;
+  c.setTransform(1,0,0,1,0,0);
+  drawVenue(c,{kind:arenaId||'studio',still:!plan.showMotion},800,clock);
+  rect(c,grad(c,0,900,'#010d1bf8','#030f22cb','#030d1bf9'),0,0,1600,900);
+  if(voting())ballotView();else resultView();
+  return true;
+ }
+ return {init,on,live,step,render,suspend,pad,key,afterChat,closeVote,now,
+   isDemo:()=>demo,phase:()=>phase,predictTime:()=>plan.predictTime,updateStation,
+   background:()=>({kind:arenaId,opacity:100,still:!plan.showMotion})};
+})();
+
 function initGuide(){
- if(embedded)return;
  const profiles={
   rappy:{
    bio:'Rappy flicks coins at distant rivals and swings a stack of cash up close. At full meter, All In flips a coin for one of seven outcomes.',
@@ -4430,7 +4717,8 @@ function initGuide(){
  function routeGuide(){
   const route=location.hash.match(/^#fighters(?:\/([a-z]+))?$/i);
   if(!route){if(panel.open&&!g.hidden)panel.close();return}
-  if(running()){clearRoute();return}
+  if(running()||studio.on()){clearRoute();return}
+  body.dataset.side='normal';
   const i=fighters.findIndex(f=>f.look===route[1]?.toLowerCase());
   if(!panel.open||g.hidden){
    lastOpener=document.activeElement;
