@@ -27,3 +27,14 @@ jobs:
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$tools/apksigner" verify --verbose --print-certs WXC-Knockout.apk
           "$tools/aapt" dump badging WXC-Knockout.apk
+      - name: Install and launch on a fresh Android emulator
+        if: hashFiles('WXC-Knockout.apk') != '' && github.ref == 'refs/heads/android'
+        timeout-minutes: 7
+        run: bash android/smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && github.ref == 'refs/heads/android'
+        with:
+          name: emulator-checks
+          path: android/out/checks/
+          retention-days: 2
+          if-no-files-found: ignore

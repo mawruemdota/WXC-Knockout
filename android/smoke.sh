@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Disposable Android emulator on the hosted Linux runner. Never target a physical device.
+set -euo pipefail
+test "${GITHUB_ACTIONS:-}" = true
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+export ANDROID_SERIAL=emulator-5556
+mkdir -p android/out/checks
+out=android/out/checks
+if [ -e /dev/kvm ] && [ ! -w /dev/kvm ]; then sudo setfacl -m "u:$(whoami):rw" /dev/kvm; fi
+image='system-images;android-34;default;x86_64'
+sdkmanager "emulator" "$image" > "$out/sdk.log"
+echo no | avdmanager create avd --force -n wxcQA -k "$image" --device pixel_5
+emulator -avd wxcQA -port 5556 -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-metrics > "$out/boot.log" 2>&1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+for n in $(seq 1 100); do
+  kill -0 "$pid" || { tail -20 "$out/boot.log";exit 1; }
+  if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" = 1 ];then break;fi
+  sleep 2
+done
+adb shell input keyevent 82
+adb install -r WXC-Knockout.apk
+pkg=ph.lupon.wxcknockout
+run() {
+ adb shell am start -W -n "$pkg/.GameActivity"
+ sleep "$1"
+ adb shell dumpsys activity activities | grep -m1 'mResumedActivity' || true
+ adb shell dumpsys window | grep -m2 -E 'mCurrentFocus|mFocusedApp' || true
+ adb exec-out screencap -p > "$out/$2.png"
+ adb shell uiautomator dump /sdcard/window.xml >/dev/null || true
+ adb exec-out cat /sdcard/window.xml > "$out/$2.xml" || true
+ grep -Eo 'text="[^"]+"|content-desc="[^"]+"' "$out/$2.xml" | head -28 || true
+ adb shell pidof "$pkg" || { adb logcat -d -s AndroidRuntime:E chromium:E | tail -32;exit 1; }
+}
+run 24 online
+adb shell am force-stop "$pkg"
+adb shell svc wifi disable
+adb shell svc data disable
+run 10 offline
+grep -qi 'normal' "$out/online.xml" && grep -qi 'normal' "$out/offline.xml"
