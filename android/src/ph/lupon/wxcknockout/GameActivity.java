@@ -25,8 +25,17 @@ public final class GameActivity extends Activity {
     private FrameLayout frame;
     private LinearLayout splash;
     private TextView status;
-    private Button retry;
+    private Button play;
     private String startUrl;
+    private boolean started, useSaved;
+    private void startGame(){
+        if(started || isFinishing() || isDestroyed())return;
+        started=true;
+        useSaved=game.isFile();
+        play.setVisibility(View.GONE);
+        status.setText("Loading fighters…");
+        web.loadUrl(startUrl);
+    }
 
     private static boolean ownPage(Uri uri) {
         return uri != null && "https".equals(uri.getScheme())
@@ -75,7 +84,7 @@ public final class GameActivity extends Activity {
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
                 if(req.isForMainFrame() && ownPage(req.getUrl())) {
-                    try { return new WebResourceResponse("text/html","UTF-8",new FileInputStream(game)); }
+                    try { return new WebResourceResponse("text/html","UTF-8",useSaved ? new FileInputStream(game) : getAssets().open("index.html")); }
                     catch (IOException ex) { return null; }
                 }
                 return null;
@@ -93,6 +102,7 @@ public final class GameActivity extends Activity {
         title.setText("WXC  KNOCKOUT");
         title.setTypeface(Typeface.create("sans-serif-condensed",Typeface.BOLD_ITALIC));
         title.setTextSize(36);
+        title.setGravity(Gravity.CENTER);
         title.setTextColor(0xff51fbdc);
         splash.addView(title);
         status=new TextView(this);
@@ -101,12 +111,13 @@ public final class GameActivity extends Activity {
         status.setTextColor(Color.WHITE);
         status.setPadding(32,24,32,24);
         splash.addView(status);
-        retry=new Button(this);
-        retry.setText("Retry");
-        retry.setOnClickListener(new View.OnClickListener(){
-            @Override public void onClick(View v){ load(); }
+        play=new Button(this);
+        play.setText("Play now");
+        play.setVisibility(View.GONE);
+        play.setOnClickListener(new View.OnClickListener(){
+            @Override public void onClick(View v){startGame();}
         });
-        splash.addView(retry);
+        splash.addView(play,new LinearLayout.LayoutParams(-2,-2));
         frame.addView(splash);
         setContentView(frame);
         load();
@@ -127,7 +138,7 @@ public final class GameActivity extends Activity {
         try {
             int code=c.getResponseCode();
             if(code==304&&game.isFile())return;
-            if(code!=200||c.getContentLengthLong()>MAX_BYTES)throw new IOException();
+            if(code!=200||c.getContentLengthLong()>MAX_BYTES)throw new IOException("Game response "+code);
             try(InputStream in=c.getInputStream();FileOutputStream out=new FileOutputStream(temp)){
                 byte[] buffer=new byte[65536];
                 int n,total=0;
@@ -153,27 +164,14 @@ public final class GameActivity extends Activity {
         } finally { c.disconnect();temp.delete(); }
     }
     private void load(){
-        retry.setVisibility(View.GONE);
-        status.setText(game.exists()?"Checking for updates…":"Downloading the game…");
-        downloads.execute(new Runnable(){
-            @Override public void run(){
-                boolean offline=false;
-                try {update();} catch(IOException | RuntimeException e){offline=true;}
-                final boolean cached=offline;
-                runOnUiThread(new Runnable(){
-                    @Override public void run(){
-                        if(isFinishing()||isDestroyed())return;
-                        if(!game.isFile()){
-                            status.setText("Connect to the internet for the first download.");
-                            retry.setVisibility(View.VISIBLE);
-                            return;
-                        }
-                        if(cached)Toast.makeText(GameActivity.this,"Using the saved game",Toast.LENGTH_SHORT).show();
-                        status.setText("Loading fighters…");
-                        web.loadUrl(startUrl);
-                    }
-                });
-            }
+        status.setText("Checking for updates…");
+        play.postDelayed(()->{ if(!started)play.setVisibility(View.VISIBLE); },1200);
+        // A slow check may finish in the background. Never restart an active match.
+        play.postDelayed(()->startGame(),4500);
+        downloads.execute(()->{
+            try { update(); android.util.Log.i("WXC","Game checked and ready"); }
+            catch(IOException | RuntimeException e){ android.util.Log.w("WXC","Using local game",e); }
+            runOnUiThread(()->startGame());
         });
     }
     @Override public void onBackPressed(){

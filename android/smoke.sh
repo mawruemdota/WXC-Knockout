@@ -47,8 +47,8 @@ run() {
  grep -Eo 'text="[^"]+"|content-desc="[^"]+"' "$out/$2.xml" | head -28 || true
  adb shell pidof "$pkg" || { adb logcat -d -s AndroidRuntime:E chromium:E | tail -32;exit 1; }
 }
-run 26 online
-adb logcat -d -s AndroidRuntime:E chromium:E WebViewFactory:I ConnectivityService:I WXC:W | tail -25 | cut -c 1-210 || true
+run 20 online
+adb logcat -d -s AndroidRuntime:E chromium:E WebViewFactory:I ConnectivityService:I WXC:I | tail -25 | cut -c 1-210 || true
 if grep -qi 'Retry' "$out/online.xml"; then
  adb shell input tap 1170 650
  sleep 18
@@ -59,6 +59,6 @@ fi
 adb shell am force-stop "$pkg"
 adb shell svc wifi disable
 adb shell svc data disable
-run 10 offline
+run 13 offline
 grep -qi "normal" "$out/online.xml"
  grep -qi 'normal' "$out/offline.xml"

@@ -6,9 +6,10 @@ tools=$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | grep -E '/[0-9
 platform="$sdk/platforms/android-35/android.jar"
 if [ ! -f "$platform" ]; then sdkmanager "platforms;android-35"; fi
 rm -rf out
-mkdir -p out/classes
+mkdir -p out/classes out/assets
+cp ../index.html out/assets/index.html
 "$tools/aapt2" compile --dir res -o out/res.zip
-"$tools/aapt2" link --manifest AndroidManifest.xml -I "$platform" --min-sdk-version 26 --target-sdk-version 35 -o out/game.apk out/res.zip
+"$tools/aapt2" link -A out/assets --manifest AndroidManifest.xml -I "$platform" --min-sdk-version 26 --target-sdk-version 35 -o out/game.apk out/res.zip
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$platform" -d out/classes src/ph/lupon/wxcknockout/GameActivity.java
 "$tools/d8" --release --min-api 26 --lib "$platform" --output out out/classes/ph/lupon/wxcknockout/*.class
 (cd out && zip -q game.apk classes.dex)
