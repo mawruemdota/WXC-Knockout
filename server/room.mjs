@@ -466,6 +466,8 @@ class Arena {
   return {t:'sync',seq:this.seq,n:this.frame,game};
  }
  resetInputs(){
+  clearInterval(this.pacer);
+  this.pacer=setInterval(()=>this.advanceClock(),100);
   this.seq++;this.queues=[[],[]];this.started=Date.now();this.base=this.frame;
   this.publish();this.all(this.snapshot());
  }
@@ -474,10 +476,11 @@ class Arena {
   for(const p of this.members)p.ready=false;
  }
  lobby(){
+  clearInterval(this.pacer);
   this.phase='lobby';this.arena=null;this.game=null;this.invalidate();this.seq++;this.publish();
  }
  end(reason){
-  const list=this.members.splice(0);this.closed=true;clearInterval(this.timer);
+  const list=this.members.splice(0);this.closed=true;clearInterval(this.timer);clearInterval(this.pacer);
   for(const p of list)if(p.ws)drop(p.ws,reason);
  }
  remove(p){
@@ -495,7 +498,7 @@ class Arena {
  check(){
   const now=Date.now();
   if(now-this.created>4*3600000)return this.end('Room expired after four hours.');
-  if(this.phase==='lobby'&&now-this.active>900000)return this.end('Room expired after 15 minutes of inactivity.');
+  if((this.phase==='lobby'||this.phase==='result')&&now-this.active>900000)return this.end('Room expired after 15 minutes of inactivity.');
   for(const p of [...this.members]){
    if(!p.ws&&now-p.lost>25000)this.remove(p);
    else if(p.ws&&now-p.seen>18000){const ws=p.ws;this.detach(p,ws);try{ws.close(4001,'Timeout')}catch{}}
@@ -594,20 +597,31 @@ class Arena {
  }
  ingest(p,m){
   if(m.seq!==this.seq||!Array.isArray(m.keys)||m.keys.length<1||m.keys.length>4||!m.keys.every(x=>choice(x,512)))return;
-  const q=this.queues[p.slot];
-  if(m.n!==this.frame+q.length||q.length+m.keys.length>24)return;
-  if(m.n+ m.keys.length>this.base+Math.ceil((Date.now()-this.started)*.06)+60)return;
-  q.push(...m.keys);
+  if(!Number.isSafeInteger(m.n)||m.n<0)return;
+  const q=this.queues[p.slot],end=m.n+m.keys.length;
+  const next=this.frame+q.length;
+  if(end<=next||end>this.frame+24)return;
+  // Ignore expired input frames. A returning tab may skip already settled frames.
+  if(m.n>next)q.push(...Array(m.n-next).fill(0));
+  q.push(...m.keys.slice(Math.max(0,next-m.n)));
+  this.advanceClock();
+ }
+ advanceClock(){
+  if(this.phase!=='fight'||this.held||this.closed)return;
   const [a,b]=this.queues,keys=[],n=this.frame;
-  while(a.length&&b.length&&!this.game.finished){
-   const x=a.shift(),y=b.shift();
+  const due=this.base+Math.floor((Date.now()-this.started)*.06);
+  // Wait up to 10 ticks for a late packet. A connected player whose browser
+  // stops painting then contributes neutral input. A lost connection pauses.
+  while(this.frame<due&&this.frame<n+24&&!this.game.finished){
+   if((!a.length||!b.length)&&this.frame>=due-10)break;
+   const x=a.shift()??0,y=b.shift()??0;
    netFrame(this.game,x,y);this.frame++;keys.push(x,y);
   }
   if(!keys.length)return;
   this.active=this.progress=Date.now();
   this.all({t:'frames',seq:this.seq,n,keys});
   if(this.game.finished){
-   this.phase='result';this.publish();this.all(this.snapshot());
+   clearInterval(this.pacer);this.phase='result';this.publish();this.all(this.snapshot());
   }else if(n%300+keys.length/2>=300)this.all({...this.snapshot(),t:'checkpoint'});
  }
 }
