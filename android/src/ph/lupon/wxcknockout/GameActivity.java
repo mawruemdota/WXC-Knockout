@@ -165,14 +165,15 @@ public final class GameActivity extends Activity {
     }
     private void load(){
         status.setText("Checking for updates…");
-        play.postDelayed(()->{ if(!started)play.setVisibility(View.VISIBLE); },1200);
+        play.postDelayed(new Runnable(){public void run(){ if(!started)play.setVisibility(View.VISIBLE); }},1200);
         // A slow check may finish in the background. Never restart an active match.
-        play.postDelayed(()->startGame(),4500);
-        downloads.execute(()->{
+        final Runnable begin=new Runnable(){public void run(){startGame();}};
+        play.postDelayed(begin,4500);
+        downloads.execute(new Runnable(){public void run(){
             try { update(); android.util.Log.i("WXC","Game checked and ready"); }
             catch(IOException | RuntimeException e){ android.util.Log.w("WXC","Using local game",e); }
-            runOnUiThread(()->startGame());
-        });
+            runOnUiThread(begin);
+        }});
     }
     @Override public void onBackPressed(){
         if(splash.getVisibility()==View.VISIBLE){finish();return;}
