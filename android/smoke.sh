@@ -29,6 +29,11 @@ for n in $(seq 1 100); do
   sleep 2
 done
 adb shell input keyevent 82
+# Dismiss Android's first-use fullscreen information on this disposable emulator.
+adb shell settings put secure immersive_mode_confirmations confirmed
+curl -LsS -o /dev/null -w 'Game site %{http_code} %{size_download}\n' https://mawruemdota.github.io/WXC-Knockout/ || true
+adb shell ping -c 1 -W 2 mawruemdota.github.io || true
+adb shell date
 adb install -r WXC-Knockout.apk
 pkg=ph.lupon.wxcknockout
 run() {
@@ -42,7 +47,15 @@ run() {
  grep -Eo 'text="[^"]+"|content-desc="[^"]+"' "$out/$2.xml" | head -28 || true
  adb shell pidof "$pkg" || { adb logcat -d -s AndroidRuntime:E chromium:E | tail -32;exit 1; }
 }
-run 24 online
+run 26 online
+adb logcat -d -s AndroidRuntime:E chromium:E WebViewFactory:I ConnectivityService:I WXC:W | tail -25 | cut -c 1-210 || true
+if grep -qi 'Retry' "$out/online.xml"; then
+ adb shell input tap 1170 650
+ sleep 18
+ adb exec-out screencap -p > "$out/retry.png"
+ adb shell uiautomator dump /sdcard/window.xml >/dev/null || true
+ adb exec-out cat /sdcard/window.xml > "$out/online.xml" || true
+fi
 adb shell am force-stop "$pkg"
 adb shell svc wifi disable
 adb shell svc data disable
