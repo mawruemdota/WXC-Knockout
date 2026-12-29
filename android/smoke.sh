@@ -3,13 +3,23 @@
 set -euo pipefail
 test "${GITHUB_ACTIONS:-}" = true
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-export ANDROID_SERIAL=emulator-5556
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 mkdir -p android/out/checks
 out=android/out/checks
 if [ -e /dev/kvm ] && [ ! -w /dev/kvm ]; then sudo setfacl -m "u:$(whoami):rw" /dev/kvm; fi
 image='system-images;android-34;default;x86_64'
 sdkmanager "emulator" "$image" > "$out/sdk.log"
 echo no | avdmanager create avd --force -n wxcQA -k "$image" --device pixel_5
+avdmanager list avd
+if ! test -f "$ANDROID_AVD_HOME/wxcQA.ini"; then
+  ini="$(find "$HOME" -name wxcQA.ini -print -quit)"
+  test -n "$ini"
+  export ANDROID_AVD_HOME="$(dirname "$ini")"
+fi
+emulator -list-avds
+export ANDROID_SERIAL=emulator-5556
 emulator -avd wxcQA -port 5556 -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-metrics > "$out/boot.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
@@ -37,4 +47,5 @@ adb shell am force-stop "$pkg"
 adb shell svc wifi disable
 adb shell svc data disable
 run 10 offline
-grep -qi 'normal' "$out/online.xml" && grep -qi 'normal' "$out/offline.xml"
+grep -qi "normal" "$out/online.xml"
+ grep -qi 'normal' "$out/offline.xml"
