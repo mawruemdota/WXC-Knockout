@@ -2,12 +2,12 @@
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 const MAX_HP=150,ULT_START=30,ULT_LIMIT=2,SHADOW_TIME=8*60,SHADOW_DAMAGE=1.75;
 function charging(p){return !!techniques[p.move]?.super&&p.age<techniques[p.move].startup}
-function channeling(p){return (p.move==='unleash'||p.move==='thunder')&&p.age<ULT_START+24}
+function channeling(p){return p.move==='monuments'?p.age<ULT_START+32:(p.move==='unleash'||p.move==='thunder')&&p.age<ULT_START+24}
 function gainMeter(p,points){
  if(!p.shadow&&p.uses>0)p.power=Math.min(100,Math.round((p.power+points)*100)/100);
 }
-const alternate={rappy:'cashKick',julz:'crossKick',marci:'snapKick',owa:'bigBoot',tusk:'walrusKick'};
-const altNames={cashKick:'Cash Kick',crossKick:'Cross Kick',snapKick:'Snap kick',bigBoot:'Big boot',walrusKick:'Walrus Kick'};
+const alternate={axl:'heelStrike',rappy:'cashKick',julz:'crossKick',marci:'snapKick',owa:'bigBoot',tusk:'walrusKick'};
+const altNames={heelStrike:'Stone Kick',cashKick:'Cash Kick',crossKick:'Cross Kick',snapKick:'Snap kick',bigBoot:'Big boot',walrusKick:'Walrus Kick'};
 const nextLight={jab:'cross',cross:'hook',hook:'finish'};
 // Follow-ups use the attacker's active animation age (hit freeze excluded).
 // One confirmed input can wait up to four ticks for the cancel point.
@@ -35,6 +35,13 @@ function rollAllIn(rng){
  throw Error('Invalid roll');
 }
 const techniques={
+ baton:{startup:13,end:38,range:276,damage:14,push:100,stun:20,step:54},
+ heelStrike:{startup:11,end:34,range:279,damage:11,push:91,stun:18,step:33},
+ fault:{startup:14,end:43,range:327,damage:12,push:359,stun:23,step:72,lift:7},
+ rockRoll:{startup:30,end:52,range:191,damage:14,push:94,stun:21,step:725,lift:10},
+ monuments:{startup:ULT_START,end:91,range:0,damage:0,push:0,stun:0,step:0,super:true},
+ stoneDrop:{damage:13,push:9,stun:20,super:true},
+ stoneFinal:{damage:19,push:160,stun:30,lift:11,super:true},
  cashSlap:{startup:12,end:36,range:270,damage:14,push:106,stun:21,step:58},
  cashKick:{startup:10,end:33,range:284,damage:10,push:98,stun:17,step:28},
  coin:{startup:14,end:43,range:0,damage:12,push:70,stun:18,step:0,shot:true,reach:940},
@@ -103,14 +110,15 @@ class Match{
    if(!p.plan.length&&!p.stun&&!p.move){
     if(charging(o)&&d<222&&r()<.46)p.plan=['light'];
     else if((o.move||this.shots.some(s=>s.owner!==p.i))&&r()<.38)p.aiGuard=true;
-    else if(p.uses>0&&p.power>=100&&(d<580||p.style==='rappy'||p.style==='owa')&&(!o.move||o.stun||r()<.3))p.plan=['ult'];
+    else if(p.uses>0&&p.power>=100&&(d<580||p.style==='axl'||p.style==='rappy'||p.style==='owa')&&(!o.move||o.stun||r()<.3))p.plan=['ult'];
     else if(this.config[p.i].style==='owa'&&!p.cool&&p.hp<=MAX_HP-12&&d>355&&r()<.75){
      p.aiGuard=true;p.plan=['skill'];
     }
     else if(d>225){
      p.aiDir=p.face;
-     if(!p.cool&&r()<.29){
+     if(!p.cool&&(p.style!=='axl'||d<910)&&r()<.29){
       p.plan=['skill'];
+      if(p.style==='axl'&&d>365)p.aiGuard=true;
       if(p.style==='rappy'&&d<560&&r()<.4)p.aiGuard=true;
       if(this.config[p.i].style==='tusk'&&d<680&&d>340&&r()<.5)p.aiGuard=true;
      }
@@ -155,6 +163,11 @@ class Match{
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'xRush':'crucifix';
    if(key==='ult'&&!p.shadow)move='eclipse';
   }
+  if(p.style==='axl'){
+   if(key==='heavy')move=p.move==='cross'?'rising':'baton';
+   if(key==='skill')move=guard&&!p.y&&!p.takeoff?'rockRoll':'fault';
+   if(key==='ult')move='monuments';
+  }
   if(p.style==='rappy'){
    if(key==='heavy')move=p.move==='cross'?'rising':'cashSlap';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'payday':'coin';
@@ -162,12 +175,12 @@ class Match{
   }
   if(key==='alt')move=alternate[this.config[p.i].style];
   if(!move||(key==='skill'&&p.cool)||(key==='ult'&&(!p.uses||p.power<100)))return;
-  if(key==='skill')p.cool=165;
+  if(key==='skill')p.cool=5*60;
   if(move==='protect'){p.barrier=12;p.shieldTime=150;}
   if(move==='rebound'){p.vy=0;p.drift=0;p.takeoff=0;p.launchY=p.y;}
   if(key==='ult'){p.power=0;if(!this.practice)p.uses--;p.broken=0;p.payout=null;}
   p.move=move;p.age=0;p.struck=false;p.confirmed=false;p.follow=null;p.block=false;
-  p.call=altNames[move]||({cashSlap:'Money Slap',payday:'Payday Rush',coin:'Coin Toss',allIn:'All In',keyboard:'Keyboard Smash',crucifix:'Holy Cross',xRush:'Cross Rush',eclipse:'Eclipse',walrus:'Walrus Punch!',snowball:'Snowball',shards:'Ice Shards',axe:'Ice axe',finish:'Power uppercut',drive:'Power drive',hotcake:'Hotcake break',roar:'Roar',thunder:'Thunder roar',dispose:'Dispose',rebound:'Rebound',protect:'Bodyguard',unleash:'Unleash',rising:'Rising fist',launch:'Sky breaker'})[move]||'';
+  p.call=altNames[move]||({baton:'Baton Bash',fault:'Fault Line',rockRoll:'Boulder Roll',monuments:'Monument Fall',cashSlap:'Money Slap',payday:'Payday Rush',coin:'Coin Toss',allIn:'All In',keyboard:'Keyboard Smash',crucifix:'Holy Cross',xRush:'Cross Rush',eclipse:'Eclipse',walrus:'Walrus Punch!',snowball:'Snowball',shards:'Ice Shards',axe:'Ice axe',finish:'Power uppercut',drive:'Power drive',hotcake:'Hotcake break',roar:'Roar',thunder:'Thunder roar',dispose:'Dispose',rebound:'Rebound',protect:'Bodyguard',unleash:'Unleash',rising:'Rising fist',launch:'Sky breaker'})[move]||'';
   if(p.shadow&&move==='keyboard')p.call='Claw Smash';
   if(p.shadow&&move==='crossKick')p.call='Claw Sweep';
   if(p.call)p.show=move==='hotcake'?61:techniques[move].super?54:32;
@@ -274,6 +287,10 @@ class Match{
     p.show=40;this.emit('bite',p,p.move);
    }
    const elapsed=p.age-m.startup;
+   if(p.move==='monuments'&&elapsed>=0&&elapsed<=32&&elapsed%16===0){
+    // Each statue commits to a position independently. A hit cancels any not yet cast.
+    this.shots.push({x:o.x,y:805,owner:p.i,dir:p.face,move:elapsed===32?'stoneFinal':'stoneDrop',travel:0,stone:true});
+   }
    if(m.sonic&&(elapsed===0||(p.move==='thunder'&&(elapsed===12||elapsed===24)))){
     const key=elapsed===24?'echo':p.move;
     this.shots.push({x:p.x+94*p.face,y:p.y+306,owner:p.i,dir:p.face,move:key,travel:0});
@@ -296,7 +313,7 @@ class Match{
  hit(p,o,move){
   const m=techniques[move],b=o.block;
   const damage=p.shadow&&!m.super?Math.round(m.damage*SHADOW_DAMAGE):m.damage;
-  const raw=b?(move==='thunder'?2:move==='echo'?4:move==='unleash'?1:move==='pulseHit'?4:m.super?7:m.damage>=11?1:0):damage;
+  const raw=b?(move==='stoneDrop'?2:move==='stoneFinal'?3:move==='thunder'?2:move==='echo'?4:move==='unleash'?1:move==='pulseHit'?4:m.super?7:m.damage>=11?1:0):damage;
   const absorbed=Math.min(raw,o.barrier),dmg=Math.min(o.hp,raw-absorbed);
   o.barrier-=absorbed;
   if(!b&&p.hp>0&&this.config[p.i].style==='marci'&&dmg>0){
@@ -333,7 +350,7 @@ class Match{
    p.comboDmg=(p.combo?p.comboDmg:0)+dmg;
    p.combo++;p.chain=37;
   }
-  this.stop=Math.max(this.stop,b?2:move==='unleash'||move==='thunder'||move==='jab'||move==='cross'?2:move==='hook'?3:m.super?13:4);this.emit(b?'guard':'hit',o,move);
+  this.stop=Math.max(this.stop,b?2:move==='stoneDrop'?4:move==='unleash'||move==='thunder'||move==='jab'||move==='cross'?2:move==='hook'?3:m.super?13:4);this.emit(b?'guard':'hit',o,move);
  }
  advance(inputs=[{},{}]){
   if(this.phase==='result'){
@@ -382,8 +399,8 @@ class Match{
   for(const p of this.players){
    const o=this.players[1-p.i],m=techniques[p.move],gap=(o.x-p.x)*p.face;
    if(!m||m.super||o.thrown)continue;
-   if(p.move==='snowball'&&!p.struck&&p.age>=12&&p.age<=m.startup&&gap>=0&&gap<m.range&&Math.abs(p.y-o.y)<165){
-    p.age=m.startup;p.struck=true;this.hit(p,o,'snowball');continue;
+   if((p.move==='snowball'||p.move==='rockRoll')&&!p.struck&&p.age>=(p.move==='rockRoll'?9:12)&&p.age<=m.startup&&gap>=0&&gap<m.range&&Math.abs(p.y-o.y)<165){
+    p.age=m.startup;p.struck=true;this.hit(p,o,p.move);continue;
    }
    if(m.range>0&&!m.shot&&!p.struck&&p.age>=m.startup&&p.age<m.startup+5&&gap>=0&&gap<m.range&&Math.abs(p.y-o.y)<165){
     p.struck=true;this.hit(p,o,p.move);
@@ -391,6 +408,12 @@ class Match{
   }
   this.shots=this.shots.filter(s=>{
    const m=techniques[s.move],o=this.players[1-s.owner];
+   if(s.stone){
+    const frame=++s.travel;
+    s.y=805*(1-Math.min(1,frame/16)**2);
+    if(frame===16&&!o.thrown&&Math.abs(s.x-o.x)<=105)this.hit(this.players[s.owner],o,s.move);
+    return frame<26;
+   }
    if(m.sonic){
     const speed=m.super?36:29;s.travel+=speed;s.x+=speed*s.dir;
     if(s.travel>m.reach)return false;
@@ -439,7 +462,7 @@ function netFrame(game,a,b){
 // A joining client cannot choose its seat number, host status, score or result.
 const letters='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const arenas=['studio','rooftop','court','finals','stage'];
-const styles=['marci','owa','tusk','julz','rappy'];
+const styles=['marci','owa','tusk','julz','rappy','axl'];
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const code6=()=>Array.from({length:6},()=>letters[random()%32]).join('');
 const send=(ws,data)=>{try{ws.send(JSON.stringify(data))}catch{}};

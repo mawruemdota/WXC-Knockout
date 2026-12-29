@@ -49,16 +49,22 @@ run() {
 }
 run 20 online
 adb logcat -d -s AndroidRuntime:E chromium:E WebViewFactory:I ConnectivityService:I WXC:I | tail -25 | cut -c 1-210 || true
-if grep -qi 'Retry' "$out/online.xml"; then
- adb shell input tap 1170 650
- sleep 18
- adb exec-out screencap -p > "$out/retry.png"
- adb shell uiautomator dump /sdcard/window.xml >/dev/null || true
- adb exec-out cat /sdcard/window.xml > "$out/online.xml" || true
-fi
 adb shell am force-stop "$pkg"
 adb shell svc wifi disable
 adb shell svc data disable
 run 13 offline
-grep -qi "normal" "$out/online.xml"
- grep -qi 'normal' "$out/offline.xml"
+# Android WebView can omit the DOM from uiautomator. Verify the rendered
+# landscape screen and navigate using guest pixels on the fixed Pixel 5.
+for mode in online offline; do
+ grep -q 'rotation="[13]"' "$out/$mode.xml"
+ grep -q "$pkg" "$out/$mode.xml"
+ test "$(stat -c%s "$out/$mode.png")" -gt 140000
+done
+adb shell input tap 1220 599
+sleep 2
+adb exec-out screencap -p > "$out/menu.png"
+adb shell input tap 1220 535
+sleep 2
+adb exec-out screencap -p > "$out/roster.png"
+adb shell pidof "$pkg"
+test "$(stat -c%s "$out/roster.png")" -gt 240000
