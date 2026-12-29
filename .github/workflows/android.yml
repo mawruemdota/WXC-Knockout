@@ -1,0 +1,29 @@
+name: Android package
+on:
+  push:
+    branches: [android, main]
+    paths: ['android/**', 'WXC-Knockout.apk']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and inspect unsigned APK
+        run: bash android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned
+          path: android/out/unsigned.apk
+          retention-days: 3
+      - name: Check release signature and manifest
+        if: hashFiles('WXC-Knockout.apk') != ''
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --verbose --print-certs WXC-Knockout.apk
+          "$tools/aapt" dump badging WXC-Knockout.apk
