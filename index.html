@@ -6441,6 +6441,7 @@ const net=(()=>{
   base.emit=eventFX;netFrame(base,a,b);base.emit=()=>{};
   opponent=me.slot===0?b:a;early.delete(confirmed++);
   if(local.length)local.shift();
+  if(!local.length)out=[];
  }
  function receive(m){
   if(!synced||m.n!==confirmed+pending.length/2)return;
@@ -6462,11 +6463,16 @@ const net=(()=>{
    copyState();return false;
   }
   if(local.length<18){
-   const val=capture(),n=confirmed+local.length;
-   local.push(val);out.push(val);
-   if(channel?.readyState==='open'&&channel.bufferedAmount<8192)try{channel.send(JSON.stringify([n,val]))}catch{}
-   if(out.length===2){
-    transmit({t:'input',seq:room.seq,n:n-1,keys:out});out=[];
+   const keys=capture(),lead=clamp(Math.ceil(latency*.06)+2,3,12);
+   // Refill a short prediction window after a slow render or tab switch.
+   const count=clamp(lead-local.length,1,4);
+   for(let i=0;i<count;i++){
+    const val=i===0?keys:keys&7,n=confirmed+local.length;
+    local.push(val);out.push(val);
+    if(channel?.readyState==='open'&&channel.bufferedAmount<8192)try{channel.send(JSON.stringify([n,val]))}catch{}
+    if(out.length===2){
+     transmit({t:'input',seq:room.seq,n:n-1,keys:out});out=[];
+    }
    }
   }
   copyState();
