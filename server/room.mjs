@@ -89,7 +89,10 @@ class Match{
   this.practice=rules.practice===true;
   this.toWin=[1,2,3].includes(rules.toWin)?rules.toWin:2;
   this.seconds=[60,75,99].includes(rules.seconds)?rules.seconds:99;
-  this.config=config;this.emit=emit;this.rng=rng;this.wins=[0,0];this.round=1;this.reset();
+  this.config=config;this.emit=emit;this.rng=rng;this.wins=[0,0];
+  // One ledger per match. Projectile IDs keep late and multi-hit attacks tied to their cast.
+  this.stats=[0,1].map(()=>({damage:0,attacks:0,landed:0,skills:0,blocks:0,best:0,recent:[]}));
+  this.round=1;this.reset();
  }
  reset(){
   // Round transitions keep each side's stock and meter. Rematches create a new Match.
@@ -176,6 +179,9 @@ class Match{
   if(key==='alt')move=alternate[this.config[p.i].style];
   if(!move||(key==='skill'&&p.cool)||(key==='ult'&&(!p.uses||p.power<100)))return;
   if(key==='skill')p.cool=5*60;
+  const offensive=!['hotcake','protect'].includes(move);
+  p.cast=offensive?++this.stats[p.i].attacks:0;
+  p.skillCast=key==='skill';
   if(move==='protect'){p.barrier=12;p.shieldTime=150;}
   if(move==='rebound'){p.vy=0;p.drift=0;p.takeoff=0;p.launchY=p.y;}
   if(key==='ult'){p.power=0;if(!this.practice)p.uses--;p.broken=0;p.payout=null;}
@@ -205,6 +211,7 @@ class Match{
   if(r.key==='jackpot')target.hp=0;
   if(r.damage)target.hp=Math.max(0,target.hp-r.damage);
   const change=target.hp-prior;
+  if(!r.self&&(change<0||r.stun))this.recordHit(p,p.cast,false,-change);
   target.trail=Math.max(target.trail,target.hp);
   if(change<0)target.flash=8;
   if(!r.self&&(change<0||r.stun)&&techniques[target.move]?.super)this.interrupt(target);
@@ -289,15 +296,15 @@ class Match{
    const elapsed=p.age-m.startup;
    if(p.move==='monuments'&&elapsed>=0&&elapsed<=32&&elapsed%16===0){
     // Each statue commits to a position independently. A hit cancels any not yet cast.
-    this.shots.push({x:o.x,y:805,owner:p.i,dir:p.face,move:elapsed===32?'stoneFinal':'stoneDrop',travel:0,stone:true});
+    this.shots.push({x:o.x,y:805,owner:p.i,cast:p.cast,skill:p.skillCast,dir:p.face,move:elapsed===32?'stoneFinal':'stoneDrop',travel:0,stone:true});
    }
    if(m.sonic&&(elapsed===0||(p.move==='thunder'&&(elapsed===12||elapsed===24)))){
     const key=elapsed===24?'echo':p.move;
-    this.shots.push({x:p.x+94*p.face,y:p.y+306,owner:p.i,dir:p.face,move:key,travel:0});
+    this.shots.push({x:p.x+94*p.face,y:p.y+306,owner:p.i,cast:p.cast,skill:p.skillCast,dir:p.face,move:key,travel:0});
     this.emit('voice',p,key);
    }
    if(m.shot&&!m.sonic&&p.age===m.startup){
-    this.shots.push({x:p.x+125*p.face,y:p.y+(p.move==='coin'?316:232),owner:p.i,dir:p.face,move:p.move,travel:0});
+    this.shots.push({x:p.x+125*p.face,y:p.y+(p.move==='coin'?316:232),owner:p.i,cast:p.cast,skill:p.skillCast,dir:p.face,move:p.move,travel:0});
     this.emit('fire',p,p.move);
    }
    if(p.age>=m.end){p.move='';p.age=0;}
@@ -310,7 +317,15 @@ class Match{
   }
   p.y=Math.max(0,p.y+p.vy);p.vy=p.y?p.vy-1.12:0;if(!p.y)p.drift=0;
  }
- hit(p,o,move){
+ recordHit(p,cast,skill,damage){
+  const s=this.stats[p.i];
+  s.damage+=damage;
+  if(!cast||s.recent.includes(cast))return;
+  s.recent.push(cast);
+  if(s.recent.length>12)s.recent.shift();
+  s.landed++;if(skill)s.skills++;
+ }
+ hit(p,o,move,cast=p.cast,skill=p.skillCast){
   const m=techniques[move],b=o.block;
   const damage=p.shadow&&!m.super?Math.round(m.damage*SHADOW_DAMAGE):m.damage;
   const raw=b?(move==='stoneDrop'?2:move==='stoneFinal'?3:move==='thunder'?2:move==='echo'?4:move==='unleash'?1:move==='pulseHit'?4:m.super?7:m.damage>=11?1:0):damage;
@@ -321,6 +336,8 @@ class Match{
    p.trail=Math.max(p.hp,p.trail);
   }
   o.hp=Math.max(0,o.hp-dmg);
+  if(b){this.stats[o.i].blocks++;this.stats[p.i].damage+=dmg}
+  else this.recordHit(p,cast,skill,dmg);
   // Only damage that actually reaches HP charges meter.
   if(!b){
    if(!m.super)gainMeter(p,dmg*.55);
@@ -348,7 +365,7 @@ class Match{
    // A second launcher can juggle a fighter, but cannot stack jump heights.
    if(m.lift)o.vy=Math.min(m.lift,Math.sqrt(2*1.12*Math.max(0,196-o.y)));
    p.comboDmg=(p.combo?p.comboDmg:0)+dmg;
-   p.combo++;p.chain=37;
+   p.combo++;p.chain=37;this.stats[p.i].best=Math.max(this.stats[p.i].best,p.combo);
   }
   this.stop=Math.max(this.stop,b?2:move==='stoneDrop'?4:move==='unleash'||move==='thunder'||move==='jab'||move==='cross'?2:move==='hook'?3:m.super?13:4);this.emit(b?'guard':'hit',o,move);
  }
@@ -411,7 +428,7 @@ class Match{
    if(s.stone){
     const frame=++s.travel;
     s.y=805*(1-Math.min(1,frame/16)**2);
-    if(frame===16&&!o.thrown&&Math.abs(s.x-o.x)<=105)this.hit(this.players[s.owner],o,s.move);
+    if(frame===16&&!o.thrown&&Math.abs(s.x-o.x)<=105)this.hit(this.players[s.owner],o,s.move,s.cast,s.skill);
     return frame<26;
    }
    if(m.sonic){
@@ -420,7 +437,7 @@ class Match{
    }else{const speed=23;s.x+=s.dir*speed;s.travel+=speed;if(s.travel>m.reach)return false;}
    if(s.move==='coin'&&s.travel<=276)s.y-=7;
    if(!o.thrown&&Math.abs(s.x-o.x)<(m.super?145:96)&&Math.abs(s.y-o.y-220)<(m.super?235:171)){
-    this.hit(this.players[s.owner],o,s.move);return false;
+    this.hit(this.players[s.owner],o,s.move,s.cast,s.skill);return false;
    }
    return s.x>-900&&s.x<2500;
   });
@@ -479,8 +496,8 @@ class Arena {
  all(data){for(const p of this.members)if(p.ws)send(p.ws,data)}
  info(){
   const {phase,settings,revision,seq}=this;
-  return {t:'state',phase,settings,revision,seq,held:this.held,arena:this.arena,
-   members:this.members.map(({id,name,host,slot,pick,ready,ws,direct})=>({id,name,host,slot,pick,ready,online:!!ws,direct})),
+  return {t:'state',phase,settings,revision,seq,matchId:this.matchId,held:this.held,arena:this.arena,
+   members:this.members.map(({id,name,host,slot,pick,ready,ws,direct,again,link})=>({id,name,host,slot,pick,ready,online:!!ws,direct,again:!!again,link})),
    remaining:phase==='prediction'?Math.max(0,this.deadline-Date.now()):0};
  }
  publish(){this.all(this.info())}
@@ -496,7 +513,7 @@ class Arena {
  }
  invalidate(){
   this.revision++;
-  for(const p of this.members)p.ready=false;
+  for(const p of this.members)p.ready=p.again=false;
  }
  lobby(){
   clearInterval(this.pacer);
@@ -514,7 +531,7 @@ class Arena {
  }
  detach(p,ws){
   if(p.ws!==ws||!this.members.includes(p))return;
-  p.ws=null;p.lost=Date.now();
+  p.ws=null;p.link=null;p.again=false;p.lost=Date.now();
   if(!p.host&&p.slot<0)return this.remove(p);
   this.publish();
  }
@@ -579,6 +596,8 @@ class Arena {
   });
  }
  begin(){
+  this.matchId=crypto.randomUUID();
+  for(const p of this.members)p.again=false;
   this.phase='fight';this.frame=0;this.progress=Date.now();
   this.game=onlineMatch(this.players.map(p=>({style:styles[p.pick]})),this.settings,random());
   this.resetInputs();
@@ -586,11 +605,25 @@ class Arena {
  handle(p,m){
   const fail=message=>send(p.ws,{t:'note',message});
   if(m.t==='ping')return send(p.ws,{t:'pong',time:m.time});
+  if(m.t==='link'){
+   if(p.slot<0||this.phase!=='lobby'||!choice(m.ms,15001)||!choice(m.jitter,15001))return;
+   if(p.reported&&Date.now()-p.reported<400)return;
+   p.reported=Date.now();p.link={ms:m.ms,jitter:m.jitter};
+   this.all({t:'link',id:p.id,link:p.link});return;
+  }
   if(m.t==='leave'){this.remove(p);return}
   if(['rules','start','reset','lock'].includes(m.t)&&!p.host)return fail('Only the host can do that.');
-  if(['pick','ready','input','signal'].includes(m.t)&&p.slot<0)return fail('Spectators cannot play.');
+  if(['pick','ready','input','signal','again'].includes(m.t)&&p.slot<0)return fail('Spectators cannot play.');
   if(m.t==='reset'&&this.phase!=='lobby'){this.lobby();return}
   if(this.held)return;
+  if(m.t==='again'&&this.phase==='result'&&m.matchId===this.matchId){
+   p.again=m.yes===true;
+   if(!this.players.every(x=>x?.ws&&x.again))return this.publish();
+   for(const x of this.players)x.again=false;
+   if(!this.settings.prediction)return this.begin();
+   this.game=null;this.phase='prediction';this.deadline=Date.now()+this.settings.prediction*1000;
+   this.active=Date.now();this.publish();return;
+  }
   if(m.t==='signal'&&m.seq===this.seq&&p.direct&&this.phase==='fight'){
    const peer=this.players[1-p.slot];
    if(peer?.direct&&peer.ws&&typeof m.sdp==='string'&&m.sdp.length<10000)
