@@ -844,6 +844,12 @@ html.handheld #netLobby .seat{min-height:62px}
 .moveTile.recharging::after{content:attr(data-timer);background-image:linear-gradient(#0a071f94,#08071fb0),var(--julzArt);background-position:center,var(--tile);background-size:cover,300% 300%;color:white;font:italic .42em Ring;text-shadow:0 1px 4px #000;display:grid;place-items:center}
 .moveRail{display:flex;position:absolute;bottom:2.8%;gap:.7cqw;align-items:center;pointer-events:none;z-index:2}
 .moveRail[hidden]{display:none}
+.moveRail .keyHelp{position:absolute;bottom:111%;left:0;white-space:pre;font:italic 1.32cqw Ring;letter-spacing:.03em;text-transform:uppercase;color:#effdfa;background:#030a1edb;padding:.24em .55em;border-left:2px solid #72ffe0;text-shadow:0 1px 2px #000}
+.moveRail.side1 .keyHelp{left:auto;right:0}
+.moveRail svg{display:none}
+.moveRail.standard .moveTile::after{background:#07192df2}
+.moveRail.standard .moveTile:not(.recharging) svg{display:block;width:54%;height:54%;position:absolute;top:23%;left:23%;stroke:var(--rim);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.handheld .desktopHint{display:none}
 .moveRail.side0{left:2.5%}
 .moveRail.side1{right:2.5%;flex-direction:row-reverse}
 .moveRail .moveTile{font-size:4.3cqw;width:1em;transition:transform .08s}
@@ -924,7 +930,7 @@ html.turn #panel:has(>#guide:not([hidden])){width:100dvh!important;height:100vw!
   <div id="matchLabel"></div>
   <div id="picks"><div id="sides"><button id="side0"></button><button id="side1"></button></div>
    <div id="grid" role="group" aria-label="Fighters"></div>
-   <div class="pickTools"><button id="random">Random pair</button><button id="train" title="Practice combos · T or controller Y">Practice</button></div><div class="pickKeys">P1 &nbsp; A / D &nbsp; · &nbsp; P2 &nbsp; ← / →</div>
+   <div class="pickTools"><button id="random">Random pair</button><button id="train" title="Practice combos · T or controller Y">Practice</button></div><div class="pickKeys">P1 &nbsp; A / D &nbsp; · &nbsp; P2 &nbsp; ← / →<span class="desktopHint"> &nbsp; · &nbsp; C Controls</span></div>
   </div>
   <div class="bio left" id="bio0"></div><div class="bio right" id="bio1"></div>
   <div id="selectActions">
@@ -1035,6 +1041,7 @@ html.turn #panel:has(>#guide:not([hidden])){width:100dvh!important;height:100vw!
   <p><b>Combo timing</b> · Land a jab. Tap again when the green LINK appears, about a quarter second apart. After two hits, choose jab, heavy, kick or skill. Blocks and misses end the chain. Rapid taps cannot queue a whole combo.</p>
   <p><b>Practice</b> · Choose Player vs CPU, pick fighters, then select Practice, press T or use controller Y. Start with full meter and train against a stationary opponent. Stand still after a combo to reset. Pause to change fighters.</p>
   <p><b>Ultimates</b> · Each fighter gets two attempts per match. Meter and unused attempts carry between rounds. Land a hit during the half-second windup to break an ultimate. The attacker loses the meter and the attempt. A hit can also stop the remaining punches of Unleash or waves of Thunder Roar. Practice has unlimited attempts.</p>
+  <p class="desktopHint"><b>Desktop</b> · Press C during a fight to show or hide your controls.</p>
   <p><b>Touch</b> · Drag on the left to move, up to jump or down to guard. Drag diagonally up for a moving jump. Use your right thumb for attacks.</p>
   <p><b>Controller</b> · Left stick or D-pad to move, A to jump, LB to guard. X jabs, Y hits heavy, B kicks, RB uses a skill and RT activates your ultimate. Start pauses. In menus use directions and A to select, X for the fighter guide and B to go back.</p>
   <p><b>Axl</b> · Tap Skill for Fault Line to push your rival away. Hold Guard and tap Skill on the ground to roll toward them. Monument Fall drops three stone copies of Axl.</p>
@@ -3335,6 +3342,7 @@ const audience=(()=>{
 })();
 
 function setup(live,training=false){
+ if(!live)showKeys=false;
  const localFighter=roster[Math.max(0,net.slot())];
  document.querySelector('[data-code=KeyG] span').textContent=({tusk:'Axe',julz:'Smash',rappy:'Slap'})[localFighter.style]||'Heavy';
  const altButton=document.querySelector('[data-code=KeyR]');
@@ -3993,6 +4001,12 @@ $('full').onclick=async()=>{
 };
 window.addEventListener('keydown',e=>{
  if(panel.open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.code==='KeyC'&&running()&&!mobileTouch&&!clean&&!paused&&mode.value!=='auto'&&
+    (!net.live()||net.playing())&&!match.finished){
+  e.preventDefault();
+  if(!e.repeat){showKeys=!showKeys;touchMode()}
+  return;
+ }
  if(net.key(e))return;
  if(document.body.dataset.side!=='normal'){
   if(e.repeat||studio.key(e.code,e))e.preventDefault();
@@ -4449,9 +4463,11 @@ banner();toggleCycle(cycle);
 
 // A phone or tablet with touch input gets a single, independent left thumb
 // and as many simultaneous action pointers as the browser can track.
+let showKeys=false;
+const desktopTouch=/Windows|CrOS/.test(navigator.userAgent)&&!navigator.userAgentData?.mobile;
 const mobileTouch=/WXCKnockout\//.test(navigator.userAgent)||navigator.maxTouchPoints>0&&(
  /Android|iPhone|iPod|iPad/i.test(navigator.userAgent)||
- navigator.userAgentData?.mobile||matchMedia('(pointer:coarse)').matches||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
+ navigator.userAgentData?.mobile||(!desktopTouch&&matchMedia('(pointer:coarse)').matches)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
 );
 const padLayer=$('pads'),zone=$('stickZone'),stick=$('stick'),nub=$('nub');
 const ultLabel=padLayer.querySelector?.('[data-code=KeyJ] span');
@@ -4505,11 +4521,13 @@ const moveArt=(()=>{
  function rail(i){
   const row=document.createElement('div');row.className='moveRail side'+i;
   row.hidden=true;row.setAttribute('aria-hidden','true');$('arena').append(row);
-  const nodes=actions.map(()=>{
+  const nodes=actions.map((_,j)=>{
    const el=document.createElement('i'),label=document.createElement('b');
-   el.className='moveTile';el.append(label);row.append(el);return {el,label};
+   el.className='moveTile';el.append(buttons[j].querySelector('svg').cloneNode(true),label);
+   row.append(el);return {el,label};
   });
-  return {row,nodes};
+  const help=document.createElement('span');help.className='keyHelp';row.append(help);
+  return {row,nodes,help};
  }
  const rails=[rail(0),rail(1)];
  function draw(nodes,p,tactile){
@@ -4519,7 +4537,15 @@ const moveArt=(()=>{
   const keys=labels[side<padState.size?2:side];
   nodes.forEach(({el,label},j)=>{
    const ix=layout[j],isSkill=j===3,ult=j===4;
-   setArt(el,ix);
+   if(p.style==='julz')setArt(el,ix);
+   else{
+    const action=['Jab','Heavy','Kick','Skill','Ultimate'][j];
+    if(el.dataset.move!==action){
+     el.dataset.move=action;el.setAttribute('aria-label',action);
+     el.style.setProperty('--rim',ult?'#ffbc4b':isSkill?'#64f5ff':roster[p.i].color);
+    }
+    if(j<3&&el.style.getPropertyValue('--rim')!==roster[p.i].color)el.style.setProperty('--rim',roster[p.i].color);
+   }
    if(!tactile){
     el.classList.toggle('pressed',down.has(maps[side][actions[j]]));
     el.classList.toggle('linked',!j&&p.confirmed&&canLink(p));
@@ -4560,10 +4586,16 @@ const moveArt=(()=>{
     });
    }
   }
-  rails.forEach(({row,nodes},i)=>{
-   const show=active&&!tactile&&match.players[i].style==='julz'&&(online?slot===i:playerTag(i)==='P'+(i+1));
+  rails.forEach(({row,nodes,help},i)=>{
+   const show=active&&showKeys&&!mobileTouch&&(online?slot===i:playerTag(i)==='P'+(i+1));
    if(row.hidden===show)row.hidden=!show;
-   if(show)draw(nodes,match.players[i],false);
+   if(show){
+    const player=match.players[i],side=online?0:i;
+    const hints=['A / D  Move   ·   W  Jump   ·   S  Guard','← / →  Move   ·   ↑  Jump   ·   ↓  Guard','Stick  Move   ·   A  Jump   ·   LB  Guard'];
+    setText(help,hints[side<padState.size?2:side]);
+    row.classList.toggle('standard',player.style!=='julz');
+    draw(nodes,player,false);
+   }
   });
  }
  return {guide,sync};
@@ -6666,7 +6698,7 @@ const net=(()=>{
   show('netBetLabel',studioView&&me.host||!!room.settings.prediction);
   [...by('netGrid').children].forEach((b,i)=>{b.setAttribute('aria-pressed',me.pick===i);b.disabled=room.held});
   const wait=room.held?'Waiting for a disconnected participant to return.':!seats.every(Boolean)?'Share an invite to fill the open seats.':!seats.every(p=>p.ready)?'Both players must be ready. Changing a pick or setting resets readiness.':me.host?'Both players are ready. Start when you’re set.':'Both players are ready. Waiting for the host.';
-  txt('netNotice',wait+(me.slot>=0?' Use P1 controls on this device.':studioView?' Press H or tap the game to show controls during the match.':'')+(studioView&&me.host&&!audience.online()?' Connect chat from the Broadcast menu for predictions.':''));
+  txt('netNotice',wait+(me.slot>=0?' Use P1 controls on this device.'+(mobileTouch?'':' Press C in a fight to toggle controls.'):studioView?' Press H or tap the game to show controls during the match.':'')+(studioView&&me.host&&!audience.online()?' Connect chat from the Broadcast menu for predictions.':''));
  }
  function invite(view){
 
@@ -6738,7 +6770,7 @@ const net=(()=>{
     me={id:m.id};code=m.code;ticket=m.ticket;remember();clearInvite();
     lastPong=performance.now();
     const ping=()=>{if(performance.now()-lastPong>13000)ws.close();else transmit({t:'ping',time:performance.now()})};
-    ping();heartbeat=setInterval(ping,3500);
+    ping();heartbeat=setInterval(ping,1500);
    }else if(m.t==='pong'){
     lastPong=performance.now();latency=Math.round(lastPong-m.time);status();
    }else if(m.t==='note')note(m.message);
@@ -6746,8 +6778,12 @@ const net=(()=>{
    else if(m.t==='frames'&&m.seq===room?.seq)receive(m);
    else if(m.t==='sync')sync(m);
    else if(m.t==='checkpoint'&&m.seq===room?.seq&&base){
-    if(confirmed===m.n)Object.assign(base,m.game);
-    else if(me.slot<0&&pending.length>90){pending=[];confirmed=m.n;Object.assign(base,m.game);copyState();motion=new Motion(match,clock)}
+    if(confirmed===m.n){Object.assign(base,m.game);invalid=true}
+    else if(confirmed+pending.length/2<m.n||me.slot<0&&pending.length>90){
+     // A missing frame must not leave the room stuck until the next match.
+     pending=[];local=[];out=[];early.clear();opponent=0;confirmed=m.n;
+     stamp=performance.now();Object.assign(base,m.game);copyState();motion=new Motion(match,clock);
+    }
    }
    else if(m.t==='signal'&&m.seq===room?.seq)signal(m.sdp).catch(resetPeer);
   };
@@ -6800,23 +6836,33 @@ const net=(()=>{
  function sync(m){
   if(!room||m.seq!==room.seq)return;
   base=onlineMatch(roster,rules,m.game.seed);Object.assign(base,m.game);
-  confirmed=m.n;local=[];out=[];pending=[];opponent=0;early.clear();synced=true;stamp=performance.now();
+  confirmed=m.n;local=[];out=[];pending=[];opponent=0;early.clear();synced=true;stamp=performance.now();trimAt=0;
   match=onlineMatch(roster,rules,m.game.seed);copyState();resetKeys();
   motion=new Motion(match,clock);impacts.length=0;particles=[];shake=0;
   if(match.finished){
    loop=0;audience.settle();touchMode();
   }else if(me.slot>=0)openPeer();
  }
+ // Each entry in projected describes the remote mask paired with the same
+ // index in local. Only roll back if a hint, server input or checkpoint
+ // actually changed the prediction. Confirmed frames alone produce sounds.
+ const projected=[];
+ let invalid=false,trimAt=0;
  function copyState(){
   const {config,rng,emit,...data}=base;
   Object.assign(match,structuredClone(data));
+  projected.length=0;invalid=false;
  }
  function confirmPair(a,b){
-  base.emit=eventFX;netFrame(base,a,b);base.emit=()=>{};
+  base.emit=eventFX;netFrame(base,a,b);base.emit=quiet;
   opponent=me.slot===0?b:a;early.delete(confirmed++);
-  if(local.length)local.shift();
+  if(me.slot<0)return;
+  const own=me.slot===0?a:b;
+  if(local.shift()!==own)invalid=true;
+  if(projected.shift()!==opponent)invalid=true;
   if(!local.length)out=[];
  }
+ function quiet(){}
  function receive(m){
   if(!synced||m.n!==confirmed+pending.length/2)return;
   if(me.slot<0){pending.push(...m.keys);return}
@@ -6825,7 +6871,26 @@ const net=(()=>{
  }
  function capture(){
   const i=input(0);
-  return (i.dir<0?1:i.dir>0?2:0)|(i.guard?4:0)|i.press.reduce((mask,k)=>mask|(8<<netActions.indexOf(k)),0);
+  // A confirmed cooldown cannot expire before this scheduled frame.
+  // Discard duplicate taps now, never carry them into the next cooldown.
+  const locked=base.round===match.round&&base.players[me.slot].cool>local.length+1;
+  return (i.dir<0?1:i.dir>0?2:0)|(i.guard?4:0)|i.press.reduce((mask,k)=>
+   locked&&k==='skill'?mask:mask|(8<<netActions.indexOf(k)),0);
+ }
+ function predict(){
+  let hint=opponent&7;
+  for(let i=0;!invalid&&i<projected.length;i++){
+   const remote=early.get(confirmed+i)??hint;
+   if(remote!==projected[i])invalid=true;
+   hint=remote&7;
+  }
+  if(invalid){copyState();hint=opponent&7}
+  for(let i=projected.length;i<local.length&&!match.finished;i++){
+   const remote=early.get(confirmed+i)??hint;
+   projected.push(remote);hint=remote&7;
+   if(me.slot===0)netFrame(match,local[i],remote);else netFrame(match,remote,local[i]);
+  }
+  if(match.phase==='result'&&base.phase!=='result')copyState();
  }
  function tick(){
   if(!live())return false;
@@ -6836,35 +6901,35 @@ const net=(()=>{
    do{confirmPair(pending.shift(),pending.shift())}while(pending.length>14);
    copyState();return false;
   }
-  if(local.length<18){
-   const keys=capture(),lead=clamp(Math.ceil(latency*.06)+2,3,12);
-   // Refill a short prediction window after a slow render or tab switch.
-   const count=clamp(lead-local.length,1,4);
+  // Confirmations arrive a round trip behind local play. Keep a small
+  // jitter margin, with a bounded pause during prolonged network outages.
+  const lead=clamp(Math.ceil(latency*.06)+3,4,36);
+  const now=performance.now();
+  const keys=capture();
+  if(local.length<Math.min(44,lead+15)){
+   // Refill quickly on join and tab return, then amortize corrections.
+   // Drain excess lead slowly after a latency spike without losing taps.
+   const trim=local.length>lead+5&&now>=trimAt&&now-stamp<45&&keys===(local.at(-1)&7);
+   const count=trim?0:clamp(lead-local.length,1,base.phase==='intro'?4:2);
+   if(trim)trimAt=now+180;
    for(let i=0;i<count;i++){
     const val=i===0?keys:keys&7,n=confirmed+local.length;
     local.push(val);out.push(val);
     if(channel?.readyState==='open'&&channel.bufferedAmount<8192)try{channel.send(JSON.stringify([n,val]))}catch{}
-    if(out.length===2){
-     transmit({t:'input',seq:room.seq,n:n-1,keys:out});out=[];
+    // A skill or attack does not wait for a second frame to fill a packet.
+    if(out.length===2||val&~7){
+     transmit({t:'input',seq:room.seq,n:n+1-out.length,keys:out});out=[];
     }
    }
   }
-  copyState();
-  let hint=opponent&7;
-  for(let i=0;i<local.length&&!match.finished;i++){
-   const remote=early.get(confirmed+i)??hint;
-   hint=remote&7;
-   if(me.slot===0)netFrame(match,local[i],remote);else netFrame(match,remote,local[i]);
-  }
-  // Never display a speculative KO as a final score.
-  if(match.phase==='result'&&base.phase!=='result')copyState();
+  predict();
   return false;
  }
  function overlay(){
   if(!live())return;
-  if(held||room.held||room.phase==='fight'&&me.slot>=0&&performance.now()-stamp>2000){
+  if(held||room.held||room.phase==='fight'&&me.slot>=0&&performance.now()-stamp>700){
    rect(c,'#020d1ddb',0,356,1600,180);
-   textAt(held?'Reconnecting…':room.held?'Waiting for reconnect':'Waiting for opponent…',800,469,68,'#ffda82');
+   textAt(held?'Reconnecting…':room.held?'Waiting for reconnect':'Waiting for connection…',800,469,68,'#ffda82');
   }else if(room.phase==='prediction'&&!audience.voting()){
    rect(c,'#020d1ddb',0,250,1600,400);
    textAt('Live predictions',800,356,67,'#5bffda');
@@ -6884,7 +6949,7 @@ const net=(()=>{
   dc.onmessage=e=>{
    if(channel!==dc||typeof e.data!=='string'||e.data.length>30)return;
    try{const [n,v]=JSON.parse(e.data);
-    if(Number.isInteger(n)&&n>=confirmed&&n<confirmed+24&&Number.isInteger(v)&&v>=0&&v<512)early.set(n,v);
+    if(Number.isInteger(n)&&n>=confirmed&&n<confirmed+44&&Number.isInteger(v)&&v>=0&&v<512)early.set(n,v);
    }catch{}
   };
  }
