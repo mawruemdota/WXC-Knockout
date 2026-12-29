@@ -52,6 +52,7 @@ adb logcat -d -s AndroidRuntime:E chromium:E WebViewFactory:I ConnectivityServic
 adb shell am force-stop "$pkg"
 adb shell svc wifi disable
 adb shell svc data disable
+adb shell pm clear "$pkg"
 run 13 offline
 # Android WebView can omit the DOM from uiautomator. Verify the rendered
 # landscape screen and navigate using guest pixels on the fixed Pixel 5.
@@ -66,5 +67,12 @@ adb exec-out screencap -p > "$out/menu.png"
 adb shell input tap 1220 535
 sleep 2
 adb exec-out screencap -p > "$out/roster.png"
+adb shell input tap 1485 669
+sleep 1
+adb shell input tap 1230 1000
+sleep 1
+adb shell input tap 1230 1000
+sleep 8
+adb exec-out screencap -p > "$out/game.png"
 adb shell pidof "$pkg"
 test "$(stat -c%s "$out/roster.png")" -gt 240000
