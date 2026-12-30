@@ -2,12 +2,12 @@
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 const MAX_HP=150,ULT_START=30,ULT_LIMIT=2,SHADOW_TIME=8*60,SHADOW_DAMAGE=1.75;
 function charging(p){return !!techniques[p.move]?.super&&p.age<techniques[p.move].startup}
-function channeling(p){return p.move==='monuments'?p.age<ULT_START+32:(p.move==='unleash'||p.move==='thunder')&&p.age<ULT_START+24}
+function channeling(p){return p.move==='fivefold'?p.age<ULT_START+20:p.move==='monuments'?p.age<ULT_START+32:(p.move==='unleash'||p.move==='thunder')&&p.age<ULT_START+24}
 function gainMeter(p,points){
  if(!p.shadow&&p.uses>0)p.power=Math.min(100,Math.round((p.power+points)*100)/100);
 }
-const alternate={axl:'heelStrike',rappy:'cashKick',julz:'crossKick',marci:'snapKick',owa:'bigBoot',tusk:'walrusKick'};
-const altNames={heelStrike:'Stone Kick',cashKick:'Cash Kick',crossKick:'Cross Kick',snapKick:'Snap kick',bigBoot:'Big boot',walrusKick:'Walrus Kick'};
+const alternate={cermike:'lowCut',axl:'heelStrike',rappy:'cashKick',julz:'crossKick',marci:'snapKick',owa:'bigBoot',tusk:'walrusKick'};
+const altNames={lowCut:'Low Cut',cleave:'Overhead Cut',whirlwind:'Crimson Spin',lantern:'Healing Ward',fivefold:'Fivefold Flash',heelStrike:'Stone Kick',cashKick:'Cash Kick',crossKick:'Cross Kick',snapKick:'Snap kick',bigBoot:'Big boot',walrusKick:'Walrus Kick'};
 const nextLight={jab:'cross',cross:'hook',hook:'finish'};
 // Follow-ups use the attacker's active animation age (hit freeze excluded).
 // One confirmed input can wait up to four ticks for the cancel point.
@@ -35,6 +35,13 @@ function rollAllIn(rng){
  throw Error('Invalid roll');
 }
 const techniques={
+ cleave:{startup:14,end:38,range:295,damage:14,push:114,stun:19,step:49},
+ lowCut:{startup:10,end:31,range:268,damage:10,push:85,stun:17,step:38},
+ whirlwind:{startup:12,end:37,range:308,damage:17,push:135,stun:23,step:88},
+ lantern:{startup:18,end:40,range:0,damage:0,push:0,stun:0,step:0},
+ fivefold:{startup:ULT_START,end:ULT_START+49,range:325,damage:8,push:0,stun:12,step:0,super:true},
+ lastCut:{damage:10,push:63,stun:18,super:true},
+
  baton:{startup:13,end:38,range:276,damage:14,push:100,stun:20,step:54},
  heelStrike:{startup:11,end:34,range:279,damage:11,push:91,stun:18,step:33},
  fault:{startup:14,end:43,range:327,damage:12,push:359,stun:23,step:72,lift:7},
@@ -103,7 +110,7 @@ class Match{
   this.stop=0;this.phase='intro';this.delay=95;this.winner=-1;this.finished=false;this.ticks=0;
   if(this.practice){
    this.players[0].x=705;this.players[1].x=895;this.players[0].power=100;
-   this.phase='fight';this.ticks=20;this.rest=0;this.tip='Start with a jab';this.dirty=false;
+   this.phase='fight';this.ticks=20;this.rest=0;this.tip=this.players[0].style==='cermike'?'Start with a thrust':'Start with a jab';this.dirty=false;
   }
  }
  ai(p,o){
@@ -117,9 +124,12 @@ class Match{
     else if(this.config[p.i].style==='owa'&&!p.cool&&p.hp<=MAX_HP-12&&d>355&&r()<.75){
      p.aiGuard=true;p.plan=['skill'];
     }
+    else if(p.style==='cermike'&&!p.cool&&!p.ward&&p.hp<MAX_HP-8&&d>310&&r()<.6){
+     p.aiGuard=true;p.plan=['skill'];
+    }
     else if(d>225){
      p.aiDir=p.face;
-     if(!p.cool&&(p.style!=='axl'||d<910)&&r()<.29){
+     if(!p.cool&&(p.style!=='cermike'||d<380)&&(p.style!=='axl'||d<910)&&r()<.29){
       p.plan=['skill'];
       if(p.style==='axl'&&d>365)p.aiGuard=true;
       if(p.style==='rappy'&&d<560&&r()<.4)p.aiGuard=true;
@@ -166,6 +176,12 @@ class Match{
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'xRush':'crucifix';
    if(key==='ult'&&!p.shadow)move='eclipse';
   }
+  if(p.style==='cermike'){
+   if(key==='heavy')move=p.move==='cross'?'rising':'cleave';
+   if(key==='skill')move=guard&&!p.y&&!p.takeoff?'lantern':'whirlwind';
+   if(key==='ult')move='fivefold';
+   if(move==='lantern'&&p.ward){p.follow=null;return}
+  }
   if(p.style==='axl'){
    if(key==='heavy')move=p.move==='cross'?'rising':'baton';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'rockRoll':'fault';
@@ -179,14 +195,14 @@ class Match{
   if(key==='alt')move=alternate[this.config[p.i].style];
   if(!move||(key==='skill'&&p.cool)||(key==='ult'&&(!p.uses||p.power<100)))return;
   if(key==='skill')p.cool=5*60;
-  const offensive=!['hotcake','protect'].includes(move);
+  const offensive=!['hotcake','protect','lantern'].includes(move);
   p.cast=offensive?++this.stats[p.i].attacks:0;
   p.skillCast=key==='skill';
   if(move==='protect'){p.barrier=12;p.shieldTime=150;}
   if(move==='rebound'){p.vy=0;p.drift=0;p.takeoff=0;p.launchY=p.y;}
   if(key==='ult'){p.power=0;if(!this.practice)p.uses--;p.broken=0;p.payout=null;}
   p.move=move;p.age=0;p.struck=false;p.confirmed=false;p.follow=null;p.block=false;
-  p.call=altNames[move]||({baton:'Baton Bash',fault:'Fault Line',rockRoll:'Boulder Roll',monuments:'Monument Fall',cashSlap:'Money Slap',payday:'Payday Rush',coin:'Coin Toss',allIn:'All In',keyboard:'Keyboard Smash',crucifix:'Holy Cross',xRush:'Cross Rush',eclipse:'Eclipse',walrus:'Walrus Punch!',snowball:'Snowball',shards:'Ice Shards',axe:'Ice axe',finish:'Power uppercut',drive:'Power drive',hotcake:'Hotcake break',roar:'Roar',thunder:'Thunder roar',dispose:'Dispose',rebound:'Rebound',protect:'Bodyguard',unleash:'Unleash',rising:'Rising fist',launch:'Sky breaker'})[move]||'';
+  p.call=(p.style==='cermike'&&({finish:'Final Cut',rising:'Rising Blade'})[move])||altNames[move]||({baton:'Baton Bash',fault:'Fault Line',rockRoll:'Boulder Roll',monuments:'Monument Fall',cashSlap:'Money Slap',payday:'Payday Rush',coin:'Coin Toss',allIn:'All In',keyboard:'Keyboard Smash',crucifix:'Holy Cross',xRush:'Cross Rush',eclipse:'Eclipse',walrus:'Walrus Punch!',snowball:'Snowball',shards:'Ice Shards',axe:'Ice axe',finish:'Power uppercut',drive:'Power drive',hotcake:'Hotcake break',roar:'Roar',thunder:'Thunder roar',dispose:'Dispose',rebound:'Rebound',protect:'Bodyguard',unleash:'Unleash',rising:'Rising fist',launch:'Sky breaker'})[move]||'';
   if(p.shadow&&move==='keyboard')p.call='Claw Smash';
   if(p.shadow&&move==='crossKick')p.call='Claw Sweep';
   if(p.call)p.show=move==='hotcake'?61:techniques[move].super?54:32;
@@ -293,6 +309,9 @@ class Match{
     p.call=[heal&&('+'+heal+' HP'),charge&&('+'+Math.ceil(charge)+' ULT')].filter(Boolean).join('  ')||'Full!';
     p.show=40;this.emit('bite',p,p.move);
    }
+   if(p.move==='lantern'&&p.age===m.startup){
+    p.ward={hp:3,x:clamp(p.x+96*p.face,-570,2170),age:0,flash:0,last:''};
+   }
    const elapsed=p.age-m.startup;
    if(p.move==='monuments'&&elapsed>=0&&elapsed<=32&&elapsed%16===0){
     // Each statue commits to a position independently. A hit cancels any not yet cast.
@@ -328,7 +347,7 @@ class Match{
  hit(p,o,move,cast=p.cast,skill=p.skillCast){
   const m=techniques[move],b=o.block;
   const damage=p.shadow&&!m.super?Math.round(m.damage*SHADOW_DAMAGE):m.damage;
-  const raw=b?(move==='stoneDrop'?2:move==='stoneFinal'?3:move==='thunder'?2:move==='echo'?4:move==='unleash'?1:move==='pulseHit'?4:m.super?7:m.damage>=11?1:0):damage;
+  const raw=b?(move==='fivefold'||move==='lastCut'?1:move==='stoneDrop'?2:move==='stoneFinal'?3:move==='thunder'?2:move==='echo'?4:move==='unleash'?1:move==='pulseHit'?4:m.super?7:m.damage>=11?1:0):damage;
   const absorbed=Math.min(raw,o.barrier),dmg=Math.min(o.hp,raw-absorbed);
   o.barrier-=absorbed;
   if(!b&&p.hp>0&&this.config[p.i].style==='marci'&&dmg>0){
@@ -367,7 +386,61 @@ class Match{
    p.comboDmg=(p.combo?p.comboDmg:0)+dmg;
    p.combo++;p.chain=37;this.stats[p.i].best=Math.max(this.stats[p.i].best,p.combo);
   }
-  this.stop=Math.max(this.stop,b?2:move==='stoneDrop'?4:move==='unleash'||move==='thunder'||move==='jab'||move==='cross'?2:move==='hook'?3:m.super?13:4);this.emit(b?'guard':'hit',o,move);
+  this.stop=Math.max(this.stop,b?2:move==='fivefold'?1:move==='lastCut'?4:move==='stoneDrop'?4:move==='unleash'||move==='thunder'||move==='jab'||move==='cross'?2:move==='hook'?3:m.super?13:4);this.emit(b?'guard':'hit',o,move);
+ }
+ // Wards live on the floor, outside the fighter collision solver. One swing
+ // can hit both targets but never strips two charges over its active frames.
+ wardHit(owner){
+  const w=owner.ward;
+  w.flash=10;
+  if(--w.hp===0)owner.ward=null;
+ }
+ updateWard(owner,rival){
+  const w=owner.ward;
+  if(!w)return;
+  if(w.flash)w.flash--;
+  w.age++;
+  const m=techniques[rival.move];
+  if(m?.range&&!m.shot&&rival.y<176){
+   const t=rival.age-m.startup,gap=(w.x-rival.x)*rival.face;
+   const multi=rival.move==='fivefold'?5:rival.move==='unleash'?6:0;
+   const roll=rival.move==='rockRoll'||rival.move==='snowball';
+   const active=multi?t>=0&&t<=4*multi&&t%multi===0:
+    roll?rival.age>=(rival.move==='rockRoll'?9:12)&&t<=0:t>=0&&t<5;
+   const id=rival.cast+':'+(multi?t:0);
+   if(active&&w.last!==id&&gap>=-(rival.move==='whirlwind'?m.range:40)&&gap<m.range+30){
+    w.last=id;this.wardHit(owner);
+   }
+  }
+  if(!owner.ward)return;
+  if(w.age%60===0&&owner.hp>0&&Math.abs(owner.x-w.x)<=360){
+   owner.hp=Math.min(MAX_HP,owner.hp+2);owner.trail=Math.max(owner.trail,owner.hp);
+  }
+ }
+ // Commit to the rival at release. Four short aerial passes lead into
+ // one final cut and a crossover with room to land even at a wall.
+ bladePass(p,o){
+  const t=p.age-ULT_START;
+  if(t<0||t>29)return;
+  if(!t){p.swordDir=o.x>=p.x?1:-1;p.vx=p.vy=p.drift=p.takeoff=0;}
+  const dir=p.swordDir;
+  const height=Math.sin(Math.PI*t/30);
+  p.y=Math.max(0,Math.min(220,o.y*.55+55+94*height))*Math.min(1,(30-t)/8);
+  p.vy=0;
+  if(t<=20){
+   p.face=dir;
+   p.x=clamp(o.x-dir*(163+36*Math.sin(t*Math.PI/5)),-570,2170);
+   if(t%5===0)this.hit(p,o,t===20?'lastCut':'fivefold');
+  }
+  if(t>20||!o.hp){
+   if(t===21||!o.hp){
+    o.x=clamp(o.x,dir<0?-405:-570,dir>0?2005:2170);
+    o.vx=0;
+   }
+   p.x=clamp(o.x+dir*165,-570,2170);
+   p.face=-dir;
+   if(t===29)p.y=0;
+  }
  }
  advance(inputs=[{},{}]){
   if(this.phase==='result'){
@@ -391,6 +464,7 @@ class Match{
    const gap=d>1190?1190:spacing, mid=clamp((a.x+b.x)/2,-570+gap/2,2170-gap/2);
    a.x=mid-sign*gap/2;b.x=mid+sign*gap/2;
   }
+  if(a.ward)this.updateWard(a,b);if(b.ward)this.updateWard(b,a);
   // Both players' release frames are locked before resolving a trade.
   // Breaking a channel stops future strikes, never a wave already in flight.
   const released=[];
@@ -398,6 +472,9 @@ class Match{
    const o=this.players[1-p.i],m=techniques[p.move],gap=(o.x-p.x)*p.face;
    if(!m?.super||p.age<m.startup)continue;
    const age=p.age-m.startup;
+   if(p.move==='fivefold'){
+    released.push([p,o,'fivefold']);continue;
+   }
    if(p.move==='allIn'&&age===0)released.push([p,o,'allIn']);
    if(o.thrown||gap<0)continue;
    if(p.move==='unleash'){
@@ -410,6 +487,7 @@ class Match{
    }
   }
   for(const [p,o,key] of released){
+   if(key==='fivefold'){if(p.move==='fivefold')this.bladePass(p,o);continue}
    if(key==='allIn')this.resolveAllIn(p,o);
    else this.hit(p,o,key);
   }
@@ -419,7 +497,7 @@ class Match{
    if((p.move==='snowball'||p.move==='rockRoll')&&!p.struck&&p.age>=(p.move==='rockRoll'?9:12)&&p.age<=m.startup&&gap>=0&&gap<m.range&&Math.abs(p.y-o.y)<165){
     p.age=m.startup;p.struck=true;this.hit(p,o,p.move);continue;
    }
-   if(m.range>0&&!m.shot&&!p.struck&&p.age>=m.startup&&p.age<m.startup+5&&gap>=0&&gap<m.range&&Math.abs(p.y-o.y)<165){
+   if(m.range>0&&!m.shot&&!p.struck&&p.age>=m.startup&&p.age<m.startup+5&&(p.move==='whirlwind'?Math.abs(gap)<m.range:gap>=0&&gap<m.range)&&Math.abs(p.y-o.y)<165){
     p.struck=true;this.hit(p,o,p.move);
    }
   }
@@ -428,6 +506,7 @@ class Match{
    if(s.stone){
     const frame=++s.travel;
     s.y=805*(1-Math.min(1,frame/16)**2);
+    if(frame===16&&o.ward&&Math.abs(s.x-o.ward.x)<=105)this.wardHit(o);
     if(frame===16&&!o.thrown&&Math.abs(s.x-o.x)<=105)this.hit(this.players[s.owner],o,s.move,s.cast,s.skill);
     return frame<26;
    }
@@ -436,6 +515,7 @@ class Match{
     if(s.travel>m.reach)return false;
    }else{const speed=23;s.x+=s.dir*speed;s.travel+=speed;if(s.travel>m.reach)return false;}
    if(s.move==='coin'&&s.travel<=276)s.y-=7;
+   if(o.ward&&!s.hitWard&&Math.abs(s.x-o.ward.x)<75){s.hitWard=true;this.wardHit(o)}
    if(!o.thrown&&Math.abs(s.x-o.x)<(m.super?145:96)&&Math.abs(s.y-o.y-220)<(m.super?235:171)){
     this.hit(this.players[s.owner],o,s.move,s.cast,s.skill);return false;
    }
@@ -447,7 +527,7 @@ class Match{
   const target=clamp(1080/(Math.abs(a.x-b.x)+345),.79,.935);
   this.zoom=lerp(this.zoom,target,target<this.zoom?.29:.095);
   if(this.practice){
-   const busy=a.move||a.walk||a.y||a.takeoff||a.shadow||b.stun||b.y||this.shots.length;
+   const busy=a.move||a.walk||a.y||a.takeoff||a.shadow||b.stun||b.y||this.shots.length||a.ward;
    if(busy)this.dirty=true;
    this.rest=busy||!this.dirty?0:this.rest+1;
    if(a.move&&nextLight[a.move]&&a.age===LINK.close+1&&['Wait for the hit','Hit confirmed'].includes(this.tip))
@@ -479,7 +559,7 @@ function netFrame(game,a,b){
 // A joining client cannot choose its seat number, host status, score or result.
 const letters='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const arenas=['studio','rooftop','court','finals','stage'];
-const styles=['marci','owa','tusk','julz','rappy','axl'];
+const styles=['marci','owa','tusk','julz','rappy','axl','cermike'];
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const code6=()=>Array.from({length:6},()=>letters[random()%32]).join('');
 const send=(ws,data)=>{try{ws.send(JSON.stringify(data))}catch{}};
@@ -560,7 +640,7 @@ class Arena {
    if(!p){
     clearTimeout(timer);
     const reject=msg=>{done=true;drop(ws,msg)};
-    if(m.t!=='join'||m.v!==1)return reject('Refresh the game to join.');
+    if(m.t!=='join'||m.v!==2)return reject('Refresh the game to join.');
     if(creating){
      if(this.code)return reject('Code busy. Create again.');
     }else if(this.closed||!this.host)return reject('Room not found or expired.');
