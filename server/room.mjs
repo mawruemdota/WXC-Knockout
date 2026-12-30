@@ -11,7 +11,7 @@ const altNames={lowCut:'Low Cut',cleave:'Overhead Cut',whirlwind:'Crimson Spin',
 const nextLight={jab:'cross',cross:'hook',hook:'finish'};
 // Follow-ups use the attacker's active animation age (hit freeze excluded).
 // One confirmed input can wait up to four ticks for the cancel point.
-const LINK={open:10,release:14,close:21,repeatGap:9};
+const LINK={open:12,release:16,close:23,repeatGap:11};
 function canLink(p){
  return !!nextLight[p.move]&&p.confirmed&&!p.follow&&p.age>=LINK.open&&p.age<=LINK.close;
 }
@@ -86,6 +86,12 @@ const techniques={
  kick:   {startup:11,end:34,range:298,damage:12,push:84,stun:20,step:27},
  launch: {startup:8,end:38,range:307,damage:16,push:128,stun:33,step:55,lift:14},
 };
+// Additional recovery for regular attacks and offensive skills. Leave
+// startup, hit windows, projectiles, utility moves and ultimates alone.
+const ATTACK_RECOVERY=5;
+for(const m of Object.values(techniques)){
+ if(m.end>1&&m.damage>0&&!m.super)m.end+=ATTACK_RECOVERY;
+}
 function fighter(i){
  return {i,x:i?1110:490,y:0,vy:0,vx:0,takeoff:0,drift:0,face:i?-1:1,walk:0,pace:0,hp:MAX_HP,trail:MAX_HP,power:0,uses:ULT_LIMIT,broken:0,cool:0,
  payout:null,luckStun:0,shadow:0,barrier:0,shieldTime:0,thrown:null,move:'',age:0,struck:false,block:false,stun:0,flash:0,combo:0,chain:0,confirmed:false,follow:null,lastTap:-100,plan:[],think:15+i*8,
@@ -640,7 +646,7 @@ class Arena {
    if(!p){
     clearTimeout(timer);
     const reject=msg=>{done=true;drop(ws,msg)};
-    if(m.t!=='join'||m.v!==2)return reject('Refresh the game to join.');
+    if(m.t!=='join'||m.v!==3)return reject('Refresh the game to join.');
     if(creating){
      if(this.code)return reject('Code busy. Create again.');
     }else if(this.closed||!this.host)return reject('Room not found or expired.');
