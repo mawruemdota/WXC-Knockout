@@ -78,3 +78,49 @@ for(const id of Object.keys(strings))for(const side of [0,1])for(const end of ['
  assert.equal(hits.length,end==='light'?4:3,[id,side,end,hits].join(' '));assert(g.stats[1-side].blocks>0)
 }
 console.log("PASS corner escape for each fighter on both walls")
+// Exhaustive grounded paths through four attacks, including skill endings.
+// A held guard after the opener catches even one frame of unintended downtime.
+const paths=[];
+function routes(path){
+ if(path.length>=4||['LLH','LLK'].includes(path)||path.endsWith('S')){paths.push(path);return}
+ for(const button of 'LHKS'){
+  if(button==='S'&&!path||button==='H'&&path.endsWith('H')||button==='K'&&path.endsWith('K'))continue;
+  routes(path+button)
+ }
+}
+routes('')
+const keyFor={H:'heavy',L:'light',K:'alt',S:'skill'};
+assert.equal(paths.length,64)
+let verified=0,rapid=0;
+for(const id of Object.keys(strings))for(const side of [0,1]){
+ for(const path of paths)for(const corner of [false,true]){
+  const {g,a,b,step,hits,out}=setup(id,side);
+  if(corner){b.x=side?-570:2170;a.x=b.x-a.face*170}
+  let i=0;
+  for(let f=0;f<200;f++){
+   const next=i<path.length&&(!i||g.stop&&i===out.length);
+   // Attempt a fresh chain in the corner. Guard must stop the extra hits.
+   const retry=corner&&out.length===path.length?'light':null;
+   step(next?keyFor[path[i++]]:retry,false,hits.length>0)
+  }
+  const label=[id,side,path,corner?'corner':'center',out].join(' ');
+  assert.equal(hits.length,path.length,label);
+  assert.equal(g.stats[side].best,path.length,label);
+  if(!corner)assert.equal(out.length,path.length,label);
+  verified++
+ }
+ for(const path of ['LHK','LKH','HKL','HLK','KLH','KHL','HK','LH','LK']){
+  for(let gap=3;gap<=18;gap++){
+   const {g,step,hits,out}=setup(id,side);
+   for(let t=0;t<135;t++)step(t%gap===0?keyFor[path[t/gap%path.length]]:null,false,hits.length>0);
+   assert.equal(g.stats[side].best,4,[id,side,path,gap,out].join(' '));
+   rapid++
+  }
+ }
+ for(const key of ['heavy','alt']){
+  const {step,hits}=setup(id,side);
+  for(let t=0;t<95;t++)step(key,false,hits.length>0);
+  assert.equal(hits.length,1,'Repeated '+key+' did not leave a guard window for '+id)
+ }
+}
+console.log('PASS',verified,'mixed paths in center and corners,',rapid,'rapid input patterns')
