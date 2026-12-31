@@ -174,7 +174,7 @@ button:focus-visible{outline:.2cqw solid white;outline-offset:.15cqw}
 #pads [data-code=KeyR]{bottom:.32em;right:0}
 #pads [data-code=KeyH]{bottom:.76em;right:2.09em;border-color:#98efff;color:#a8f7ff;background:#0042596b}
 #pads [data-code=KeyJ]{bottom:1.87em;right:1.8em;border-color:#ffdb63;color:#ffe48a;background:#47240a66}
-#pads.link [data-code=KeyF]{background:#00836799;border-color:#87ffdb;box-shadow:0 0 12px #39ffd1a6}
+#pads button.linked{background:#00836799;border-color:#87ffdb;box-shadow:0 0 12px #39ffd1a6}
 #pads.cool [data-code=KeyH]{opacity:.52}
 #pads.spent [data-code=KeyJ]{opacity:.42}
 #pads.charged [data-code=KeyJ]{background:#ffba28c2;color:white;box-shadow:0 0 16px #ffca32b8}
@@ -808,9 +808,7 @@ html.handheld #pads button span{font-size:.221em}
 html.handheld #pads button svg{width:.416em;height:.416em}
 html.handheld #pads button[data-code=KeyH]{color:#b2faff;border-color:#99efff;background:#07395752}
 html.handheld #pads button[data-code=KeyJ]{color:#ffdf7e;border-color:#ffda76;background:#44230d4d}
-html.handheld #pads.powerLink [data-code=KeyH]{opacity:1;border-color:#74ffe3;box-shadow:0 0 14px #39ffd1a6}
-html.handheld #pads.powerLink.julz [data-code=KeyH]::before{background:#51ffc8;box-shadow:0 0 .17em #22ffbf}
-html.handheld #pads.link [data-code=KeyF]{border-color:#74ffe3;background:#006b585e;opacity:.93}
+html.handheld #pads button.linked{border-color:#74ffe3;background:#006b585e;opacity:.93}
 html.handheld #pads.charged [data-code=KeyJ]{background:#9b660889;opacity:.97;border-color:#ffe375;box-shadow:0 0 .2em #ffba4566}
 html.handheld #pads.cool [data-code=KeyH],html.handheld #pads.spent [data-code=KeyJ]{opacity:.36}
 html.handheld #pads button[data-code].held{opacity:1;transform:scale(.92);background:#2ad9be94;color:white;border-color:#ebfff7}
@@ -867,13 +865,13 @@ html.handheld #netLobby .seat{min-height:62px}
 .moveRail .moveTile:nth-child(4){margin-inline:0.3cqw}
 .moveRail .moveTile:nth-child(n+4){font-size:4.85cqw}
 .moveRail .moveTile.pressed{transform:translateY(-.065em) scale(1.08);box-shadow:0 0 .18em #fff9}
-.moveRail .linked::before,html.handheld #pads.link.julz [data-code=KeyF]::before{background:#51ffc8;box-shadow:0 0 .17em #22ffbf}
+.moveRail .linked::before,html.handheld #pads.julz button.linked::before{background:#51ffc8;box-shadow:0 0 .17em #22ffbf}
 .moveRail b,html.handheld #pads.julz button span{background:#0c0b1df5;color:white;border:1px solid var(--rim);border-radius:.24em;padding:.05em .3em;position:absolute;bottom:-.22em;white-space:nowrap;line-height:1;letter-spacing:.025em;text-shadow:0 1px 2px black}
 .moveRail b{font:italic 1.47cqw Ring;right:-.1em;min-width:1.15em;text-align:center}
 html.handheld #pads.julz button[data-code]{background:none;border:none;box-shadow:none;pointer-events:auto;opacity:var(--pad-alpha);overflow:visible}
 html.handheld #pads.julz button svg{display:none}
 html.handheld #pads.julz button span{font:italic .214em Ring;left:50%;transform:translateX(-50%)}
-html.handheld #pads.julz button[data-code].held,html.handheld #pads.julz button.primed,html.handheld #pads.link.julz button[data-code=KeyF]{opacity:1}
+html.handheld #pads.julz button[data-code].held,html.handheld #pads.julz button.primed,html.handheld #pads.julz button.linked{opacity:1}
 html.handheld #pads.julz button.held::before{background:white;box-shadow:0 0 .23em white}
 #guideList .moveTile{width:100%;align-self:center;grid-column:1}
 @media(max-width:600px){#guideList .moveTile{grid-row:1/3}}
@@ -1096,9 +1094,11 @@ html.handheld .netMatch.solo #netBar:has(#netAgain:not([hidden])){max-width:97cq
   <tr><td>Kick / alternate</td><td>R</td><td>I</td></tr>
   <tr><td>Skill · Ultimate</td><td>H · J</td><td>O · P</td></tr>
   <tr><td>Four-hit combo</td><td>F F F F</td><td>K K K K</td></tr>
+  <tr><td>Mixed launcher</td><td>R G F G</td><td>I L K L</td></tr>
+  <tr><td>Heavy opener</td><td>G F R F</td><td>L K I K</td></tr>
   <tr><td>Launcher</td><td>F F G</td><td>K K L</td></tr>
   <tr><td>Skill combo</td><td>F F H</td><td>K K O</td></tr></tbody></table>
-  <p><b>Combo timing</b> · Land a jab. Tap again when the green LINK appears, about a quarter second apart. After two hits, choose jab, heavy, kick or skill. Blocks and misses end the chain. Rapid taps cannot queue a whole combo.</p>
+  <p><b>Combo timing</b> · Start with Light, Heavy or Kick and mix up to four attacks. Switch buttons after Heavy or Kick. Tap the next move during the swing or on impact. A ready Skill can end the chain. Misses and blocks stop it.</p>
   <p><b>Practice</b> · Choose Player vs CPU, pick fighters, then select Practice, press T or use controller Y. Start with full meter and train against a stationary opponent. Stand still after a combo to reset. Pause to change fighters.</p>
   <p><b>Ultimates</b> · Each fighter gets two attempts per match. Meter and unused attempts carry between rounds. Land a hit during the half-second windup to break an ultimate. The attacker loses the meter and the attempt. A hit can also stop the remaining punches of Unleash or waves of Thunder Roar. Practice has unlimited attempts.</p>
   <p class="desktopHint"><b>Desktop</b> · Press C during a fight to show or hide your controls.</p>
@@ -1273,11 +1273,14 @@ function gainMeter(p,points){
 }
 const alternate={cermike:'lowCut',axl:'heelStrike',rappy:'cashKick',julz:'crossKick',marci:'snapKick',owa:'bigBoot',tusk:'walrusKick'};
 const altNames={lowCut:'Low Cut',cleave:'Overhead Cut',whirlwind:'Crimson Spin',lantern:'Healing Ward',fivefold:'Fivefold Flash',heelStrike:'Stone Kick',cashKick:'Cash Kick',crossKick:'Cross Kick',snapKick:'Snap kick',bigBoot:'Big boot',walrusKick:'Walrus Kick'};
-const nextLight={jab:'cross',cross:'hook',hook:'finish'};
+const lights=['jab','cross','hook','finish'];
+const heavyByStyle={marci:'smash',owa:'drive',tusk:'axe',julz:'keyboard',cermike:'cleave',axl:'baton',rappy:'cashSlap'};
+const attackKey={light:'L',heavy:'H',alt:'K'};
+const linkButtons=['light','heavy','alt','skill'];
 // All branches use a single pending press, measured in active simulation ticks.
 // A hit pause suspends the window, but still accepts input from either player.
 const LINK={buffer:9,close:22};
-const heavyMoves=new Set(['smash','drive','axe','keyboard','cleave','baton','cashSlap']);
+const heavyMoves=new Set(Object.values(heavyByStyle));
 const lightStage={jab:0,cross:1,hook:2,finish:3};
 const strings={
  julz:['Jab','Cross','Body hook','Power uppercut'],
@@ -1288,24 +1291,41 @@ const strings={
  owa:['Palm strike','Body blow','Elbow','Big boot'],
  tusk:['Jab','Axe handle','Axe sweep','Ice uppercut']
 };
-function releaseAt(p){
- if(heavyMoves.has(p.move))return techniques[p.move].startup+6;
- return ({jab:14,cross:15,hook:16})[p.move]??Infinity;
+// Track accepted attacks, independent of the HUD hit count (projectiles can
+// land mid-string). The two classic shortcuts still finish on the third hit.
+function endsRoute(route){
+ return route.length>=4||route==='LLH'||route==='LLK';
 }
-function linkEnd(p){return heavyMoves.has(p.move)?releaseAt(p)+6:LINK.close}
+function basicMove(style,route){
+ const key=route.at(-1);
+ if(key==='L')return lights[route.length-1];
+ if(key==='H')return endsRoute(route)?'rising':heavyByStyle[style];
+ if(key==='K')return alternate[style];
+}
+function routePower(move,route){
+ const power=techniques[move].damage;
+ if(route.length<2||endsRoute(route))return power;
+ // Shorter swings in the middle keep a fast chain from dealing four full heavies.
+ return route.endsWith('H')?Math.min(9,power):route.endsWith('K')?Math.min(8,power):power;
+}
+function linkSource(p){return !!p.route&&!endsRoute(p.route)}
+function releaseAt(p){
+ return p.move in lightStage?techniques[p.move].startup+9:techniques[p.move].startup+6;
+}
+function linkEnd(p){return p.move in lightStage?LINK.close:releaseAt(p)+6}
 function canLink(p){
- return p.confirmed&&!p.follow&&p.age>=releaseAt(p)-LINK.buffer&&p.age<=linkEnd(p)
-  &&(!heavyMoves.has(p.move)||!p.cool);
+ return p.confirmed&&!p.follow&&linkSource(p)&&p.age<=linkEnd(p);
 }
 function accepts(p,key){
- if(heavyMoves.has(p.move))return key==='skill'&&!p.cool;
- return !!nextLight[p.move]&&(key==='light'||key==='skill'&&!p.cool&&p.move!=='hook'||
-  (key==='heavy'||key==='alt')&&p.move==='cross');
+ if(!linkSource(p))return false;
+ if(key==='skill')return !p.cool;
+ return key==='light'||(key==='heavy'||key==='alt')&&!p.route.endsWith(attackKey[key]);
 }
 function actionEnd(p){
  const m=techniques[p.move];
  if(!m||m.super||!m.damage)return m?.end||0;
  // Recovery on a clean hit is shorter. Keep finishers punishable.
+ if(p.route?.endsWith('K')&&endsRoute(p.route))return m.end+(p.contact==='hit'?0:p.contact==='guard'?2:4);
  if(p.move==='finish'||p.move==='rising'){
   // A cornered rival must stand and be able to guard before another jab.
   const landing=p.move==='rising'?14:5;
@@ -1327,16 +1347,19 @@ function impactStop(move,blocked){
 }
 function cancelAt(p,key){
  if(key==='skill')return techniques[p.move].startup+3;
- if(key==='alt')return techniques[p.move].startup+5;
+ if(key==='alt'||key==='heavy')return techniques[p.move].startup+(p.move in lightStage?5:4);
  return releaseAt(p);
 }
 function bufferPress(p,input){
- if(!input||p.stun||p.thrown||!p.move)return;
- // An intentional branch can replace a queued light, never the reverse.
- const key=input.press?.find(k=>k!=='light'&&accepts(p,k))||input.press?.[0];
- if(!key||!accepts(p,key)||p.age<cancelAt(p,key)-LINK.buffer||p.age>linkEnd(p))return;
- if(p.contact==='guard'||!p.confirmed&&p.age>=techniques[p.move].startup+4)return;
- if(!p.follow||p.follow.key==='light'&&key!=='light')p.follow={key,guard:!!input.guard};
+ if(!input?.press?.length||p.stun||p.thrown||!linkSource(p)||p.contact==='guard'||p.age>linkEnd(p))return;
+ if(!p.confirmed&&p.age>=techniques[p.move].startup+4)return;
+ // A different button can be tapped during windup, but will only fire on
+ // contact. One pending action, with a deliberate switch preferred to a jab repeat.
+ const key=linkButtons.find(k=>input.press.includes(k)&&!p.route.endsWith(attackKey[k])&&accepts(p,k))
+  ||input.press.find(k=>accepts(p,k));
+ if(!key||key==='light'&&p.route.endsWith('L')&&p.age<cancelAt(p,key)-LINK.buffer)return;
+ if(p.follow&&!(p.follow.key==='light'&&p.route.endsWith('L')&&key!=='light'))return;
+ p.follow={key,guard:!!input.guard};
 }
 // Weights are per thousand. Keep the display, simulation and tests in sync.
 const allInTable=[
@@ -1413,7 +1436,7 @@ for(const m of Object.values(techniques)){
 }
 function fighter(i){
  return {i,x:i?1110:490,y:0,vy:0,vx:0,takeoff:0,drift:0,face:i?-1:1,walk:0,pace:0,hp:MAX_HP,trail:MAX_HP,power:0,uses:ULT_LIMIT,broken:0,cool:0,
- payout:null,luckStun:0,shadow:0,barrier:0,shieldTime:0,thrown:null,move:'',age:0,struck:false,block:false,stun:0,flash:0,combo:0,chain:0,confirmed:false,follow:null,contact:null,fromMove:null,reaction:null,bounce:0,freezeKey:null,plan:[],think:15+i*8,
+ payout:null,luckStun:0,shadow:0,barrier:0,shieldTime:0,thrown:null,move:'',route:'',pursuit:0,age:0,struck:false,block:false,stun:0,flash:0,combo:0,chain:0,confirmed:false,follow:null,contact:null,fromMove:null,reaction:null,bounce:0,freezeKey:null,plan:[],think:15+i*8,
  aiDir:0,aiGuard:false,call:'',show:0};
 }
 class Match{
@@ -1467,7 +1490,9 @@ class Match{
      else if(choice<.32)p.aiDir=-p.face;
      else if(choice<.43)p.plan=['light','light','light','light'];
      else if(choice<.57)p.plan=['light','light',r()<.68?'heavy':'skill'];
+     else if(choice<.62)p.plan=['alt','light','heavy','light'];
      else if(choice<.67)p.plan=['alt'];
+     else if(choice<.71)p.plan=['heavy','alt','light',p.cool?'heavy':'skill'];
      else if(choice<.78)p.plan=!p.cool&&choice<.73?['heavy','skill']:['heavy'];
      else p.plan=[p.cool?'light':'skill'];
     }
@@ -1479,45 +1504,39 @@ class Match{
   return {dir:p.aiDir,guard:p.aiGuard,press};
  }
  begin(p,key,guard=false){
-  let move=key==='light'?(nextLight[p.move]||'jab'):null;
+  const previous=p.confirmed?p.route:'';
+  const route=attackKey[key]?previous+attackKey[key]:'';
+  let move=route?basicMove(p.style,route):null;
   if(this.config[p.i].style==='marci'){
    const gap=Math.abs(this.players[1-p.i].x-p.x);
-   if(key==='heavy')move=p.move==='cross'?'rising':'smash';
    if(key==='skill')move=guard?'protect':gap<=270&&!p.y?'dispose':'rebound';
    if(key==='ult')move='unleash';
   }
   if(this.config[p.i].style==='owa'){
-   if(key==='heavy')move=p.move==='cross'?'rising':'drive';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'hotcake':'roar';
    if(key==='ult')move='thunder';
   }
   if(this.config[p.i].style==='tusk'){
-   if(key==='heavy')move=p.move==='cross'?'rising':'axe';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'snowball':'shards';
    if(key==='ult')move='walrus';
   }
   if(this.config[p.i].style==='julz'){
-   if(key==='heavy')move=p.move==='cross'?'rising':'keyboard';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'xRush':'crucifix';
    if(key==='ult'&&!p.shadow)move='eclipse';
   }
   if(p.style==='cermike'){
-   if(key==='heavy')move=p.move==='cross'?'rising':'cleave';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'lantern':'whirlwind';
    if(key==='ult')move='fivefold';
    if(move==='lantern'&&p.ward){p.follow=null;return}
   }
   if(p.style==='axl'){
-   if(key==='heavy')move=p.move==='cross'?'rising':'baton';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'rockRoll':'fault';
    if(key==='ult')move='monuments';
   }
   if(p.style==='rappy'){
-   if(key==='heavy')move=p.move==='cross'?'rising':'cashSlap';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'payday':'coin';
    if(key==='ult')move='allIn';
   }
-  if(key==='alt')move=alternate[this.config[p.i].style];
   if(!move||(key==='skill'&&p.cool)||(key==='ult'&&(!p.uses||p.power<100)))return;
   if(key==='skill')p.cool=5*60;
   const offensive=!['hotcake','protect','lantern'].includes(move);
@@ -1526,10 +1545,22 @@ class Match{
   if(move==='protect'){p.barrier=12;p.shieldTime=150;}
   if(move==='rebound'){p.vy=0;p.drift=0;p.takeoff=0;p.launchY=p.y;}
   if(key==='ult'){p.power=0;if(!this.practice)p.uses--;p.broken=0;p.payout=null;}
-  p.fromMove=p.confirmed?p.move:null;p.contact=null;
-  p.move=move;
-  // Reuse the weight transfer of the previous blow for the opening frames.
-  p.age=p.fromMove&&key==='skill'&&!guard&&techniques[move].shot?3:0;
+  p.fromMove=previous?p.move:null;p.contact=null;
+  p.move=move;p.route=route;
+  const m=techniques[move],rival=this.players[1-p.i];
+  // Transfer momentum into a small, capped step. No tracking after startup,
+  // no teleport, and no chase boost after the defender regains control.
+  p.pursuit=0;
+  if(previous&&rival.stun&&!p.y&&!p.takeoff){
+   const gap=(rival.x-p.x)*p.face;
+   if(gap>0&&gap<380){
+    if(rival.vx*p.face>0)rival.vx*=.42;
+    p.vx=0;
+    if(route||key==='skill'&&!guard)p.pursuit=clamp(gap-177,0,78);
+   }
+  }
+  // Linked heavies and kicks skip the first windup poses, never active frames.
+  p.age=previous?(key==='skill'&&!guard&&m.shot?3:route?Math.max(0,m.startup-8):0):0;
   p.struck=false;p.confirmed=false;p.follow=null;p.block=false;
   p.call=(p.style==='cermike'&&({finish:'Final Cut',rising:'Rising Blade'})[move])||altNames[move]||({baton:'Baton Bash',fault:'Fault Line',rockRoll:'Boulder Roll',monuments:'Monument Fall',cashSlap:'Money Slap',payday:'Payday Rush',coin:'Coin Toss',allIn:'All In',keyboard:'Keyboard Smash',crucifix:'Holy Cross',xRush:'Cross Rush',eclipse:'Eclipse',walrus:'Walrus Punch!',snowball:'Snowball',shards:'Ice Shards',axe:'Ice axe',finish:'Power uppercut',drive:'Power drive',hotcake:'Hotcake break',roar:'Roar',thunder:'Thunder roar',dispose:'Dispose',rebound:'Rebound',protect:'Bodyguard',unleash:'Unleash',rising:'Rising fist',launch:'Sky breaker'})[move]||'';
   if(move==='finish')p.call=strings[p.style][3];
@@ -1537,7 +1568,7 @@ class Match{
   if(p.shadow&&move==='crossKick')p.call='Claw Sweep';
   if(p.call)p.show=move==='hotcake'?61:techniques[move].super?54:32;
   if(this.practice){
-   this.dirty=true;this.tip=(nextLight[move]||heavyMoves.has(move))?'Wait for the hit':move==='finish'?'Finisher':p.call||'Recover';
+   this.dirty=true;this.tip=linkSource(p)?'Wait for the hit':move==='finish'?'Finisher':p.call||'Recover';
   }
   this.emit('move',p,move);
  }
@@ -1547,7 +1578,7 @@ class Match{
    p.broken=52;p.plan=[];p.follow=null;p.show=0;
    this.emit('break',p,key);
   }
-  p.move='';p.age=0;p.follow=p.freezeKey=null;p.confirmed=false;p.contact=null;
+  p.move='';p.route='';p.pursuit=0;p.age=0;p.follow=p.freezeKey=null;p.confirmed=false;p.contact=null;
  }
  resolveAllIn(p,o){
   const r=rollAllIn(this.rng),target=r.self?p:o;
@@ -1564,7 +1595,7 @@ class Match{
   if(r.stun){
    target.stun=Math.max(target.stun,r.stun);target.luckStun=r.stun;
    target.walk=0;target.takeoff=0;target.block=false;target.follow=null;target.plan=[];
-   if(!r.self){target.move='';target.age=0;target.show=0;}
+   if(!r.self){target.move='';target.route='';target.confirmed=false;target.age=0;target.show=0;}
   }
   const detail=r.key==='jackpot'?'K.O.':r.stun?(r.stun/60)+'s':(change>=0?'+':'')+change+' HP';
   p.payout={...r,detail,life:94};p.show=0;
@@ -1604,9 +1635,17 @@ class Match{
      p.x+=p.walk*7.4;p.pace+=p.walk*.18;
     }
    }else{
+    const pending=p.follow;
     bufferPress(p,input);
-    if(p.follow&&p.age>=cancelAt(p,p.follow.key)){
-     if(p.confirmed&&accepts(p,p.follow.key))this.begin(p,p.follow.key,p.follow.guard);
+    if(p.follow&&p.confirmed&&p.age>=cancelAt(p,p.follow.key)){
+     if(accepts(p,p.follow.key)){
+      const queued=p.follow;
+      this.begin(p,queued.key,queued.guard);
+      // A fresh switch on the exact handoff tick belongs to the new swing.
+      // Never interpret the same tap twice or keep a second pending action.
+      if(pending===queued&&input.press?.length===1&&input.press[0]!==queued.key)
+       bufferPress(p,input);
+     }
      else p.follow=null;
     }
    }
@@ -1624,7 +1663,7 @@ class Match{
    if(m.super&&p.age===m.startup)this.emit('release',p,p.move);
    if(p.age>0&&p.age<=m.startup&&!p.struck){
     const f=p.age/m.startup,df=1/m.startup;
-    const step=m.step+(p.move==='jab'?9:heavyMoves.has(p.move)?17:0)+(p.fromMove&&m.step&&m.step<150?14:0);
+    const step=m.step+p.pursuit+(p.move==='jab'?9:heavyMoves.has(p.move)?17:0)+(p.fromMove&&m.step&&m.step<150?14:0);
     const advance=step*(f*f-(f-df)**2);
     p.x+=p.face*Math.min(advance,Math.max(0,(o.x-p.x)*p.face-157));
    }
@@ -1655,9 +1694,9 @@ class Match{
     this.shots.push({x:p.x+125*p.face,y:p.y+(p.move==='coin'?316:232),owner:p.i,cast:p.cast,skill:p.skillCast,dir:p.face,move:p.move,travel:0});
     this.emit('fire',p,p.move);
    }
-   if(!p.contact&&p.age>=m.startup+4)p.follow=null;
+   if(!p.contact&&p.age>m.startup+4)p.follow=null;
    if(p.age>=actionEnd(p)){
-    p.move='';p.age=0;p.fromMove=p.contact=p.follow=null;p.confirmed=false;
+    p.move='';p.route='';p.pursuit=0;p.age=0;p.fromMove=p.contact=p.follow=null;p.confirmed=false;
    }
   }
   p.x=clamp(p.x+p.vx,-570,2170);p.vx*=.83;
@@ -1682,7 +1721,9 @@ class Match{
  }
  hit(p,o,move,cast=p.cast,skill=p.skillCast){
   const m=techniques[move],b=o.block;
-  const base=p.shadow&&!m.super?Math.round(m.damage*SHADOW_DAMAGE):m.damage;
+  const current=p.move===move&&cast===p.cast;
+  const power=current&&p.route?routePower(move,p.route):m.damage;
+  const base=p.shadow&&!m.super?Math.round(power*SHADOW_DAMAGE):power;
   const damage=scaledDamage(base,o.stun?p.combo:0);
   const raw=b?(move==='fivefold'||move==='lastCut'?1:move==='stoneDrop'?2:move==='stoneFinal'?3:move==='thunder'?2:move==='echo'?4:move==='unleash'?1:move==='pulseHit'?4:m.super?7:m.damage>=11?1:0):damage;
   const absorbed=Math.min(raw,o.barrier),dmg=Math.min(o.hp,raw-absorbed);
@@ -1700,11 +1741,15 @@ class Match{
    gainMeter(o,dmg*.30);
   }
   const dir=Math.sign(o.x-p.x)||p.face;
-  o.vx=dir*m.push*(b?.068:.18);
+  const linking=current&&linkSource(p)&&!b;
+  // A committed follow-up keeps both fighters in reach. A standalone hit
+  // and a finisher retain their full knockback.
+  const push=linking&&p.follow?Math.min(32,m.push):m.push;
+  o.vx=dir*push*(b?.068:.18);
   // Only this strike can unlock its follow-up, never a prior projectile.
-  if(p.move===move&&cast===p.cast){
+  if(current){
    p.contact=b?'guard':'hit';
-   if(nextLight[move]||heavyMoves.has(move)){
+   if(linkSource(p)){
     p.confirmed=!b;
     if(b)p.follow=null;
     if(this.practice)this.tip=b?'Blocked':'Hit confirmed';
@@ -1721,7 +1766,7 @@ class Match{
     o.thrown={from:o.x,to:end,y:o.y,age:0};o.vy=0;o.vx=0;
     o.move='';o.age=0;
    }
-   o.stun=Math.max(o.luckStun,m.stun);o.flash=8;o.combo=o.chain=0;o.show=0;
+   o.stun=Math.max(o.luckStun,m.stun,linking?20:0);o.flash=8;o.combo=o.chain=0;o.show=0;
 
    const fall=move==='finish'||move==='rising'||move==='walrus'||move==='pulseHit'||move==='echo'||move==='stoneFinal';
    o.reaction=fall?'fall':m.lift?'air':move==='hook'||move==='cross'&&p.style==='owa'||move===alternate[p.style]?'body':heavyMoves.has(move)||move==='cross'?'side':'head';
@@ -1882,7 +1927,7 @@ class Match{
    const busy=a.move||a.walk||a.y||a.takeoff||a.shadow||b.stun||b.y||this.shots.length||a.ward;
    if(busy)this.dirty=true;
    this.rest=busy||!this.dirty?0:this.rest+1;
-   if(a.move&&(nextLight[a.move]||heavyMoves.has(a.move))&&a.age===linkEnd(a)+1&&['Wait for the hit','Hit confirmed'].includes(this.tip))
+   if(linkSource(a)&&a.age===linkEnd(a)+1&&['Wait for the hit','Hit confirmed'].includes(this.tip))
     this.tip=a.confirmed?'Window closed':'Missed';
    return;
   }
@@ -2371,11 +2416,6 @@ function strikeCel(p,m,index){
   return wind[index];
  }
  if(t<5||index===3&&t<10)return 'flow'+index;
- if(p.follow){
-  if(p.follow.key==='light'&&p.age>=releaseAt(p)-3)return wind[index+1];
-  if(p.follow.key==='heavy')return 'loadUpper';
-  if(p.follow.key==='alt')return p.style==='cermike'?'low':'knee';
- }
  if(t<(index===3?19:11))return follow[index];
  return t<(index===3?25:15)?'low':'ready';
 }
@@ -2402,6 +2442,13 @@ function chooseCel(p,v,time,phase,winner){
  if(m){
   const f=age/m.startup,air=p.y>0;
   const recovery=(age-m.startup)/Math.max(1,actionEnd(p)-m.startup);
+  // Carry the weight directly into the next windup, even after a kick or heavy.
+  if(!air&&p.confirmed&&p.follow&&age>=m.startup+3&&age>=cancelAt(p,p.follow.key)-2){
+   const next=p.follow.key;
+   if(next==='light')return comboPoses[p.style][0][p.route.length];
+   if(next==='heavy')return endsRoute(p.route+'H')?'loadUpper':'wind';
+   if(next==='alt')return p.style==='cermike'?'low':'knee';
+  }
   if(!air&&p.move in lightStage)return strikeCel(p,m,lightStage[p.move]);
   if(p.move==='rising'&&!air){
    if(f<1)return f<.72?'loadUpper':'extend';
@@ -4167,10 +4214,11 @@ function drawHud(){
   const link=canLink(p);
   const kick=p.style==='cermike'?'Low Cut':p.shadow?'Sweep':p.style==='owa'?'Boot':'Kick';
   const heavy=p.style==='cermike'?'Cleave':p.style==='rappy'?'Slap':p.style==='julz'?'Smash':p.style==='tusk'?'Axe':'Heavy';
-  const options=heavyMoves.has(p.move)?[]:[p.style==='cermike'?'Thrust':'Jab'];
-  if(p.move==='cross')options.push(heavy,kick);
-  if(!p.cool&&p.move!=='hook')options.push('Skill');
-  const tip=p.follow?'Queued  /  '+({light:strings[p.style][lightStage[p.move]+1],heavy:'Launcher',alt:kick,skill:'Skill'})[p.follow.key]:link?(p.move==='hook'?(p.style==='cermike'?'Thrust to finish':'Jab to finish'):options.join(' / ')):match.tip;
+  const names={light:p.style==='cermike'?'Thrust':'Jab',heavy:endsRoute(p.route+'H')?'Launcher':heavy,alt:kick,skill:'Skill'};
+  const options=linkButtons.filter(key=>accepts(p,key)).map(key=>names[key]);
+  const queued=p.follow?.key;
+  const tip=queued?'Queued  /  '+(queued==='light'?strings[p.style][p.route.length]:names[queued]):
+   link?options.join(' / '):match.tip;
   poly(c,'#001e21e6',[[515,847],[1085,847],[1060,931],[490,931]]);
   textAt(tip,790,886,37,link?'#79ffce':'#fff','center',true,506);
   textAt((MAX_HP-o.hp)+' damage',790,918,23,'#38ffda');
@@ -4998,7 +5046,7 @@ const moveArt=(()=>{
    }
    if(!tactile){
     el.classList.toggle('pressed',down.has(maps[side][actions[j]]));
-    el.classList.toggle('linked',j===(heavyMoves.has(p.move)?3:0)&&canLink(p));
+    el.classList.toggle('linked',canLink(p)&&accepts(p,linkButtons[j]));
    }
    let caption=tactile?(p.style==='cermike'?katana:julz)[ix][2]:keys[j];
    if(ult){
@@ -5021,6 +5069,10 @@ const moveArt=(()=>{
   const online=active&&net.live();
   const slot=online?net.slot():0;
   const useTouch=tactile&&['julz','cermike'].includes(match.players[slot]?.style);
+  if(tactile){
+   const fighter=match.players[slot],link=canLink(fighter);
+   touch.forEach(({el},j)=>el.classList.toggle('linked',link&&accepts(fighter,linkButtons[j])));
+  }
   if(useTouch)draw(touch,match.players[slot],true);
   if(padLayer.classList.contains('julz')!==useTouch){
    padLayer.classList.toggle('julz',useTouch);
@@ -5082,8 +5134,6 @@ function touchMode(){
  if(padLayer.hidden===visible)padLayer.hidden=!visible;
  if(visible){
   const player=match.players[Math.max(0,net.slot())];
-  padLayer.classList.toggle('link',!heavyMoves.has(player.move)&&canLink(player));
-  padLayer.classList.toggle('powerLink',heavyMoves.has(player.move)&&canLink(player));
   padLayer.classList.toggle('charged',player.uses>0&&player.power>=100);
   padLayer.classList.toggle('spent',!player.uses);
   const ultText=match.practice?'Ult':player.uses?'Ult ×'+player.uses:'Used';
@@ -7297,7 +7347,7 @@ const net=(()=>{
   let ws;
   try{ws=socket=new WebSocket(endpoint+(ticket?code:creating?'new':request.code))}catch{return cleanup('Connection unavailable. Try another network.')}
   const expiry=setTimeout(()=>{if(socket===ws)ws.close()},9500);
-  ws.onopen=()=>{if(ws===socket)transmit({t:'join',v:4,...request,ticket})};
+  ws.onopen=()=>{if(ws===socket)transmit({t:'join',v:5,...request,ticket})};
   ws.onerror=()=>{};
   ws.onclose=e=>{
    clearTimeout(expiry);
@@ -7716,17 +7766,32 @@ function initGuide(){
  g.querySelector('.guideHP').textContent=MAX_HP+' HP';
  function rows(){
   const {look:id}=fighters[current], profile=profiles[id];
-  const {jab,cross,hook,finish,rising}=techniques;
+
   const [heavy,kick,skill]=profile.moves;
   const cut=id==='cermike',opener=strings[id][0];
+  // Show the same middle-hit powers and scaling that the match uses.
+  const sample=(path,title,pose,description)=>{
+   let route='',damage=0,move;
+   const seq=[];
+   for(const k of path){
+    route+=k;seq.push(({L:'jab',H:'heavy',K:'kick',S:'skill'})[k]);
+    move=k==='S'?skill[0]:basicMove(id,route);
+    damage+=scaledDamage(routePower(move,route),route.length-1);
+   }
+   return [move,title,seq.join(' '),pose,description,damage];
+  };
   const list=combos?[
+   sample('KHLH','Mixed launcher','upper','Open with '+kick[1]+', switch to '+heavy[1]+', then use a light hit to set up the launch.'),
+   sample('HLKL','Heavy opener',heavy[3],'Start with '+heavy[1]+', change to Light, then '+kick[1]+'. Tap Light for '+strings[id][3]+'.'),
+   sample('LHKS','Skill finisher',skill[3],'Mix all three attacks and use '+skill[1]+' on the last hit. Stay close.'),
+   sample('HKHK','Alternating strikes',kick[3],'Alternate Heavy and Kick twice. The last strike creates space.'),
    ['finish','Four-hit combo','jab jab jab jab','flow3',strings[id].join(' → ')+'.',total('jab','cross','hook','finish')],
    ['rising',cut?'Rising Blade':'Launcher','jab jab heavy','upper','Press Heavy on the second hit to launch your rival.',total('jab','cross','rising')],
    [kick[0],kick[1]+' finish','jab jab kick',kick[3],'After two hits, use '+kick[1]+' to push your rival away.',total('jab','cross',kick[0])],
    [skill[0],skill[1]+' finish','jab jab skill',skill[3],id==='marci'?'Stay close and grounded to throw your rival.':'Tap Skill as the second hit lands. Late attempts can be blocked.',total('jab','cross',skill[0])],
    [skill[0],'Power combo','heavy skill',heavy[3],'Link '+heavy[1]+' into '+skill[1]+' on contact. Stay close.',total(heavy[0],skill[0])],
    [skill[0],'Quick combo','jab skill','flow0','Tap Skill as your opener connects. Both skill routes share a cooldown.',total('jab',skill[0])]
-  ]:[['jab',cut?'Quick Thrust':opener,'jab','flow0','Start a chain with a light strike. Tap again on impact to continue.'],...profile.moves];
+  ]:[['jab',cut?'Quick Thrust':opener,'jab','flow0','Light can repeat or link into a different attack. Heavy and Kick also start combos.'],...profile.moves];
   const touch=id==='cermike'?{...labels,jab:'Thrust',heavy:'Cleave',kick:'Low Cut'}:{...labels,heavy:({rappy:'Slap',tusk:'Axe',julz:'Smash'})[id]||'Heavy',kick:id==='owa'?'Boot':'Kick'};
   const map=keys[input.value]||touch;
   $('guideList').replaceChildren();
@@ -7747,7 +7812,7 @@ function initGuide(){
    $('guideList').append(table);
   }
   const hold=input.value==='3'?'Drag the stick down and tap Skill.':'Hold '+map.guard+' and tap '+map.skill+' for the guard skill.';
-  $('guideHelp').textContent=(combos?'Tap once per strike. Queue one follow-up up to 150 ms early. A miss or block ends the chain. Hits 3–6 deal 90%, 80%, 70%, then 60% onward. Totals assume an uninterrupted combo.':hold+' Skills share a 5 s cooldown. Build 100% meter to use an ultimate. Two attempts per match carry across rounds. A hit in the first 0.5 s breaks the move and costs the attempt. Practice is unlimited.')+' Damage assumes no guard, shield or boost.'+(connected?' Gamepad controls · Left/right changes fighter, up/down scrolls, X switches tabs, Y starts practice and B goes back.':'');
+  $('guideHelp').textContent=(combos?'Mix up to four hits. Switch after Heavy or Kick. Only Light can repeat. Two Lights into Heavy or Kick end early. Tap during a swing to queue one move. A block or miss stops the chain. Middle hits are lighter. Scaling starts on hit three.':hold+' Skills share a 5 s cooldown. Build 100% meter to use an ultimate. Two attempts per match carry across rounds. A hit in the first 0.5 s breaks the move and costs the attempt. Practice is unlimited.')+' Damage assumes no guard, shield or boost.'+(connected?' Gamepad controls · Left/right changes fighter, up/down scrolls, X switches tabs, Y starts practice and B goes back.':'');
  }
  function select(i){
   current=i;
