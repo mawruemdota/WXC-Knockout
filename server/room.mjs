@@ -8,11 +8,14 @@ function gainMeter(p,points){
 }
 const alternate={cermike:'lowCut',axl:'heelStrike',rappy:'cashKick',julz:'crossKick',marci:'snapKick',owa:'bigBoot',tusk:'walrusKick'};
 const altNames={lowCut:'Low Cut',cleave:'Overhead Cut',whirlwind:'Crimson Spin',lantern:'Healing Ward',fivefold:'Fivefold Flash',heelStrike:'Stone Kick',cashKick:'Cash Kick',crossKick:'Cross Kick',snapKick:'Snap kick',bigBoot:'Big boot',walrusKick:'Walrus Kick'};
-const nextLight={jab:'cross',cross:'hook',hook:'finish'};
+const lights=['jab','cross','hook','finish'];
+const heavyByStyle={marci:'smash',owa:'drive',tusk:'axe',julz:'keyboard',cermike:'cleave',axl:'baton',rappy:'cashSlap'};
+const attackKey={light:'L',heavy:'H',alt:'K'};
+const linkButtons=['light','heavy','alt','skill'];
 // All branches use a single pending press, measured in active simulation ticks.
 // A hit pause suspends the window, but still accepts input from either player.
 const LINK={buffer:9,close:22};
-const heavyMoves=new Set(['smash','drive','axe','keyboard','cleave','baton','cashSlap']);
+const heavyMoves=new Set(Object.values(heavyByStyle));
 const lightStage={jab:0,cross:1,hook:2,finish:3};
 const strings={
  julz:['Jab','Cross','Body hook','Power uppercut'],
@@ -23,24 +26,41 @@ const strings={
  owa:['Palm strike','Body blow','Elbow','Big boot'],
  tusk:['Jab','Axe handle','Axe sweep','Ice uppercut']
 };
-function releaseAt(p){
- if(heavyMoves.has(p.move))return techniques[p.move].startup+6;
- return ({jab:14,cross:15,hook:16})[p.move]??Infinity;
+// Track accepted attacks, independent of the HUD hit count (projectiles can
+// land mid-string). The two classic shortcuts still finish on the third hit.
+function endsRoute(route){
+ return route.length>=4||route==='LLH'||route==='LLK';
 }
-function linkEnd(p){return heavyMoves.has(p.move)?releaseAt(p)+6:LINK.close}
+function basicMove(style,route){
+ const key=route.at(-1);
+ if(key==='L')return lights[route.length-1];
+ if(key==='H')return endsRoute(route)?'rising':heavyByStyle[style];
+ if(key==='K')return alternate[style];
+}
+function routePower(move,route){
+ const power=techniques[move].damage;
+ if(route.length<2||endsRoute(route))return power;
+ // Shorter swings in the middle keep a fast chain from dealing four full heavies.
+ return route.endsWith('H')?Math.min(9,power):route.endsWith('K')?Math.min(8,power):power;
+}
+function linkSource(p){return !!p.route&&!endsRoute(p.route)}
+function releaseAt(p){
+ return p.move in lightStage?techniques[p.move].startup+9:techniques[p.move].startup+6;
+}
+function linkEnd(p){return p.move in lightStage?LINK.close:releaseAt(p)+6}
 function canLink(p){
- return p.confirmed&&!p.follow&&p.age>=releaseAt(p)-LINK.buffer&&p.age<=linkEnd(p)
-  &&(!heavyMoves.has(p.move)||!p.cool);
+ return p.confirmed&&!p.follow&&linkSource(p)&&p.age<=linkEnd(p);
 }
 function accepts(p,key){
- if(heavyMoves.has(p.move))return key==='skill'&&!p.cool;
- return !!nextLight[p.move]&&(key==='light'||key==='skill'&&!p.cool&&p.move!=='hook'||
-  (key==='heavy'||key==='alt')&&p.move==='cross');
+ if(!linkSource(p))return false;
+ if(key==='skill')return !p.cool;
+ return key==='light'||(key==='heavy'||key==='alt')&&!p.route.endsWith(attackKey[key]);
 }
 function actionEnd(p){
  const m=techniques[p.move];
  if(!m||m.super||!m.damage)return m?.end||0;
  // Recovery on a clean hit is shorter. Keep finishers punishable.
+ if(p.route?.endsWith('K')&&endsRoute(p.route))return m.end+(p.contact==='hit'?0:p.contact==='guard'?2:4);
  if(p.move==='finish'||p.move==='rising'){
   // A cornered rival must stand and be able to guard before another jab.
   const landing=p.move==='rising'?14:5;
@@ -62,16 +82,19 @@ function impactStop(move,blocked){
 }
 function cancelAt(p,key){
  if(key==='skill')return techniques[p.move].startup+3;
- if(key==='alt')return techniques[p.move].startup+5;
+ if(key==='alt'||key==='heavy')return techniques[p.move].startup+(p.move in lightStage?5:4);
  return releaseAt(p);
 }
 function bufferPress(p,input){
- if(!input||p.stun||p.thrown||!p.move)return;
- // An intentional branch can replace a queued light, never the reverse.
- const key=input.press?.find(k=>k!=='light'&&accepts(p,k))||input.press?.[0];
- if(!key||!accepts(p,key)||p.age<cancelAt(p,key)-LINK.buffer||p.age>linkEnd(p))return;
- if(p.contact==='guard'||!p.confirmed&&p.age>=techniques[p.move].startup+4)return;
- if(!p.follow||p.follow.key==='light'&&key!=='light')p.follow={key,guard:!!input.guard};
+ if(!input?.press?.length||p.stun||p.thrown||!linkSource(p)||p.contact==='guard'||p.age>linkEnd(p))return;
+ if(!p.confirmed&&p.age>=techniques[p.move].startup+4)return;
+ // A different button can be tapped during windup, but will only fire on
+ // contact. One pending action, with a deliberate switch preferred to a jab repeat.
+ const key=linkButtons.find(k=>input.press.includes(k)&&!p.route.endsWith(attackKey[k])&&accepts(p,k))
+  ||input.press.find(k=>accepts(p,k));
+ if(!key||key==='light'&&p.route.endsWith('L')&&p.age<cancelAt(p,key)-LINK.buffer)return;
+ if(p.follow&&!(p.follow.key==='light'&&p.route.endsWith('L')&&key!=='light'))return;
+ p.follow={key,guard:!!input.guard};
 }
 // Weights are per thousand. Keep the display, simulation and tests in sync.
 const allInTable=[
@@ -148,7 +171,7 @@ for(const m of Object.values(techniques)){
 }
 function fighter(i){
  return {i,x:i?1110:490,y:0,vy:0,vx:0,takeoff:0,drift:0,face:i?-1:1,walk:0,pace:0,hp:MAX_HP,trail:MAX_HP,power:0,uses:ULT_LIMIT,broken:0,cool:0,
- payout:null,luckStun:0,shadow:0,barrier:0,shieldTime:0,thrown:null,move:'',age:0,struck:false,block:false,stun:0,flash:0,combo:0,chain:0,confirmed:false,follow:null,contact:null,fromMove:null,reaction:null,bounce:0,freezeKey:null,plan:[],think:15+i*8,
+ payout:null,luckStun:0,shadow:0,barrier:0,shieldTime:0,thrown:null,move:'',route:'',pursuit:0,age:0,struck:false,block:false,stun:0,flash:0,combo:0,chain:0,confirmed:false,follow:null,contact:null,fromMove:null,reaction:null,bounce:0,freezeKey:null,plan:[],think:15+i*8,
  aiDir:0,aiGuard:false,call:'',show:0};
 }
 class Match{
@@ -202,7 +225,9 @@ class Match{
      else if(choice<.32)p.aiDir=-p.face;
      else if(choice<.43)p.plan=['light','light','light','light'];
      else if(choice<.57)p.plan=['light','light',r()<.68?'heavy':'skill'];
+     else if(choice<.62)p.plan=['alt','light','heavy','light'];
      else if(choice<.67)p.plan=['alt'];
+     else if(choice<.71)p.plan=['heavy','alt','light',p.cool?'heavy':'skill'];
      else if(choice<.78)p.plan=!p.cool&&choice<.73?['heavy','skill']:['heavy'];
      else p.plan=[p.cool?'light':'skill'];
     }
@@ -214,45 +239,39 @@ class Match{
   return {dir:p.aiDir,guard:p.aiGuard,press};
  }
  begin(p,key,guard=false){
-  let move=key==='light'?(nextLight[p.move]||'jab'):null;
+  const previous=p.confirmed?p.route:'';
+  const route=attackKey[key]?previous+attackKey[key]:'';
+  let move=route?basicMove(p.style,route):null;
   if(this.config[p.i].style==='marci'){
    const gap=Math.abs(this.players[1-p.i].x-p.x);
-   if(key==='heavy')move=p.move==='cross'?'rising':'smash';
    if(key==='skill')move=guard?'protect':gap<=270&&!p.y?'dispose':'rebound';
    if(key==='ult')move='unleash';
   }
   if(this.config[p.i].style==='owa'){
-   if(key==='heavy')move=p.move==='cross'?'rising':'drive';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'hotcake':'roar';
    if(key==='ult')move='thunder';
   }
   if(this.config[p.i].style==='tusk'){
-   if(key==='heavy')move=p.move==='cross'?'rising':'axe';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'snowball':'shards';
    if(key==='ult')move='walrus';
   }
   if(this.config[p.i].style==='julz'){
-   if(key==='heavy')move=p.move==='cross'?'rising':'keyboard';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'xRush':'crucifix';
    if(key==='ult'&&!p.shadow)move='eclipse';
   }
   if(p.style==='cermike'){
-   if(key==='heavy')move=p.move==='cross'?'rising':'cleave';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'lantern':'whirlwind';
    if(key==='ult')move='fivefold';
    if(move==='lantern'&&p.ward){p.follow=null;return}
   }
   if(p.style==='axl'){
-   if(key==='heavy')move=p.move==='cross'?'rising':'baton';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'rockRoll':'fault';
    if(key==='ult')move='monuments';
   }
   if(p.style==='rappy'){
-   if(key==='heavy')move=p.move==='cross'?'rising':'cashSlap';
    if(key==='skill')move=guard&&!p.y&&!p.takeoff?'payday':'coin';
    if(key==='ult')move='allIn';
   }
-  if(key==='alt')move=alternate[this.config[p.i].style];
   if(!move||(key==='skill'&&p.cool)||(key==='ult'&&(!p.uses||p.power<100)))return;
   if(key==='skill')p.cool=5*60;
   const offensive=!['hotcake','protect','lantern'].includes(move);
@@ -261,10 +280,22 @@ class Match{
   if(move==='protect'){p.barrier=12;p.shieldTime=150;}
   if(move==='rebound'){p.vy=0;p.drift=0;p.takeoff=0;p.launchY=p.y;}
   if(key==='ult'){p.power=0;if(!this.practice)p.uses--;p.broken=0;p.payout=null;}
-  p.fromMove=p.confirmed?p.move:null;p.contact=null;
-  p.move=move;
-  // Reuse the weight transfer of the previous blow for the opening frames.
-  p.age=p.fromMove&&key==='skill'&&!guard&&techniques[move].shot?3:0;
+  p.fromMove=previous?p.move:null;p.contact=null;
+  p.move=move;p.route=route;
+  const m=techniques[move],rival=this.players[1-p.i];
+  // Transfer momentum into a small, capped step. No tracking after startup,
+  // no teleport, and no chase boost after the defender regains control.
+  p.pursuit=0;
+  if(previous&&rival.stun&&!p.y&&!p.takeoff){
+   const gap=(rival.x-p.x)*p.face;
+   if(gap>0&&gap<380){
+    if(rival.vx*p.face>0)rival.vx*=.42;
+    p.vx=0;
+    if(route||key==='skill'&&!guard)p.pursuit=clamp(gap-177,0,78);
+   }
+  }
+  // Linked heavies and kicks skip the first windup poses, never active frames.
+  p.age=previous?(key==='skill'&&!guard&&m.shot?3:route?Math.max(0,m.startup-8):0):0;
   p.struck=false;p.confirmed=false;p.follow=null;p.block=false;
   p.call=(p.style==='cermike'&&({finish:'Final Cut',rising:'Rising Blade'})[move])||altNames[move]||({baton:'Baton Bash',fault:'Fault Line',rockRoll:'Boulder Roll',monuments:'Monument Fall',cashSlap:'Money Slap',payday:'Payday Rush',coin:'Coin Toss',allIn:'All In',keyboard:'Keyboard Smash',crucifix:'Holy Cross',xRush:'Cross Rush',eclipse:'Eclipse',walrus:'Walrus Punch!',snowball:'Snowball',shards:'Ice Shards',axe:'Ice axe',finish:'Power uppercut',drive:'Power drive',hotcake:'Hotcake break',roar:'Roar',thunder:'Thunder roar',dispose:'Dispose',rebound:'Rebound',protect:'Bodyguard',unleash:'Unleash',rising:'Rising fist',launch:'Sky breaker'})[move]||'';
   if(move==='finish')p.call=strings[p.style][3];
@@ -272,7 +303,7 @@ class Match{
   if(p.shadow&&move==='crossKick')p.call='Claw Sweep';
   if(p.call)p.show=move==='hotcake'?61:techniques[move].super?54:32;
   if(this.practice){
-   this.dirty=true;this.tip=(nextLight[move]||heavyMoves.has(move))?'Wait for the hit':move==='finish'?'Finisher':p.call||'Recover';
+   this.dirty=true;this.tip=linkSource(p)?'Wait for the hit':move==='finish'?'Finisher':p.call||'Recover';
   }
   this.emit('move',p,move);
  }
@@ -282,7 +313,7 @@ class Match{
    p.broken=52;p.plan=[];p.follow=null;p.show=0;
    this.emit('break',p,key);
   }
-  p.move='';p.age=0;p.follow=p.freezeKey=null;p.confirmed=false;p.contact=null;
+  p.move='';p.route='';p.pursuit=0;p.age=0;p.follow=p.freezeKey=null;p.confirmed=false;p.contact=null;
  }
  resolveAllIn(p,o){
   const r=rollAllIn(this.rng),target=r.self?p:o;
@@ -299,7 +330,7 @@ class Match{
   if(r.stun){
    target.stun=Math.max(target.stun,r.stun);target.luckStun=r.stun;
    target.walk=0;target.takeoff=0;target.block=false;target.follow=null;target.plan=[];
-   if(!r.self){target.move='';target.age=0;target.show=0;}
+   if(!r.self){target.move='';target.route='';target.confirmed=false;target.age=0;target.show=0;}
   }
   const detail=r.key==='jackpot'?'K.O.':r.stun?(r.stun/60)+'s':(change>=0?'+':'')+change+' HP';
   p.payout={...r,detail,life:94};p.show=0;
@@ -339,9 +370,17 @@ class Match{
      p.x+=p.walk*7.4;p.pace+=p.walk*.18;
     }
    }else{
+    const pending=p.follow;
     bufferPress(p,input);
-    if(p.follow&&p.age>=cancelAt(p,p.follow.key)){
-     if(p.confirmed&&accepts(p,p.follow.key))this.begin(p,p.follow.key,p.follow.guard);
+    if(p.follow&&p.confirmed&&p.age>=cancelAt(p,p.follow.key)){
+     if(accepts(p,p.follow.key)){
+      const queued=p.follow;
+      this.begin(p,queued.key,queued.guard);
+      // A fresh switch on the exact handoff tick belongs to the new swing.
+      // Never interpret the same tap twice or keep a second pending action.
+      if(pending===queued&&input.press?.length===1&&input.press[0]!==queued.key)
+       bufferPress(p,input);
+     }
      else p.follow=null;
     }
    }
@@ -359,7 +398,7 @@ class Match{
    if(m.super&&p.age===m.startup)this.emit('release',p,p.move);
    if(p.age>0&&p.age<=m.startup&&!p.struck){
     const f=p.age/m.startup,df=1/m.startup;
-    const step=m.step+(p.move==='jab'?9:heavyMoves.has(p.move)?17:0)+(p.fromMove&&m.step&&m.step<150?14:0);
+    const step=m.step+p.pursuit+(p.move==='jab'?9:heavyMoves.has(p.move)?17:0)+(p.fromMove&&m.step&&m.step<150?14:0);
     const advance=step*(f*f-(f-df)**2);
     p.x+=p.face*Math.min(advance,Math.max(0,(o.x-p.x)*p.face-157));
    }
@@ -390,9 +429,9 @@ class Match{
     this.shots.push({x:p.x+125*p.face,y:p.y+(p.move==='coin'?316:232),owner:p.i,cast:p.cast,skill:p.skillCast,dir:p.face,move:p.move,travel:0});
     this.emit('fire',p,p.move);
    }
-   if(!p.contact&&p.age>=m.startup+4)p.follow=null;
+   if(!p.contact&&p.age>m.startup+4)p.follow=null;
    if(p.age>=actionEnd(p)){
-    p.move='';p.age=0;p.fromMove=p.contact=p.follow=null;p.confirmed=false;
+    p.move='';p.route='';p.pursuit=0;p.age=0;p.fromMove=p.contact=p.follow=null;p.confirmed=false;
    }
   }
   p.x=clamp(p.x+p.vx,-570,2170);p.vx*=.83;
@@ -417,7 +456,9 @@ class Match{
  }
  hit(p,o,move,cast=p.cast,skill=p.skillCast){
   const m=techniques[move],b=o.block;
-  const base=p.shadow&&!m.super?Math.round(m.damage*SHADOW_DAMAGE):m.damage;
+  const current=p.move===move&&cast===p.cast;
+  const power=current&&p.route?routePower(move,p.route):m.damage;
+  const base=p.shadow&&!m.super?Math.round(power*SHADOW_DAMAGE):power;
   const damage=scaledDamage(base,o.stun?p.combo:0);
   const raw=b?(move==='fivefold'||move==='lastCut'?1:move==='stoneDrop'?2:move==='stoneFinal'?3:move==='thunder'?2:move==='echo'?4:move==='unleash'?1:move==='pulseHit'?4:m.super?7:m.damage>=11?1:0):damage;
   const absorbed=Math.min(raw,o.barrier),dmg=Math.min(o.hp,raw-absorbed);
@@ -435,11 +476,15 @@ class Match{
    gainMeter(o,dmg*.30);
   }
   const dir=Math.sign(o.x-p.x)||p.face;
-  o.vx=dir*m.push*(b?.068:.18);
+  const linking=current&&linkSource(p)&&!b;
+  // A committed follow-up keeps both fighters in reach. A standalone hit
+  // and a finisher retain their full knockback.
+  const push=linking&&p.follow?Math.min(32,m.push):m.push;
+  o.vx=dir*push*(b?.068:.18);
   // Only this strike can unlock its follow-up, never a prior projectile.
-  if(p.move===move&&cast===p.cast){
+  if(current){
    p.contact=b?'guard':'hit';
-   if(nextLight[move]||heavyMoves.has(move)){
+   if(linkSource(p)){
     p.confirmed=!b;
     if(b)p.follow=null;
     if(this.practice)this.tip=b?'Blocked':'Hit confirmed';
@@ -456,7 +501,7 @@ class Match{
     o.thrown={from:o.x,to:end,y:o.y,age:0};o.vy=0;o.vx=0;
     o.move='';o.age=0;
    }
-   o.stun=Math.max(o.luckStun,m.stun);o.flash=8;o.combo=o.chain=0;o.show=0;
+   o.stun=Math.max(o.luckStun,m.stun,linking?20:0);o.flash=8;o.combo=o.chain=0;o.show=0;
 
    const fall=move==='finish'||move==='rising'||move==='walrus'||move==='pulseHit'||move==='echo'||move==='stoneFinal';
    o.reaction=fall?'fall':m.lift?'air':move==='hook'||move==='cross'&&p.style==='owa'||move===alternate[p.style]?'body':heavyMoves.has(move)||move==='cross'?'side':'head';
@@ -617,7 +662,7 @@ class Match{
    const busy=a.move||a.walk||a.y||a.takeoff||a.shadow||b.stun||b.y||this.shots.length||a.ward;
    if(busy)this.dirty=true;
    this.rest=busy||!this.dirty?0:this.rest+1;
-   if(a.move&&(nextLight[a.move]||heavyMoves.has(a.move))&&a.age===linkEnd(a)+1&&['Wait for the hit','Hit confirmed'].includes(this.tip))
+   if(linkSource(a)&&a.age===linkEnd(a)+1&&['Wait for the hit','Hit confirmed'].includes(this.tip))
     this.tip=a.confirmed?'Window closed':'Missed';
    return;
   }
@@ -727,7 +772,7 @@ class Arena {
    if(!p){
     clearTimeout(timer);
     const reject=msg=>{done=true;drop(ws,msg)};
-    if(m.t!=='join'||m.v!==4)return reject('Refresh the game to join.');
+    if(m.t!=='join'||m.v!==5)return reject('Refresh the game to join.');
     if(creating){
      if(this.code)return reject('Code busy. Create again.');
     }else if(this.closed||!this.host)return reject('Room not found or expired.');
