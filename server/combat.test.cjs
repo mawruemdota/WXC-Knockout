@@ -16,7 +16,7 @@ for(const style of Object.keys(strings))for(const side of [0,1]){
   if(out.length!==4||g.stats[side].best!==4)console.log('bad',style,gap,out,hits)
   assert.deepEqual(out,['jab','cross','hook','finish']);assert.equal(g.stats[side].best,4);assert.equal(b.hp,124);n++
  }
- for(const path of [['light','light','heavy'],['light','light','alt'],['light','light','skill'],['heavy','skill'],['light','skill']]){
+ for(const path of [['light','light','heavy'],['light','light','alt']]){
   const {g,a,b,out,hits,step}=setup(style,side);
   let i=0;
   for(let f=0;f<110;f++){const ready=!f||g.stop&&i===out.length;step(ready?path[i++]:null)}
@@ -42,7 +42,7 @@ for(const id of Object.keys(strings))for(const side of [0,1]){
  {
   const {g,a,b,step,out}=setup(id,side);
   for(let t=0;t<250;t++)step('skill')
-  assert.equal(out.length,1);assert(a.cool>0);
+  assert.equal(out.length,0);assert.equal(a.cool,0);
  }
  {
   const {g,a,b,step,out}=setup(id,side);
@@ -64,7 +64,7 @@ for(const id of Object.keys(strings)){
  const cfg=[{style:id},{style:'julz'}];
  const server=onlineMatch(cfg,{},51),local=engine.onlineMatch(cfg,{},51);
  for(let t=0;t<3500;t++){
-  const a=(t%6===0?16:t%53===0?32:t%97===0?64:0)|2,b=t%170===0?64:t%60<10?4:1;
+  const a=({120:16,130:16,140:32,150:68})[t]|| (t%6===0?16:t%53===0?32:t%97===0?64:0)|2,b=t%170===0?64:t%60<10?4:1;
   netFrame(server,a,b);engine.netFrame(local,a,b);
   if(t%47===0)assert.equal(JSON.stringify(server),JSON.stringify(local));
  }
@@ -78,19 +78,19 @@ for(const id of Object.keys(strings))for(const side of [0,1])for(const end of ['
  assert.equal(hits.length,end==='light'?4:3,[id,side,end,hits].join(' '));assert(g.stats[1-side].blocks>0)
 }
 console.log("PASS corner escape for each fighter on both walls")
-// Exhaustive grounded paths through four attacks, including skill endings.
+// Exhaustive grounded paths through four attacks.
 // A held guard after the opener catches even one frame of unintended downtime.
 const paths=[];
 function routes(path){
- if(path.length>=4||['LLH','LLK'].includes(path)||path.endsWith('S')){paths.push(path);return}
- for(const button of 'LHKS'){
-  if(button==='S'&&!path||button==='H'&&path.endsWith('H')||button==='K'&&path.endsWith('K'))continue;
+ if(path.length>=4||['LLH','LLK'].includes(path)){paths.push(path);return}
+ for(const button of 'LHK'){
+  if(button==='H'&&path.endsWith('H')||button==='K'&&path.endsWith('K'))continue;
   routes(path+button)
  }
 }
 routes('')
-const keyFor={H:'heavy',L:'light',K:'alt',S:'skill'};
-assert.equal(paths.length,64)
+const keyFor={H:'heavy',L:'light',K:'alt'};
+assert.equal(paths.length,39)
 let verified=0,rapid=0;
 for(const id of Object.keys(strings))for(const side of [0,1]){
  for(const path of paths)for(const corner of [false,true]){
@@ -124,3 +124,40 @@ for(const id of Object.keys(strings))for(const side of [0,1]){
  }
 }
 console.log('PASS',verified,'mixed paths in center and corners,',rapid,'rapid input patterns')
+// Commands consume input edges even during hitstop. Hits are optional.
+const skills={
+ julz:['crucifix','xRush'],cermike:['whirlwind','lantern'],axl:['fault','rockRoll'],
+ marci:['dispose','protect'],rappy:['coin','payday'],owa:['roar','hotcake'],tusk:['shards','snowball']
+};
+const command=['light','light','heavy','skill'];
+let casts=0;
+for(const id of Object.keys(strings))for(const side of [0,1])for(const down of [false,true]){
+ for(const distance of [190,620])for(const gap of [1,5,12,18,27]){
+  const {g,a,b,out,step}=setup(id,side,distance);
+  for(let f=0;f<175&&!a.cool;f++)step(command[f/gap],down&&f===3*gap);
+  const expected=id==='marci'&&distance===620&&!down?'rebound':skills[id][Number(down)];
+  assert.equal(out.at(-1),expected,[id,side,down,distance,gap,out].join(' '));
+  assert.equal(a.cool,300);assert.equal(a.pendingSkill,0);assert.equal(a.command,0);
+  const count=out.length;
+  for(let f=0;f<65;f++)step('skill',!down);
+  assert.equal(out.length,count);casts++;
+ }
+ for(const path of ['S','LS','HS','LLS','LHKS','LLHKS','LLH']){
+  const {a,g,step}=setup(id,side);
+  for(let f=0;f<125;f++)step(keyFor[path[f/8]]||(path[f/8]==='S'?'skill':null),down);
+  assert.equal(a.cool,0);g.begin(a,'skill',down);assert.equal(a.cool,0);
+ }
+}
+for(const cancel of ['late','chord','hit','cooldown','round','pending']){
+ const {a,b,g,step}=setup('julz',0,610);
+ if(cancel==='cooldown')a.cool=3;
+ for(const k of command.slice(0,3))step(k);
+ if(cancel==='chord')g.advance([{press:['heavy','skill']},{}]);
+ if(cancel==='late')for(let i=0;i<27;i++)step();
+ if(cancel==='pending'){step('skill');assert(a.pendingSkill)}
+ if(cancel==='hit'||cancel==='pending')g.hit(b,a,'jab');
+ if(cancel==='round'){g.reset();g.phase='fight'}
+ step('skill',true);for(let i=0;i<100;i++)step();
+ assert.equal(g.players[0].cool,0,cancel);
+}
+console.log('PASS',casts,'skill commands, invalid shortcuts, interruptions and resets');
