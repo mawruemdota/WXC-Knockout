@@ -15,6 +15,9 @@ const linkButtons=['light','heavy','alt'];
 // Count distinct button edges, not successful hits. Projectile and healing
 // commands must work outside melee range. Store the progress in match state
 // so prediction, rollback, reconnects and spectators use the same rules.
+// Light, Light, Heavy starts the launcher. A final Kick selects a skill
+// instead of also spending a regular kick. Down is sampled on that last tap.
+const skillCommand=['light','light','heavy','alt'];
 const COMMAND_GAP=27; // 450 ms per step at 60 Hz, excluding impact pauses.
 function resetCommand(p){
  p.command=p.commandTime=p.pendingSkill=p.cpuCommand=p.cpuWait=0;
@@ -31,12 +34,12 @@ function readCommand(p,input,freeze=false){
  // A chord cannot satisfy two steps. Guard is a direction, not an attack.
  if(keys.length!==1||p.move&&!p.route){p.command=p.commandTime=0;return}
  const key=keys[0];
- if(key==='skill'&&skillReady(p)){
+ if(key===skillCommand[3]&&skillReady(p)){
   p.command=p.commandTime=0;
   const second=!!input.guard;
   if(second&&(p.y||p.takeoff||p.style==='cermike'&&p.ward))return;
   p.pendingSkill=second?2:1;
-  p.follow=null;
+  p.follow=p.freezeKey=null;
   return;
  }
  if(key==='light')p.command=p.command===1||p.command===2?2:1;
@@ -277,9 +280,9 @@ class Match{
   }
   if(p.cpuCommand){
    if(p.cpuWait>0){p.cpuWait--;return {}}
-   const key=['light','light','heavy','skill'][p.cpuCommand-1];
-   p.cpuCommand=key==='skill'?0:p.cpuCommand+1;p.cpuWait=8;
-   return {press:[key],guard:key==='skill'&&p.cpuDown};
+   const key=skillCommand[p.cpuCommand-1],last=p.cpuCommand===skillCommand.length;
+   p.cpuCommand=last?0:p.cpuCommand+1;p.cpuWait=8;
+   return {press:[key],guard:last&&p.cpuDown};
   }
   if(p.stun||p.move&&p.age>=techniques[p.move].startup+4&&!p.confirmed)p.plan=[];
   let press=[];
@@ -637,7 +640,7 @@ class Match{
     const input=inputs[i],key=input?.press?.[0];
     readCommand(p,input,true);
     if(p.move)bufferPress(p,input);
-    else if(key&&!p.stun&&!p.thrown&&!p.freezeKey&&key!=='skill')p.freezeKey={key,guard:!!input.guard};
+    else if(key&&!p.pendingSkill&&!p.stun&&!p.thrown&&!p.freezeKey&&key!=='skill')p.freezeKey={key,guard:!!input.guard};
    });
    this.stop--;return;
   }
@@ -732,10 +735,11 @@ class Match{
   }
  }
 }
-// Wire format v1. Two direction bits, guard and six edge-triggered buttons.
-const netActions=['jump','light','heavy','skill','ult','alt'];
+// Wire format v1. Two direction bits, guard and five edge-triggered buttons.
+// Bit 64 is retired. Keep Ultimate and Kick at their original positions.
+const netActions=['jump','light','heavy',null,'ult','alt'];
 function unpackKeys(v){
- return {dir:(v&2?1:0)-(v&1?1:0),guard:!!(v&4),press:netActions.filter((_,i)=>v&(8<<i))};
+ return {dir:(v&2?1:0)-(v&1?1:0),guard:!!(v&4),press:netActions.filter((key,i)=>key&&(v&(8<<i)))};
 }
 function onlineMatch(config,rules,seed){
  const game=new Match(config,()=>{},()=>{game.seed=(Math.imul(1664525,game.seed)+1013904223)>>>0;return game.seed/4294967296},rules);
@@ -831,7 +835,7 @@ class Arena {
    if(!p){
     clearTimeout(timer);
     const reject=msg=>{done=true;drop(ws,msg)};
-    if(m.t!=='join'||m.v!==6)return reject('Refresh the game to join.');
+    if(m.t!=='join'||m.v!==7)return reject('Refresh the game to join.');
     if(creating){
      if(this.code)return reject('Code busy. Create again.');
     }else if(this.closed||!this.host)return reject('Room not found or expired.');
