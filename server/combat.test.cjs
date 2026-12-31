@@ -1,7 +1,7 @@
 // Run with node server/combat.test.cjs from a checkout. No dependencies.
 const path=require('node:path');
 const assert=require('node:assert/strict'),fs=require('fs'),code=fs.readFileSync(path.join(__dirname,'room.mjs'),'utf8').split('// One active private room')[0];
-const {Match,releaseAt,strings,scaledDamage,techniques,onlineMatch,netFrame}=Function(code+';return {Match,releaseAt,strings,scaledDamage,techniques,onlineMatch,netFrame}')();
+const {Match,alternate,releaseAt,strings,scaledDamage,techniques,onlineMatch,netFrame}=Function(code+';return {Match,alternate,releaseAt,strings,scaledDamage,techniques,onlineMatch,netFrame}')();
 const setup=(style,side=0,distance=190)=>{
  const g=new Match([{style},{style}]);g.phase='fight';const a=g.players[side],b=g.players[1-side];a.x=b.x-a.face*distance;
  const out=[],hits=[];g.emit=(k,p,v)=>{if(k==='move')out.push(v);if(k==='hit')hits.push([v,p.hp])}
@@ -64,7 +64,7 @@ for(const id of Object.keys(strings)){
  const cfg=[{style:id},{style:'julz'}];
  const server=onlineMatch(cfg,{},51),local=engine.onlineMatch(cfg,{},51);
  for(let t=0;t<3500;t++){
-  const a=({120:16,130:16,140:32,150:68})[t]|| (t%6===0?16:t%53===0?32:t%97===0?64:0)|2,b=t%170===0?64:t%60<10?4:1;
+  const a=({120:16,130:16,140:32,150:260})[t]|| (t%6===0?16:t%53===0?32:t%97===0?256:0)|2,b=t%170===0?256:t%60<10?4:1;
   netFrame(server,a,b);engine.netFrame(local,a,b);
   if(t%47===0)assert.equal(JSON.stringify(server),JSON.stringify(local));
  }
@@ -129,7 +129,7 @@ const skills={
  julz:['crucifix','xRush'],cermike:['whirlwind','lantern'],axl:['fault','rockRoll'],
  marci:['dispose','protect'],rappy:['coin','payday'],owa:['roar','hotcake'],tusk:['shards','snowball']
 };
-const command=['light','light','heavy','skill'];
+const command=['light','light','heavy','alt'];
 let casts=0;
 for(const id of Object.keys(strings))for(const side of [0,1])for(const down of [false,true]){
  for(const distance of [190,620])for(const gap of [1,5,12,18,27]){
@@ -142,7 +142,7 @@ for(const id of Object.keys(strings))for(const side of [0,1])for(const down of [
   for(let f=0;f<65;f++)step('skill',!down);
   assert.equal(out.length,count);casts++;
  }
- for(const path of ['S','LS','HS','LLS','LHKS','LLHKS','LLH']){
+ for(const path of ['S','LS','HS','LLS','LHKS','LLHS','LLHL','LLH']){
   const {a,g,step}=setup(id,side);
   for(let f=0;f<125;f++)step(keyFor[path[f/8]]||(path[f/8]==='S'?'skill':null),down);
   assert.equal(a.cool,0);g.begin(a,'skill',down);assert.equal(a.cool,0);
@@ -152,12 +152,33 @@ for(const cancel of ['late','chord','hit','cooldown','round','pending']){
  const {a,b,g,step}=setup('julz',0,610);
  if(cancel==='cooldown')a.cool=3;
  for(const k of command.slice(0,3))step(k);
- if(cancel==='chord')g.advance([{press:['heavy','skill']},{}]);
+ if(cancel==='chord')g.advance([{press:['heavy','alt']},{}]);
  if(cancel==='late')for(let i=0;i<27;i++)step();
- if(cancel==='pending'){step('skill');assert(a.pendingSkill)}
+ if(cancel==='pending'){step('alt');assert(a.pendingSkill)}
  if(cancel==='hit'||cancel==='pending')g.hit(b,a,'jab');
  if(cancel==='round'){g.reset();g.phase='fight'}
- step('skill',true);for(let i=0;i<100;i++)step();
+ step('alt',true);for(let i=0;i<100;i++)step();
  assert.equal(g.players[0].cool,0,cancel);
 }
 console.log('PASS',casts,'skill commands, invalid shortcuts, interruptions and resets');
+
+// A completed command spends only the skill. During its cooldown the same
+// buttons remain ordinary attacks. The retired key cannot cast a skill.
+for(const id of Object.keys(strings))for(const down of [false,true]){
+ const {a,b,g,out,step}=setup(id,0,620);
+ for(const key of command)step(key,down&&key==='alt');
+ for(let f=0;f<100;f++)step();
+ assert.deepEqual(out,['jab',id==='marci'&&!down?'rebound':skills[id][Number(down)]]);
+ assert(a.cool>0);
+ for(const key of command.slice(0,3))step(key);
+ for(let f=0;f<65;f++)step();
+ step('alt',down);
+ assert.equal(out.at(-1),alternate[id]);
+}
+for(const end of [64,68,256,260]){
+ const g=onlineMatch([{style:'julz'},{style:'owa'}],{},25);g.phase='fight';
+ for(const key of [16,16,32,end])netFrame(g,key,0);
+ for(let t=0;t<60;t++)netFrame(g,0,0);
+ assert.equal(g.players[0].cool>0,end>=256);
+}
+console.log('PASS automatic finishes, cooldown kicks and retired network inputs')
