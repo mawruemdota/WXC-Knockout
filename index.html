@@ -345,6 +345,8 @@ nav button{white-space:nowrap}
 .guideKeys small{display:block;text-transform:uppercase;font:15px Ring;letter-spacing:.05em;color:#b3cece;margin-bottom:5px}
 .guideKeys div{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap}
 #guide kbd{display:inline-grid;place-items:center;background:#163538;border:1px solid #527173;border-bottom-width:3px;border-radius:5px;min-width:30px;height:30px;padding:0 7px;font:bold 14px Arial;color:white}
+#guide kbd.direction{padding:0 3px;color:#77ffe2;border-color:#388378}
+#guide:has(#guideInput option:not([value="0"]):checked) kbd.direction{font-size:20px;line-height:1}
 #guide #guideHelp{padding:14px 0 0;color:#a1bdbf;font-size:13px}
 @media(max-width:960px){
  #guideRoster button{font-size:22px;height:52px}
@@ -1089,23 +1091,24 @@ html.handheld .netMatch.solo #netBar:has(#netAgain:not([hidden])){max-width:97cq
   <tr><td>Mixed launcher</td><td>R G F G</td><td>I L K L</td></tr>
   <tr><td>Heavy opener</td><td>G F R F</td><td>L K I K</td></tr>
   <tr><td>Launcher</td><td>F F G</td><td>K K L</td></tr>
-  <tr><td>Skill 1</td><td>F F G R</td><td>K K L I</td></tr>
-  <tr><td>Skill 2</td><td>F F G S+R</td><td>K K L ↓+I</td></tr></tbody></table>
+  <tr><td>Skill 1 · All</td><td>A S D F</td><td>← ↓ → K</td></tr>
+  <tr><td>Skill 2</td><td>Motion + R</td><td>Motion + I</td></tr>
+  <tr><td>Skill 3</td><td>Motion + G</td><td>Motion + L</td></tr></tbody></table>
   <p><b>Combo timing</b> · Start with Light, Heavy or Kick and mix up to four attacks. Switch buttons after Heavy or Kick. Tap the next move during the swing or on impact. Misses and blocks stop normal chains.</p>
-  <p><b>Skills</b> · Tap Light, Light, Heavy, then Kick to trigger Skill 1 automatically. Leave at most 0.45 seconds between taps. For Skill 2, hold Down on the ground as you press the last button. Both skills recharge together in 5 seconds. You can enter the command at range. A miss or block makes you finish the swing first. Taking a hit breaks the sequence.</p>
+  <p><b>Skills</b> · Move Left, Down, Right, then tap Jab for Skill 1. Directions stay the same on both sides. For Skills 2 and 3, check Fighters for your character’s sequence and finish on the ground. Allow up to 0.45 seconds per step. All three share a 5-second cooldown. You can cast at range. Taking a hit interrupts the command.</p>
   <p><b>Practice</b> · Choose Player vs CPU, pick fighters, then select Practice, press T or use controller Y. Start with full meter and train against a stationary opponent. Stand still after a combo to reset. Pause to change fighters.</p>
   <p><b>Ultimates</b> · Each fighter gets two attempts per match. Meter and unused attempts carry between rounds. Land a hit during the half-second windup to break an ultimate. The attacker loses the meter and the attempt. A hit can also stop the remaining punches of Unleash or waves of Thunder Roar. Practice has unlimited attempts.</p>
   <p class="desktopHint"><b>Desktop</b> · Press C during a fight to show or hide your controls.</p>
-  <p><b>Touch</b> · Drag left or right to move, up to jump and down to guard. Tap Light twice, then Heavy. Finish with the highlighted Kick for Skill 1 or drag down and tap Kick for Skill 2. Cermike uses Low Cut and Owa uses Boot.</p>
-  <p><b>Controller</b> · Use the stick or D-pad to move, A to jump, LB to guard. X is Light, Y is Heavy and B is Kick. Use X X Y B for Skill 1 or X X Y then Down + B for Skill 2. LB also works as Down. RT activates your ultimate. Start pauses. In menus press A to select, X for the fighter guide and B to go back.</p>
-  <p><b>Cermike</b> · Crimson Spin cuts in both directions. Healing Ward restores 2 HP each second nearby until it takes three hits. Fivefold Flash lands five aerial cuts and finishes behind the rival.</p>
-  <p><b>Axl</b> · Fault Line pushes your rival away. Boulder Roll rolls toward them. Monument Fall drops three stone copies of Axl.</p>
-  <p><b>Rappy</b> · Coin Toss works at range. Payday Rush launches your rival. All In rolls a random outcome, including a 1 in 1,000 instant round KO. See Fighters for the odds.</p>
-  <p><b>Julz</b> · Holy Cross fires a projectile. Cross Rush dashes forward. Eclipse opens with a strike, then grants 75% more attack damage for 8 seconds. Guard still works.</p>
+  <p><b>Touch</b> · Drag left or right to move, up to jump and down to guard. Slide the stick left, down, then right and tap Jab. The correct attack lights up when a motion is complete.</p>
+  <p><b>Controller</b> · Use the stick or D-pad to move, A to jump, LB to guard. X is Light, Y is Heavy and B is Kick. Use ← ↓ → X for Skill 1. Finish Skill 2 with B and Skill 3 with Y. LB also works as Down. RT activates your ultimate. Start pauses. In menus press A to select, X for the fighter guide and B to go back.</p>
+  <p><b>Cermike</b> · Moon Slash fires a crescent. Crimson Spin cuts in both directions. Healing Ward restores 2 HP each second nearby until it takes three hits. Fivefold Flash lands five aerial cuts and finishes behind the rival.</p>
+  <p><b>Axl</b> · Seismic Slam launches grounded rivals. Fault Line pushes your rival away. Boulder Roll rolls toward them. Monument Fall drops three stone copies of Axl.</p>
+  <p><b>Rappy</b> · Pickpocket steals meter. Coin Toss works at range. Payday Rush launches your rival. All In rolls a random outcome, including a 1 in 1,000 instant round KO. See Fighters for the odds.</p>
+  <p><b>Julz</b> · Sanctuary creates a shield. Holy Cross fires a projectile. Cross Rush dashes forward. Eclipse opens with a strike, then grants 75% more attack damage for 8 seconds. Guard still works.</p>
   <p><b>Kick / alternate</b> · Tap R or I on its own or after two jabs. Marci strikes quickly with Snap Kick. Owa pushes rivals back with Big Boot. Tusk launches with Walrus Kick.</p>
-  <p><b>Tusk</b> · Ice Shards fires a cluster. Snowball rolls forward. Use Heavy for an axe strike. At full meter Walrus Punch! launches your opponent.</p>
-  <p><b>Owa</b> · Roar sends a shockwave. Hotcake Break restores up to 12 HP and grants 10 ultimate points. Getting hit before the bite cancels recovery. Thunder Roar sends three shockwaves.</p>
-  <p><b>Marci</b> · Skill 1 throws with Dispose up close or leaps with Rebound at range. Skill 2 activates Bodyguard. Heavy hits restore health. Unleash delivers five rapid punches including a final pulse.</p>
+  <p><b>Tusk</b> · Frost Lock stuns on contact. Ice Shards fires a cluster. Snowball rolls forward. Use Heavy for an axe strike. At full meter Walrus Punch! launches your opponent.</p>
+  <p><b>Owa</b> · Bass Charge closes a gap. Roar sends a shockwave. Hotcake Break restores up to 12 HP and grants 10 ultimate points. Getting hit before the bite cancels recovery. Thunder Roar sends three shockwaves.</p>
+  <p><b>Marci</b> · Sky Break catches jumps. Skill 1 throws with Dispose up close or leaps with Rebound at range. Skill 2 activates Bodyguard. Heavy hits restore health. Unleash delivers five rapid punches including a final pulse.</p>
   <p><b>Fighters</b> · Open the fighter guide for each move, its effects and the exact inputs on your device. Practice with the same controls you use in a match.</p>
   <p>Time four jabs for a jab, cross, body hook and uppercut. Hold a direction and jump to cross over an opponent. Tap heavy in the air for a flying punch or kick. Land or take hits to charge your ultimate to 100%.</p>
   <p>Choose the timer and rounds to win in Setup. Press Esc to pause and Enter to start or replay. For local versus, use a shared keyboard, two controllers, or a controller for P1 and keyboard for P2.</p>
@@ -1272,40 +1275,63 @@ const lights=['jab','cross','hook','finish'];
 const heavyByStyle={marci:'smash',owa:'drive',tusk:'axe',julz:'keyboard',cermike:'cleave',axl:'baton',rappy:'cashSlap'};
 const attackKey={light:'L',heavy:'H',alt:'K'};
 const linkButtons=['light','heavy','alt'];
-// Count distinct button edges, not successful hits. Projectile and healing
-// commands must work outside melee range. Store the progress in match state
-// so prediction, rollback, reconnects and spectators use the same rules.
-// Light, Light, Heavy starts the launcher. A final Kick selects a skill
-// instead of also spending a regular kick. Down is sampled on that last tap.
-const skillCommand=['light','light','heavy','alt'];
-const COMMAND_GAP=27; // 450 ms per step at 60 Hz, excluding impact pauses.
-function resetCommand(p){
- p.command=p.commandTime=p.pendingSkill=p.cpuCommand=p.cpuWait=0;
+// Absolute screen directions. The same recipes drive combat, the CPU,
+// prompts, touch highlights, and every input layout in the fighter guide.
+const COMMAND_GAP=27; // 450 ms between taps. Hit pauses suspend the timer.
+function loadout(first,second,secondPath,third,thirdPath){
+ return [
+  {move:first,path:'LDR',button:'light'},
+  {move:second,path:secondPath,button:'alt'},
+  {move:third,path:thirdPath,button:'heavy'}
+ ];
 }
-function skillReady(p){return p.command===3&&!p.cool&&!p.stun&&!p.thrown&&!p.pendingSkill}
+const skillsByStyle={
+ marci:loadout('dispose','protect','DL','skyBreak','DR'),
+ owa:loadout('roar','hotcake','DL','bassCharge','RDL'),
+ tusk:loadout('shards','snowball','DR','frostLock','RD'),
+ julz:loadout('crucifix','xRush','DR','sanctuary','RDL'),
+ rappy:loadout('coin','payday','DR','pickpocket','RL'),
+ axl:loadout('fault','rockRoll','DR','seismic','RDL'),
+ cermike:loadout('whirlwind','lantern','DL','moonSlash','DR')
+};
+function resetCommand(p){
+ p.command='';p.commandTime=p.pendingSkill=p.cpuCommand=p.cpuWait=p.cpuSkill=0;
+}
+function skillReady(p){
+ if(!p.command||p.cool||p.stun||p.thrown||p.pendingSkill)return 0;
+ const index=skillsByStyle[p.style].findIndex(s=>s.path===p.command);
+ if(index<0||index>0&&(p.y||p.takeoff)||index===1&&p.style==='cermike'&&p.ward)return 0;
+ return index+1;
+}
 function readCommand(p,input,freeze=false){
+ // Releasing a direction does not count as another press. The browser also
+ // records ordered taps between frames, including a quick roll on a phone.
+ const held=(input?.dir<0?1:input?.dir>0?2:0)|(input?.guard?4:0);
+ const edge=held&~p.heldDirs;p.heldDirs=held;
  if(p.stun||p.thrown||p.cool){resetCommand(p);return}
  if(p.pendingSkill)return;
+ if(p.move&&!p.route){p.command='';p.commandTime=0;return}
+ const taps=input?.motion??((edge&1?'L':'')+(edge&2?'R':'')+(edge&4?'D':''));
+ const book=skillsByStyle[p.style];
+ for(const d of taps){
+  // Ignore stick jitter while crossing a diagonal. Keep the longest
+  // possible prefix so changing direction can start a different command.
+  if(p.command.endsWith(d))continue;
+  p.command+=d;
+  while(p.command&&!book.some(s=>s.path.startsWith(p.command)))p.command=p.command.slice(1);
+  p.commandTime=p.command?COMMAND_GAP:0;
+ }
  const keys=input?.press;
  if(!keys?.length){
-  if(!freeze&&p.commandTime&&!--p.commandTime)p.command=0;
+  if(!freeze&&!taps&&p.commandTime&&!--p.commandTime)p.command='';
   return;
  }
- // A chord cannot satisfy two steps. Guard is a direction, not an attack.
- if(keys.length!==1||p.move&&!p.route){p.command=p.commandTime=0;return}
- const key=keys[0];
- if(key===skillCommand[3]&&skillReady(p)){
-  p.command=p.commandTime=0;
-  const second=!!input.guard;
-  if(second&&(p.y||p.takeoff||p.style==='cermike'&&p.ward))return;
-  p.pendingSkill=second?2:1;
+ const ready=skillReady(p);
+ p.command='';p.commandTime=0;
+ if(ready&&keys.length===1&&keys[0]===book[ready-1].button){
+  p.pendingSkill=ready;
   p.follow=p.freezeKey=null;
-  return;
  }
- if(key==='light')p.command=p.command===1||p.command===2?2:1;
- else if(key==='heavy'&&p.command===2)p.command=3;
- else p.command=0;
- p.commandTime=p.command?COMMAND_GAP:0;
 }
 function skillRelease(p){
  // A completed command may branch out of a connected hit. A miss or a
@@ -1412,6 +1438,14 @@ function rollAllIn(rng){
  throw Error('Invalid roll');
 }
 const techniques={
+ skyBreak:{name:'Sky Break',startup:9,end:34,range:254,damage:13,push:67,stun:28,step:65,lift:18,height:330},
+ bassCharge:{name:'Bass Charge',startup:21,end:47,range:212,damage:16,push:235,stun:23,step:458},
+ frostLock:{name:'Frost Lock',startup:17,end:39,range:285,damage:9,push:12,stun:48,step:49},
+ sanctuary:{name:'Sanctuary',startup:10,end:32,range:293,damage:7,push:168,stun:16,step:0,radial:true},
+ pickpocket:{name:'Pickpocket',startup:11,end:34,range:245,damage:10,push:30,stun:19,step:90},
+ seismic:{name:'Seismic Slam',startup:20,end:46,range:420,damage:15,push:70,stun:26,step:0,lift:12,radial:true,height:42},
+ moonSlash:{name:'Moon Slash',startup:15,end:42,range:0,damage:13,push:99,stun:20,step:0,shot:true,reach:820},
+
  cleave:{startup:14,end:38,range:295,damage:14,push:114,stun:19,step:49},
  lowCut:{startup:10,end:31,range:268,damage:10,push:85,stun:17,step:38},
  whirlwind:{startup:12,end:37,range:308,damage:17,push:135,stun:23,step:88},
@@ -1471,7 +1505,7 @@ for(const m of Object.values(techniques)){
 }
 function fighter(i){
  return {i,x:i?1110:490,y:0,vy:0,vx:0,takeoff:0,drift:0,face:i?-1:1,walk:0,pace:0,hp:MAX_HP,trail:MAX_HP,power:0,uses:ULT_LIMIT,broken:0,cool:0,
- command:0,commandTime:0,pendingSkill:0,cpuCommand:0,cpuWait:0,cpuDown:false,
+ command:'',commandTime:0,heldDirs:0,pendingSkill:0,cpuCommand:0,cpuWait:0,cpuSkill:0,
  payout:null,luckStun:0,shadow:0,barrier:0,shieldTime:0,thrown:null,move:'',route:'',pursuit:0,age:0,struck:false,block:false,stun:0,flash:0,combo:0,chain:0,confirmed:false,follow:null,contact:null,fromMove:null,reaction:null,bounce:0,freezeKey:null,plan:[],think:15+i*8,
  aiDir:0,aiGuard:false,call:'',show:0};
 }
@@ -1513,7 +1547,7 @@ class Match{
     }
     else if(d>225){
      p.aiDir=p.face;
-     if(!p.cool&&(p.style!=='cermike'||d<380)&&(p.style!=='axl'||d<910)&&r()<.29){
+     if(!p.cool&&(p.style!=='axl'||d<910)&&r()<.29){
       p.plan=['skill'];
       if(p.style==='axl'&&d>365)p.aiGuard=true;
       if(p.style==='rappy'&&d<560&&r()<.4)p.aiGuard=true;
@@ -1534,15 +1568,21 @@ class Match{
     }
    }
   }
-  // CPU fighters press the same four buttons, including at range.
+  // Use the same directional edges and attack checks for CPU and PvP.
   if(!p.move&&!p.stun&&!p.cool&&p.plan[0]==='skill'){
-   p.plan=[];p.cpuCommand=1;p.cpuWait=0;p.cpuDown=p.aiGuard;p.aiGuard=false;
+   const ranged=p.style==='cermike'&&d>=360;
+   const thirdRange={axl:413,owa:630,julz:280,rappy:315,marci:295,tusk:322,cermike:900};
+   const third=ranged||d<thirdRange[p.style]&&(p.style==='marci'&&o.y>50||r()<.42);
+   const second=p.aiGuard||p.style==='julz'&&d>315&&d<590&&r()<.5||p.style==='marci'&&d<225&&r()<.18;
+   p.plan=[];p.cpuCommand=1;p.cpuWait=0;p.cpuSkill=second?2:third?3:1;p.aiGuard=false;
   }
   if(p.cpuCommand){
    if(p.cpuWait>0){p.cpuWait--;return {}}
-   const key=skillCommand[p.cpuCommand-1],last=p.cpuCommand===skillCommand.length;
-   p.cpuCommand=last?0:p.cpuCommand+1;p.cpuWait=8;
-   return {press:[key],guard:last&&p.cpuDown};
+   const recipe=skillsByStyle[p.style][p.cpuSkill-1];
+   const d=recipe.path[p.cpuCommand-1];
+   if(!d){p.cpuCommand=0;return {press:[recipe.button]}}
+   p.cpuCommand++;p.cpuWait=3;
+   return {dir:d==='L'?-1:d==='R'?1:0,guard:d==='D',motion:d};
   }
   if(p.stun||p.move&&p.age>=techniques[p.move].startup+4&&!p.confirmed)p.plan=[];
   let press=[];
@@ -1550,44 +1590,21 @@ class Match{
   return {dir:p.aiDir,guard:p.aiGuard,press};
  }
  begin(p,key,guard=false){
+  const slot=key==='skill'?p.pendingSkill:0;
   if(key==='skill'){
-   if(!p.pendingSkill||p.cool||!skillRelease(p))return;
-   guard=p.pendingSkill===2;resetCommand(p);
-   if(guard&&(p.y||p.takeoff))return;
+   if(!slot||p.cool||!skillRelease(p))return;
+   resetCommand(p);
+   if(slot>1&&(p.y||p.takeoff))return;
   }
-  const previous=p.confirmed||key==='skill'&&p.contact==='hit'?p.route:'';
+  const previous=p.confirmed||slot&&p.contact==='hit'?p.route:'';
   const route=attackKey[key]?previous+attackKey[key]:'';
   let move=route?basicMove(p.style,route):null;
-  if(this.config[p.i].style==='marci'){
-   const gap=Math.abs(this.players[1-p.i].x-p.x);
-   if(key==='skill')move=guard?'protect':gap<=270&&!p.y?'dispose':'rebound';
-   if(key==='ult')move='unleash';
+  if(slot){
+   move=skillsByStyle[p.style][slot-1].move;
+   if(move==='dispose'&&(p.y||Math.abs(this.players[1-p.i].x-p.x)>270))move='rebound';
+   if(move==='lantern'&&p.ward)return;
   }
-  if(this.config[p.i].style==='owa'){
-   if(key==='skill')move=guard&&!p.y&&!p.takeoff?'hotcake':'roar';
-   if(key==='ult')move='thunder';
-  }
-  if(this.config[p.i].style==='tusk'){
-   if(key==='skill')move=guard&&!p.y&&!p.takeoff?'snowball':'shards';
-   if(key==='ult')move='walrus';
-  }
-  if(this.config[p.i].style==='julz'){
-   if(key==='skill')move=guard&&!p.y&&!p.takeoff?'xRush':'crucifix';
-   if(key==='ult'&&!p.shadow)move='eclipse';
-  }
-  if(p.style==='cermike'){
-   if(key==='skill')move=guard&&!p.y&&!p.takeoff?'lantern':'whirlwind';
-   if(key==='ult')move='fivefold';
-   if(move==='lantern'&&p.ward){p.follow=null;return}
-  }
-  if(p.style==='axl'){
-   if(key==='skill')move=guard&&!p.y&&!p.takeoff?'rockRoll':'fault';
-   if(key==='ult')move='monuments';
-  }
-  if(p.style==='rappy'){
-   if(key==='skill')move=guard&&!p.y&&!p.takeoff?'payday':'coin';
-   if(key==='ult')move='allIn';
-  }
+  if(key==='ult'&&!p.shadow)move=({marci:'unleash',owa:'thunder',tusk:'walrus',julz:'eclipse',cermike:'fivefold',axl:'monuments',rappy:'allIn'})[p.style];
   if(!move||(key==='skill'&&p.cool)||(key==='ult'&&(!p.uses||p.power<100)))return;
   if(key==='skill')p.cool=5*60;
   const offensive=!['hotcake','protect','lantern'].includes(move);
@@ -1607,13 +1624,13 @@ class Match{
    if(gap>0&&gap<380){
     if(rival.vx*p.face>0)rival.vx*=.42;
     p.vx=0;
-    if(route||key==='skill'&&!guard)p.pursuit=clamp(gap-177,0,78);
+    if(route||slot===1)p.pursuit=clamp(gap-177,0,78);
    }
   }
   // Linked heavies and kicks skip the first windup poses, never active frames.
-  p.age=previous?(key==='skill'&&!guard&&m.shot?3:route?Math.max(0,m.startup-8):0):0;
+  p.age=previous?(slot&&m.shot?3:route?Math.max(0,m.startup-8):0):0;
   p.struck=false;p.confirmed=false;p.follow=null;p.block=false;
-  p.call=(p.style==='cermike'&&({finish:'Final Cut',rising:'Rising Blade'})[move])||altNames[move]||({baton:'Baton Bash',fault:'Fault Line',rockRoll:'Boulder Roll',monuments:'Monument Fall',cashSlap:'Money Slap',payday:'Payday Rush',coin:'Coin Toss',allIn:'All In',keyboard:'Keyboard Smash',crucifix:'Holy Cross',xRush:'Cross Rush',eclipse:'Eclipse',walrus:'Walrus Punch!',snowball:'Snowball',shards:'Ice Shards',axe:'Ice axe',finish:'Power uppercut',drive:'Power drive',hotcake:'Hotcake break',roar:'Roar',thunder:'Thunder roar',dispose:'Dispose',rebound:'Rebound',protect:'Bodyguard',unleash:'Unleash',rising:'Rising fist',launch:'Sky breaker'})[move]||'';
+  p.call=m.name||(p.style==='cermike'&&({finish:'Final Cut',rising:'Rising Blade'})[move])||altNames[move]||({baton:'Baton Bash',fault:'Fault Line',rockRoll:'Boulder Roll',monuments:'Monument Fall',cashSlap:'Money Slap',payday:'Payday Rush',coin:'Coin Toss',allIn:'All In',keyboard:'Keyboard Smash',crucifix:'Holy Cross',xRush:'Cross Rush',eclipse:'Eclipse',walrus:'Walrus Punch!',snowball:'Snowball',shards:'Ice Shards',axe:'Ice axe',finish:'Power uppercut',drive:'Power drive',hotcake:'Hotcake break',roar:'Roar',thunder:'Thunder roar',dispose:'Dispose',rebound:'Rebound',protect:'Bodyguard',unleash:'Unleash',rising:'Rising fist',launch:'Sky breaker'})[move]||'';
   if(move==='finish')p.call=strings[p.style][3];
   if(p.shadow&&move==='keyboard')p.call='Claw Smash';
   if(p.shadow&&move==='crossKick')p.call='Claw Sweep';
@@ -1726,6 +1743,7 @@ class Match{
    if(p.move==='eclipse'&&p.age===m.startup){
     p.shadow=SHADOW_TIME;p.power=0;
    }
+   if(p.move==='sanctuary'&&p.age===m.startup){p.barrier=8;p.shieldTime=120}
    if(p.move==='hotcake'&&p.age===m.startup){
     // Eating can be interrupted before the bite. Award the benefits once.
     const heal=Math.min(12,MAX_HP-p.hp),charge=p.uses?Math.min(10,100-p.power):0;
@@ -1793,6 +1811,11 @@ class Match{
   else this.recordHit(p,cast,skill,dmg);
   // Only damage that actually reaches HP charges meter.
   if(!b){
+   if(move==='pickpocket'&&dmg&&p.uses){
+    const steal=Math.min(12,o.power,100-p.power);
+    o.power-=steal;p.power+=steal;
+    if(steal){p.call='Stole '+steal+' meter';p.show=38}
+   }
    if(!m.super)gainMeter(p,dmg*.55);
    gainMeter(o,dmg*.30);
   }
@@ -1825,7 +1848,7 @@ class Match{
    o.stun=Math.max(o.luckStun,m.stun,linking?20:0);o.flash=8;o.combo=o.chain=0;o.show=0;
 
    const fall=move==='finish'||move==='rising'||move==='walrus'||move==='pulseHit'||move==='echo'||move==='stoneFinal';
-   o.reaction=fall?'fall':m.lift?'air':move==='hook'||move==='cross'&&p.style==='owa'||move===alternate[p.style]?'body':heavyMoves.has(move)||move==='cross'?'side':'head';
+   o.reaction=move==='frostLock'?'frozen':fall?'fall':m.lift?'air':move==='hook'||move==='cross'&&p.style==='owa'||move===alternate[p.style]?'body':heavyMoves.has(move)||move==='cross'?'side':'head';
    o.bounce=fall?1:0;
    // A second launcher can juggle a fighter, but cannot stack jump heights.
    if(m.lift)o.vy=Math.min(m.lift,Math.sqrt(2*1.12*Math.max(0,196-o.y)));
@@ -1854,7 +1877,7 @@ class Match{
    const active=multi?t>=0&&t<=4*multi&&t%multi===0:
     roll?rival.age>=(rival.move==='rockRoll'?9:12)&&t<=0:t>=0&&t<5;
    const id=rival.cast+':'+(multi?t:0);
-   if(active&&w.last!==id&&gap>=-(rival.move==='whirlwind'?m.range:40)&&gap<m.range+30){
+   if(active&&w.last!==id&&gap>=-(m.radial||rival.move==='whirlwind'?m.range:40)&&gap<m.range+30){
     w.last=id;this.wardHit(owner);
    }
   }
@@ -1951,7 +1974,7 @@ class Match{
    if((p.move==='snowball'||p.move==='rockRoll')&&!p.struck&&p.age>=(p.move==='rockRoll'?9:12)&&p.age<=m.startup&&gap>=0&&gap<m.range&&Math.abs(p.y-o.y)<165){
     p.age=m.startup;p.struck=true;this.hit(p,o,p.move);continue;
    }
-   if(m.range>0&&!m.shot&&!p.struck&&p.age>=m.startup&&p.age<m.startup+5&&(p.move==='whirlwind'?Math.abs(gap)<m.range:gap>=0&&gap<m.range)&&Math.abs(p.y-o.y)<165){
+   if(m.range>0&&!m.shot&&!p.struck&&p.age>=m.startup&&p.age<m.startup+5&&(m.radial||p.move==='whirlwind'?Math.abs(gap)<m.range:gap>=0&&gap<m.range)&&Math.abs(p.y-o.y)<(m.height||165)){
     p.struck=true;this.hit(p,o,p.move);
    }
   }
@@ -2506,6 +2529,13 @@ function chooseCel(p,v,time,phase,winner){
    if(next==='heavy')return endsRoute(p.route+'H')?'loadUpper':'wind';
    if(next==='alt')return p.style==='cermike'?'low':'knee';
   }
+  if(p.move==='skyBreak')return f<.65?'loadUpper':f<1?'spring':recovery<.42?'upper':recovery<.7?'wind':'ready';
+  if(p.move==='bassCharge')return f<.24?'gather':f<.86?'dash':recovery<.25?'burst':recovery<.6?'low':'ready';
+  if(p.move==='frostLock')return f<.32?'low':f<.92?'axeUp':recovery<.48?'axeDown':'ready';
+  if(p.move==='sanctuary')return f<.78?'invoke':recovery<.37?'burst':recovery<.68?'extend':'guard';
+  if(p.move==='pickpocket')return f<.65?'fan':f<1?'extend':recovery<.32?'slap':recovery<.61?'load':'ready';
+  if(p.move==='seismic')return f<.32?'crouch':f<.72?'wind':f<1?'smash':recovery<.45?'crouch':recovery<.73?'guard':'idle';
+  if(p.move==='moonSlash')return f<.38?'low':f<.88?'wind':recovery<.32?'smash':recovery<.65?'sweep':'guard';
   if(!air&&p.move in lightStage)return strikeCel(p,m,lightStage[p.move]);
   if(p.move==='rising'&&!air){
    if(f<1)return f<.72?'loadUpper':'extend';
@@ -3129,7 +3159,10 @@ function projectileFX(s,alpha){
  const accent=last?'#ffbc36':col;
  c.save();c.translate(x,-s.y);c.scale(s.dir,1);
  c.globalAlpha*=clamp((m.reach-t)/(m.sonic?95:72),0,1);
- if(s.move==='coin'){
+ if(s.move==='moonSlash'){
+  shotWake(t,153,41,col,false);glow(c,-15,0,110,col+'88');
+  c.rotate(-.22);fx('moonCut',0,0,175+32*ease(t/96),col,1,.55,.5,280);
+ }else if(s.move==='coin'){
   glow(c,0,0,86,col+'ad');shotWake(t,112,22,col,false);
   goldPiece(0,0,39,t*.019,col);
   pixelFlare(13,-29,13,'#fffcc4');
@@ -3471,7 +3504,7 @@ function keyDown(code){
  if(down.has(code))return;
  down.add(code);maps.forEach((map,i)=>{
   const j=map.indexOf(code);
-  if(j===7&&down.has(map[2]))press[i].push('guardKick');
+  if(j>=0&&j<3)press[i].push('LRD'[j]);
   else if(j>=3)press[i].push(['jump','light','heavy','ult','alt'][j-3]);
  });
 }
@@ -3479,9 +3512,11 @@ function resetKeys(){releaseTouch();down.clear();press.forEach(a=>a.length=0);}
 function input(i){
  const keys=maps[i],hits=press[i].splice(0);
  if(mode.value==='auto'||mode.value==='solo'&&i)return null;
- const guarded=hits.includes('guardKick');
- for(let k=0;k<hits.length;k++)if(hits[k]==='guardKick')hits[k]='alt';
- return {dir:Number(down.has(keys[1]))-Number(down.has(keys[0])),guard:guarded||down.has(keys[2]),press:hits};
+ // A fast tap can start and end between renders. Capture the order up
+ // to the attack only, independently of the current state of the stick.
+ const first=hits.findIndex(key=>key.length>1);
+ const motion=hits.slice(0,first<0?hits.length:first).join('').slice(-3);
+ return {motion:motion||undefined,dir:Number(down.has(keys[1]))-Number(down.has(keys[0])),guard:down.has(keys[2]),press:hits.filter(k=>k.length>1)};
 }
 // One receive-only connection. Use the same channel and join frame as SSN's
 // server2 game templates. Keep credentials in memory only.
@@ -3913,10 +3948,10 @@ function fighterHud(p,i){
   poly(c,won?'#ffe393':'#0b1b2a',[[x,y-9],[x+10,y],[x,y+9],[x-10,y]],won?'#fff':'#9fb4c6',1.8);
  }
  if(match.phase==='fight'){
-  const skill=p.style==='cermike'?(rushHeld(p)?'Healing Ward':'Crimson Spin'):p.style==='axl'?(rushHeld(p)?'Boulder Roll':'Fault Line'):p.style==='rappy'?(rushHeld(p)?'Payday Rush':'Coin Toss'):p.style==='julz'?(rushHeld(p)?'Cross Rush':'Holy Cross'):p.style==='owa'?(rushHeld(p)?'Hotcake break':'Roar'):p.style==='marci'?(p.barrier?'Shield '+p.barrier:rushHeld(p)?'Bodyguard':Math.abs(p.x-match.players[1-i].x)<=270&&!p.y?'Dispose':'Rebound'):rushHeld(p)?'Snowball':'Ice Shards';
+  const skill=p.barrier?'Shield '+p.barrier:'Skills ready';
   poly(c,'#031426eb',[[0,193],[214,193],[201,227],[0,227]]);
   rect(c,p.cool?'#8ba3bf':color,0,193,5,34);
-  label((p.command||p.pendingSkill)&&!clean&&(!net.live()||net.slot()===i)&&tag==='P'+(i+1)?commandHint(p):p.barrier?skill:p.cool?'Skill '+(p.cool/60).toFixed(1)+'s':skill,14,219,25,p.cool?'#ddd':mix(color,1.5),'left',184);
+  label((p.command.length>=2||p.pendingSkill)&&!clean&&(!net.live()||net.slot()===i)&&tag==='P'+(i+1)?commandHint(p):p.barrier?skill:p.cool?'Skill '+(p.cool/60).toFixed(1)+'s':skill,14,219,25,p.cool?'#ddd':mix(color,1.5),'left',184);
   if(!clean&&(!net.live()||net.slot()===i)&&tag==='P'+(i+1)&&(skillReady(p)||canLink(p))){
    poly(c,'#70ffcd',[[222,193],[305,193],[292,227],[209,227]]);
    label(skillReady(p)?'GO':'LINK',258,220,27,'#012d31','center',70,true);
@@ -4406,6 +4441,32 @@ function drawWard(p){
  if(near&&w.age>=60&&pulse<.48)fx('blessing',p.x-x,-210-p.y-197*pulse,89,null,1-pulse*2);
  c.restore();
 }
+// Timed effects use the same embedded atlas as the existing moves.
+function thirdSkillFX(p,col){
+ const m=techniques[p.move];
+ if(!m?.name)return;
+ const t=p.age-m.startup,u=clamp(t/14,0,1),alpha=1-u*u;
+ if(t>14)return;
+ if(p.move==='seismic'){
+  if(t<0)fx('target',0,4,820,col,.55*p.age/m.startup,.5,.5,94);
+  else{
+   fx('fissure',0,15,840,col,alpha,.5,.96,166);
+   for(const dir of [-1,1])fx('rockBurst',dir*(135+205*ease(u)),0,225,col,alpha,.5,.94);
+  }
+ }else if(p.move==='sanctuary'){
+  if(t<0)shotCel('crucifix',col,51,-242,128*p.age/m.startup);
+  else for(const d of [-1,1])fx('xCut',d*(93+139*ease(u)),-224,174+96*u,col,alpha);
+ }else if(p.move==='skyBreak'&&t>=-3){
+  fx('fist',133,-251-171*ease(u),147+74*ease(u),col,alpha);
+ }else if(p.move==='bassCharge'){
+  if(t<0)fx('dust',-69,4,131+192*p.age/m.startup,col,.86,.5,.92);
+  else shotCel('roar',col,178+133*u,-245,193*alpha);
+ }else if(p.move==='pickpocket'&&t>=0){
+  for(let j=0;j<3;j++)goldPiece(201-178*u,-239-51*Math.sin(u*Math.PI)-j*27,19*alpha,u*6+j,col);
+ }else if(p.move==='frostLock'&&t>=-4){
+  fx('snow',167,-247+96*ease(u),198+126*u,col,alpha);
+ }
+}
 function drawBody(p,alpha,time){
  const pose=stagedPose(p,motion.sample(p.i,alpha));
  const s=roster[p.i],color=combatColor(p);
@@ -4453,6 +4514,10 @@ function drawBody(p,alpha,time){
  if(match.phase==='fight'&&(s.look==='rappy'||p.luckStun))cashFX(p,color,time);
  if(s.look==='cermike'&&match.phase==='fight')swordFX(p,color);
  if(s.look==='julz'&&match.phase==='fight')crossStrikeFX(p,color,time);
+ if(match.phase==='fight'){
+  thirdSkillFX(p,color);
+  if(p.stun&&p.reaction==='frozen')fx('iceberg',0,0,332,null,Math.min(.84,p.stun/9),.5,.96,364);
+ }
  if(match.phase==='fight'&&p.move==='snowball')snowballFX(p,color,time);
  if(match.phase==='fight'&&(p.move==='walrus'||p.move==='shards'))iceStrikeFX(p,color,time);
  if(match.phase==='fight'&&techniques[p.move]?.super&&p.move!=='allIn')chargeFX(p,time);
@@ -4908,7 +4973,7 @@ function refreshMenu(){
   tab.setAttribute('aria-pressed',String(sideIndex===i));
   const info=$('bio'+i);
   info.style.setProperty('--accent',f.color);
-  info.innerHTML='<div><small>'+name+'</small> '+f.role+'</div><b>'+f.name+'</b><span>'+f.skill+'</span><span><em>ULT</em> '+f.ult+'</span>';
+  info.innerHTML='<div><small>'+name+'</small> '+f.role+'</div><b>'+f.name+'</b><span>'+f.skill+' / '+techniques[skillsByStyle[f.style][2].move].name+'</span><span><em>ULT</em> '+f.ult+'</span>';
  });
 }
 function drawSelection(){if(mapDraft)drawMap();else selectBackdrop()}
@@ -5047,17 +5112,16 @@ function touchCommand(style,shadow=false){
 }
 function commandHint(p){
  if(p.pendingSkill)return 'Skill '+p.pendingSkill+' queued';
- const side=net.live()?0:p.i;
- const [l,h,end,guard]=side<padState.size?['X','Y','B','LB']:mobileTouch?touchCommand(p.style,p.shadow):side?['K','L','I','↓']:['F','G','R','S'];
- if(skillReady(p))return rushHeld(p)?guard+' + '+end+'  ·  Skill 2':end+'  ·  Skill 1';
- return [l,l,h,end].slice(p.command).join(' › ');
+ const side=net.live()?0:p.i,gamepad=side<padState.size;
+ const keys=gamepad?['X','Y','B']:mobileTouch?touchCommand(p.style,p.shadow):side?['K','L','I']:['F','G','R'];
+ const book=skillsByStyle[p.style],ready=skillReady(p);
+ if(ready)return keys[linkButtons.indexOf(book[ready-1].button)]+'  ·  Skill '+ready;
+ const arrows=mobileTouch||gamepad||side?{L:'←',R:'→',D:'↓'}:{L:'A',R:'D',D:'S'};
+ return [...p.command].map(d=>arrows[d]).join(' › ')+(book.some(s=>s.path===p.command)?'  unavailable':'  …');
 }
-// Read Down even in recovery when the character is not yet blocking.
-function rushHeld(p){
- if(p.pendingSkill)return p.pendingSkill===2;
- const slot=net.live()?net.slot():p.i;
- return !p.y&&!p.takeoff&&(slot===p.i&&playerTag(p.i)==='P'+(p.i+1)
-   ? down.has(maps[net.live()?0:p.i][2]) : p.block);
+function hintButton(p,j){
+ const slot=skillReady(p);
+ return slot?linkButtons[j]===skillsByStyle[p.style][slot-1].button:canLink(p)&&accepts(p,linkButtons[j]);
 }
 const moveArt=(()=>{
  const katana=[['thrust','Quick Thrust','Thrust'],['cleave','Overhead Cut','Cleave'],['lowCut','Low Cut','Low Cut'],['whirlwind','Crimson Spin','Spin'],['lantern','Healing Ward','Ward'],['fivefold','Fivefold Flash','Ult']];
@@ -5115,7 +5179,7 @@ const moveArt=(()=>{
    }
    if(!tactile){
     el.classList.toggle('pressed',down.has(maps[side][actions[j]]));
-    el.classList.toggle('linked',skillReady(p)?j===2:canLink(p)&&accepts(p,linkButtons[j]));
+    el.classList.toggle('linked',hintButton(p,j));
    }
    let caption=tactile?(p.style==='cermike'?katana:julz)[ix][2]:keys[j];
    if(ult){
@@ -5133,9 +5197,7 @@ const moveArt=(()=>{
   const slot=online?net.slot():0;
   const useTouch=tactile&&['julz','cermike'].includes(match.players[slot]?.style);
   if(tactile){
-   const fighter=match.players[slot],link=canLink(fighter);
-   const ready=skillReady(fighter);
-   touch.forEach(({el},j)=>el.classList.toggle('linked',ready?j===2:link&&accepts(fighter,linkButtons[j])));
+   touch.forEach(({el},j)=>el.classList.toggle('linked',hintButton(match.players[slot],j)));
   }
   if(useTouch)draw(touch,match.players[slot],true);
   if(padLayer.classList.contains('julz')!==useTouch){
@@ -7205,11 +7267,23 @@ Located in ./vendor/QRCode
 - project has been modified to work in Node and some refactoring was done for code cleanup
 
 */
-// Wire format v1. Two direction bits, guard and five edge-triggered buttons.
+// Wire format v2. Bits 9..14 store up to three ordered direction presses between ticks.
+// The low three bits still carry held movement for prediction.
+const INPUT_LIMIT=32768;
+function motionBits(taps){
+ let code=0;
+ for(const d of taps)code=((code<<2)|' LRD'.indexOf(d))&63;
+ return code<<9;
+}
+function motionFrom(v){
+ let taps='';
+ for(let code=v>>>9;code;code>>>=2)if(code&3)taps=' LRD'[code&3]+taps;
+ return taps||undefined;
+}
 // Bit 64 is retired. Keep Ultimate and Kick at their original positions.
 const netActions=['jump','light','heavy',null,'ult','alt'];
 function unpackKeys(v){
- return {dir:(v&2?1:0)-(v&1?1:0),guard:!!(v&4),press:netActions.filter((key,i)=>key&&(v&(8<<i)))};
+ return {motion:motionFrom(v),dir:(v&2?1:0)-(v&1?1:0),guard:!!(v&4),press:netActions.filter((key,i)=>key&&(v&(8<<i)))};
 }
 function onlineMatch(config,rules,seed){
  const game=new Match(config,()=>{},()=>{game.seed=(Math.imul(1664525,game.seed)+1013904223)>>>0;return game.seed/4294967296},rules);
@@ -7412,7 +7486,7 @@ const net=(()=>{
   let ws;
   try{ws=socket=new WebSocket(endpoint+(ticket?code:creating?'new':request.code))}catch{return cleanup('Connection unavailable. Try another network.')}
   const expiry=setTimeout(()=>{if(socket===ws)ws.close()},9500);
-  ws.onopen=()=>{if(ws===socket)transmit({t:'join',v:7,...request,ticket})};
+  ws.onopen=()=>{if(ws===socket)transmit({t:'join',v:8,...request,ticket})};
   ws.onerror=()=>{};
   ws.onclose=e=>{
    clearTimeout(expiry);
@@ -7559,8 +7633,7 @@ const net=(()=>{
  }
  function capture(){
   const i=input(0);
-  // Always send normal attacks, including Kick during skill cooldown.
-  return (i.dir<0?1:i.dir>0?2:0)|(i.guard?4:0)|i.press.reduce((mask,k)=>
+  return motionBits(i.motion||'')|(i.dir<0?1:i.dir>0?2:0)|(i.guard?4:0)|i.press.reduce((mask,k)=>
    mask|(8<<netActions.indexOf(k)),0);
  }
  function predict(){
@@ -7635,7 +7708,7 @@ const net=(()=>{
   dc.onmessage=e=>{
    if(channel!==dc||typeof e.data!=='string'||e.data.length>30)return;
    try{const [n,v]=JSON.parse(e.data);
-    if(Number.isInteger(n)&&n>=confirmed&&n<confirmed+44&&Number.isInteger(v)&&v>=0&&v<512)early.set(n,v);
+    if(Number.isInteger(n)&&n>=confirmed&&n<confirmed+44&&Number.isInteger(v)&&v>=0&&v<INPUT_LIMIT)early.set(n,v);
    }catch{}
   };
  }
@@ -7746,6 +7819,7 @@ function initGuide(){
     ['lowCut','Low Cut','kick','sweep','Sweep the blade across the ground to push your rival away.'],
     ['whirlwind','Crimson Spin','skill','spin','Step in and turn once, slicing in both directions. Hits once.'],
     ['lantern','Healing Ward','guard skill','ward','Plant one lantern. Stay within 360 units to recover 2 HP each second. Three enemy hits destroy it.','2 HP/s'],
+    ['moonSlash','Moon Slash','third skill','smash','Send a crescent blade up to 820 units ahead. Jump or guard to avoid a clean hit.'],
     ['fivefold','Fivefold Flash','ult','dive','Leap at your rival for five rapid cuts and land behind them. An enemy hit can interrupt the attack.',total('fivefold','fivefold','fivefold','fivefold','lastCut')]
    ]},
   axl:{
@@ -7756,6 +7830,7 @@ function initGuide(){
     ['heelStrike','Stone Kick','kick','kick','A fast side kick that catches an approaching rival.'],
     ['fault','Fault Line','skill','thrust','Drive the baton forward to knock your rival far back.'],
     ['rockRoll','Boulder Roll','guard skill','tuck','Roll toward your rival from the ground. The first contact launches them.'],
+    ['seismic','Seismic Slam','third skill','smash','Slam the floor and launch nearby rivals on either side. Jump over the shockwave.'],
     ['monuments','Monument Fall','ult','statue','Drop three stone copies of Axl. Each targets your rival again. Getting hit stops the remaining summons.',total('stoneDrop','stoneDrop','stoneFinal')]
    ]},
   rappy:{
@@ -7766,6 +7841,7 @@ function initGuide(){
     ['cashKick','Cash Kick','kick','kick','A quick side kick that makes room for your next throw.'],
     ['coin','Coin Toss','skill','toss','Flick a spinning gold coin up to 940 units. Your rival can block it or jump over it.'],
     ['payday','Payday Rush','guard skill','fan','Dash in from the ground and launch your rival with a fan of cash.'],
+    ['pickpocket','Pickpocket','third skill','slap','Slap your rival and steal up to 12 ultimate points if the hit deals unblocked HP damage.'],
     ['allIn','All In','ult','flip','Spend a full meter for one roll at any range. Once the coin lands, the result ignores guard and shields.','Random']
    ]},
   marci:{
@@ -7777,6 +7853,7 @@ function initGuide(){
     ['dispose','Dispose','skill','burst','On the ground within 270 units, throw your rival behind you. Guard stops the throw.'],
     ['rebound','Rebound','skill','leap','From farther away or in the air, leap forward and stun on landing.'],
     ['protect','Bodyguard','guard skill','brace','Absorb up to 12 damage for 2.5 seconds.','12 shield'],
+    ['skyBreak','Sky Break','third skill','upper','Launch your rival with an uppercut that reaches high enough to catch a jump.'],
     ['unleash','Unleash','ult','knockout','Rush in with four punches, then launch your rival with a pulse. A hit stops the remaining punches.',total('unleash','unleash','unleash','unleash','pulseHit')]
    ]},
   owa:{
@@ -7787,6 +7864,7 @@ function initGuide(){
     ['bigBoot','Big Boot','kick','kick','A long kick with strong knockback. A miss leaves you open.'],
     ['roar','Roar','skill','roar','Send a single shockwave up to 550 units ahead to stop an approach.'],
     ['hotcake','Hotcake Break','guard skill','bite','On the ground, eat to regain up to 12 HP and 10 meter. A hit before the bite cancels both.','Heal'],
+    ['bassCharge','Bass Charge','third skill','dash','Rush forward up to 458 units. A shoulder hit sends your rival flying back.'],
     ['thunder','Thunder Roar','ult','shout','Fire three waves with a stronger final blast. A hit stops any waves you haven’t fired yet.',total('thunder','thunder','echo')]
    ]},
   tusk:{
@@ -7797,6 +7875,7 @@ function initGuide(){
     ['walrusKick','Walrus Kick','kick','high','Kick high to lift your rival and push them away.'],
     ['shards','Ice Shards','skill','burst','Fire a cluster of ice up to 970 units. All three shards count as one hit.'],
     ['snowball','Snowball','guard skill','curl','Roll up to 500 units from the ground and launch on impact. A hit can stop the roll.'],
+    ['frostLock','Frost Lock','third skill','axeDown','Land a freezing axe blow to stun your rival for 0.8 seconds. Guard stops the freeze.'],
     ['walrus','Walrus Punch!','ult','walrus','Rush into a huge uppercut. A guarding rival takes 7 damage and stays grounded.']
    ]},
   julz:{
@@ -7807,6 +7886,7 @@ function initGuide(){
     ['crossKick','Cross Kick','kick','kick','Strike at mid-range. In Eclipse, Claw Sweep deals 18 damage.'],
     ['crucifix','Holy Cross','skill','burst','Send a cross up to 950 units ahead to catch a retreating rival.'],
     ['xRush','Cross Rush','guard skill','dash','Dash forward from the ground and slash to lift your rival.'],
+    ['sanctuary','Sanctuary','third skill','invoke','Push nearby rivals away on either side. Gain an 8 HP shield for 2 seconds.'],
     ['eclipse','Eclipse','ult','shadeIdle','Lunge and transform. The boost starts after the opener.']
    ]}
  };
@@ -7843,8 +7923,9 @@ function initGuide(){
    }
    return [move,title,seq.join(' '),pose,description,damage];
   };
+  const slotFor=seq=>seq==='skill'?1:seq==='guard skill'?2:seq==='third skill'?3:0;
   const commands=profile.moves.filter(m=>m[2].includes('skill')).map(([key,name,seq,pose,desc])=>
-   [key,name,seq,pose,desc,seq==='skill'?'Skill 1':'Skill 2']);
+   [key,name,seq,pose,desc,'Skill '+slotFor(seq)]);
   const list=combos?[
    ...commands,
    sample('KHLH','Mixed launcher','upper','Open with '+kick[1]+', switch to '+heavy[1]+', then use a light hit to set up the launch.'),
@@ -7861,10 +7942,11 @@ function initGuide(){
    const row=document.createElement('article'), image=document.createElement('img');
    image.src=art[id][pose].src;image.alt='';
  
-   const type=id==='cermike'&&seq==='kick'?'Low cut':id==='cermike'&&seq==='jab'?'Light':seq.startsWith('guard')?'Skill 2':seq==='skill'?'Skill 1':act[seq];
-   const kbd=k=>'<kbd>'+map[k]+'</kbd>';
-   const buttons=seq.includes('skill')?[kbd('jab'),kbd('jab'),kbd('heavy'),
-    seq.startsWith('guard')?'<span>'+kbd('guard')+' + '+kbd('kick')+'</span>':kbd('kick')].join(' '):seq.split(' ').map(kbd).join(' ');
+   const slot=slotFor(seq),recipe=skillsByStyle[id][slot-1];
+   const type=slot?'Skill '+slot:id==='cermike'&&seq==='kick'?'Low cut':id==='cermike'&&seq==='jab'?'Light':act[seq];
+   const directions=input.value==='0'?{L:'A',D:'S',R:'D'}:{L:'←',D:'↓',R:'→'};
+   const kbd=k=>'<kbd'+(directions[k]?' class="direction"':'')+'>'+(directions[k]||map[k])+'</kbd>';
+   const buttons=recipe?[...recipe.path,({light:'jab',heavy:'heavy',alt:'kick'})[recipe.button]].map(kbd).join(' '):seq.split(' ').map(kbd).join(' ');
    row.innerHTML='<div class="guideDetail"><div class="guideLine"><h3>'+name+'</h3><span>'+(typeof value==='number'?value+' DMG':value)+'</span></div><p>'+desc+'</p></div><div class="guideKeys">'+(combos?'':'<small>'+type+'</small>')+'<div>'+buttons+'</div></div>';
    row.prepend((!combos&&moveArt.guide(id,key))||image);$('guideList').append(row);
   }
@@ -7875,8 +7957,7 @@ function initGuide(){
     '<div class="'+r.key+'"><b>'+r.weight/10+'%</b><span>'+r.label+'</span><span>'+r.effect+'</span></div>').join('');
    $('guideList').append(table);
   }
-  const hold=input.value==='3'?'Drag down':input.value==='2'?'Hold Down or LB':'Hold '+map.guard;
-  $('guideHelp').textContent='Skills trigger automatically. Tap each step within 0.45 s. '+hold+' on the ground as you press the final '+map.kick+' for Skill 2. No hit required. Both skills share a 5 s cooldown. '+
+  $('guideHelp').textContent='Enter each direction in order, then tap the last attack. Left and right stay fixed. Allow 0.45 s per step. Use Skills 2 and 3 on the ground. All three share a 5 s cooldown. '+
    (combos?'Mix up to four regular hits. Switch after Heavy or Kick. A block or miss stops the hit chain. Damage scales from hit three.':'Use 100% meter for an ultimate. Two attempts per match. A hit in the first 0.5 s breaks it. Practice is unlimited.')+' Damage assumes no guard, shield or boost.'+(connected?' Gamepad controls · Left/right changes fighter, up/down scrolls, X switches tabs, Y starts practice and B goes back.':'');
  }
  function select(i){
