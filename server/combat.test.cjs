@@ -1,7 +1,7 @@
 // Run with node server/combat.test.cjs from a checkout. No dependencies.
 const path=require('node:path');
 const assert=require('node:assert/strict'),fs=require('fs'),code=fs.readFileSync(path.join(__dirname,'room.mjs'),'utf8').split('// One active private room')[0];
-const {Match,alternate,releaseAt,strings,scaledDamage,techniques,onlineMatch,netFrame}=Function(code+';return {Match,alternate,releaseAt,strings,scaledDamage,techniques,onlineMatch,netFrame}')();
+const {Match,skillsByStyle,motionBits,motionFrom,alternate,releaseAt,strings,scaledDamage,techniques,onlineMatch,netFrame}=Function(code+';return {Match,skillsByStyle,motionBits,motionFrom,alternate,releaseAt,strings,scaledDamage,techniques,onlineMatch,netFrame}')();
 const setup=(style,side=0,distance=190)=>{
  const g=new Match([{style},{style}]);g.phase='fight';const a=g.players[side],b=g.players[1-side];a.x=b.x-a.face*distance;
  const out=[],hits=[];g.emit=(k,p,v)=>{if(k==='move')out.push(v);if(k==='hit')hits.push([v,p.hp])}
@@ -64,7 +64,7 @@ for(const id of Object.keys(strings)){
  const cfg=[{style:id},{style:'julz'}];
  const server=onlineMatch(cfg,{},51),local=engine.onlineMatch(cfg,{},51);
  for(let t=0;t<3500;t++){
-  const a=({120:16,130:16,140:32,150:260})[t]|| (t%6===0?16:t%53===0?32:t%97===0?256:0)|2,b=t%170===0?256:t%60<10?4:1;
+  const a=({120:motionBits("LDR")|16,510:motionBits(skillsByStyle[id][2].path)|32})[t]|| (t%6===0?16:t%53===0?32:t%97===0?256:0)|2,b=t%170===0?256:t%60<10?4:1;
   netFrame(server,a,b);engine.netFrame(local,a,b);
   if(t%47===0)assert.equal(JSON.stringify(server),JSON.stringify(local));
  }
@@ -124,61 +124,84 @@ for(const id of Object.keys(strings))for(const side of [0,1]){
  }
 }
 console.log('PASS',verified,'mixed paths in center and corners,',rapid,'rapid input patterns')
-// Commands consume input edges even during hitstop. Hits are optional.
-const skills={
- julz:['crucifix','xRush'],cermike:['whirlwind','lantern'],axl:['fault','rockRoll'],
- marci:['dispose','protect'],rappy:['coin','payday'],owa:['roar','hotcake'],tusk:['shards','snowball']
+// Keep expected motions independent of the guide and CPU definition.
+const expected={
+ marci:['dispose','DL','protect','DR','skyBreak'],
+ owa:['roar','DL','hotcake','RDL','bassCharge'],
+ tusk:['shards','DR','snowball','RD','frostLock'],
+ julz:['crucifix','DR','xRush','RDL','sanctuary'],
+ rappy:['coin','DR','payday','RL','pickpocket'],
+ axl:['fault','DR','rockRoll','RDL','seismic'],
+ cermike:['whirlwind','DL','lantern','DR','moonSlash']
 };
-const command=['light','light','heavy','alt'];
-let casts=0;
-for(const id of Object.keys(strings))for(const side of [0,1])for(const down of [false,true]){
- for(const distance of [190,620])for(const gap of [1,5,12,18,27]){
-  const {g,a,b,out,step}=setup(id,side,distance);
-  for(let f=0;f<175&&!a.cool;f++)step(command[f/gap],down&&f===3*gap);
-  const expected=id==='marci'&&distance===620&&!down?'rebound':skills[id][Number(down)];
-  assert.equal(out.at(-1),expected,[id,side,down,distance,gap,out].join(' '));
-  assert.equal(a.cool,300);assert.equal(a.pendingSkill,0);assert.equal(a.command,0);
-  const count=out.length;
-  for(let f=0;f<65;f++)step('skill',!down);
-  assert.equal(out.length,count);casts++;
+const direction=d=>({dir:d==='L'?-1:d==='R'?1:0,guard:d==='D'});
+let checks=0;
+for(const [id,[first,m2,second,m3,third]] of Object.entries(expected))for(const side of [0,1]){
+ for(const [path,key,move] of [['LDR','light',first],[m2,'alt',second],[m3,'heavy',third]]){
+  assert.equal(motionFrom(motionBits(path)),path);
+  for(const distance of [190,620])for(const gap of [0,1,6,16,27]){
+   const {a,b,g,step,out}=setup(id,side,distance);
+   const send=input=>g.advance(side?[{},input]:[input,{}]);
+   if(!gap)send({motion:path,press:[key]});
+   else{
+    for(const d of path){send(direction(d));for(let f=1;f<gap;f++)step()}
+    step(key);
+   }
+   const wanted=move==='dispose'&&distance>270?'rebound':move;
+   assert.deepEqual(out,[wanted],[id,side,distance,gap,path,out].join(' '));
+   assert.equal(a.cool,300);assert.equal(a.pendingSkill,0);assert.equal(a.command,'');
+   for(let f=0;f<100;f++)step();
+   assert.equal(a.cool>0,true);assert.equal(a.move,'');
+   send({motion:'LDR',press:['light']});assert.equal(out.at(-1),'jab');
+   checks++;
+  }
  }
- for(const path of ['S','LS','HS','LLS','LHKS','LLHS','LLHL','LLH']){
-  const {a,g,step}=setup(id,side);
-  for(let f=0;f<125;f++)step(keyFor[path[f/8]]||(path[f/8]==='S'?'skill':null),down);
-  assert.equal(a.cool,0);g.begin(a,'skill',down);assert.equal(a.cool,0);
+ for(const sequence of ['LLHK','LLHS','S','LHK','LLLL']){
+  const {step,a}=setup(id,side);
+  for(const button of sequence){step(keyFor[button]||'skill');for(let f=0;f<10;f++)step()}
+  assert.equal(a.cool,0);assert.equal(a.pendingSkill,0);
  }
 }
-for(const cancel of ['late','chord','hit','cooldown','round','pending']){
- const {a,b,g,step}=setup('julz',0,610);
- if(cancel==='cooldown')a.cool=3;
- for(const k of command.slice(0,3))step(k);
- if(cancel==='chord')g.advance([{press:['heavy','alt']},{}]);
- if(cancel==='late')for(let i=0;i<27;i++)step();
- if(cancel==='pending'){step('alt');assert(a.pendingSkill)}
- if(cancel==='hit'||cancel==='pending')g.hit(b,a,'jab');
- if(cancel==='round'){g.reset();g.phase='fight'}
- step('alt',true);for(let i=0;i<100;i++)step();
- assert.equal(g.players[0].cool,0,cancel);
-}
-console.log('PASS',casts,'skill commands, invalid shortcuts, interruptions and resets');
-
-// A completed command spends only the skill. During its cooldown the same
-// buttons remain ordinary attacks. The retired key cannot cast a skill.
-for(const id of Object.keys(strings))for(const down of [false,true]){
- const {a,b,g,out,step}=setup(id,0,620);
- for(const key of command)step(key,down&&key==='alt');
+console.log('PASS',checks,'motion inputs across both sides and distances')
+for(const issue of ['stale','held','wrong','interrupted','reset','chord','cooldown','early','pending']){
+ const {step,g,a,b}=setup('julz',0,600);
+ if(issue==='cooldown')a.cool=4;
+ if(issue==='pending')step('heavy');
+ if(issue==='early')step('light');
+ for(const d of issue==='wrong'?'RDL':'LDR')g.advance([direction(d),{}]);
+ if(issue==='held'||issue==='stale')for(let f=0;f<27;f++)g.advance([issue==='held'?{dir:1}:{},{}]);
+ if(issue==='reset'){g.reset();g.phase='fight'}
+ if(issue==='pending'){step('light');assert.equal(a.pendingSkill,1)}
+ if(issue==='interrupted'||issue==='pending')g.hit(b,a,'jab');
+ if(issue==='chord')g.advance([{press:['light','heavy']},{}]);
+ else if(issue!=='early')step('light');
  for(let f=0;f<100;f++)step();
- assert.deepEqual(out,['jab',id==='marci'&&!down?'rebound':skills[id][Number(down)]]);
- assert(a.cool>0);
- for(const key of command.slice(0,3))step(key);
- for(let f=0;f<65;f++)step();
- step('alt',down);
- assert.equal(out.at(-1),alternate[id]);
+ assert.equal(g.players[0].cool,0,issue);
 }
-for(const end of [64,68,256,260]){
- const g=onlineMatch([{style:'julz'},{style:'owa'}],{},25);g.phase='fight';
- for(const key of [16,16,32,end])netFrame(g,key,0);
- for(let t=0;t<60;t++)netFrame(g,0,0);
- assert.equal(g.players[0].cool>0,end>=256);
+{
+ const {step,g,a,b}=setup('julz',0);
+ step('light');while(!g.stop)step();
+ g.advance([{motion:'LDR',press:['light']},{}]);
+ assert(a.pendingSkill);for(let f=0;f<14;f++)step();assert.equal(a.move,'crucifix');
 }
-console.log('PASS automatic finishes, cooldown kicks and retired network inputs')
+for(const [id,[,,,,key]] of Object.entries(expected))for(const block of [false,true]){
+ const {step,g,a,b,out}=setup(id,0,id==='cermike'?620:id==='owa'?540:200);
+ b.power=50;
+ const m=techniques[key];
+ g.advance([{motion:expected[id][3],press:['heavy']},{guard:block}]);
+ for(let f=1;f<(id==='cermike'?48:m.startup);f++)step(null,false,block);
+ assert.deepEqual(out,[key]);assert.equal(g.stats[0].attacks,1);
+ assert.equal(g.stats[0].skills,Number(!block),id);
+ assert.equal(b.hp,150-(block?Number(m.damage>=11):m.damage),id);
+ if(id==='rappy'){assert.equal(b.power,block?50:41);assert.equal(a.power,block?0:17.5)}
+ if(id==='tusk')assert.equal(b.stun,block?0:48);
+ if(id==='julz'){assert.equal(a.barrier,8);assert.equal(a.shieldTime,120)}
+}
+for(const id of ['axl','marci']){
+ const {step,g,a,b}=setup(id,0);
+ const m=techniques[expected[id][4]];
+ g.advance([{motion:expected[id][3],press:['heavy']},{}]);
+ for(let f=1;f<m.startup+5;f++){b.y=185;b.vy=0;step()}
+ assert.equal(b.hp,id==='axl'?150:137)
+}
+console.log('PASS cooldown, interruption, frozen frames, new damage, guard, anti-air and meter transfer')
