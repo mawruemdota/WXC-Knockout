@@ -11,7 +11,45 @@ const altNames={lowCut:'Low Cut',cleave:'Overhead Cut',whirlwind:'Crimson Spin',
 const lights=['jab','cross','hook','finish'];
 const heavyByStyle={marci:'smash',owa:'drive',tusk:'axe',julz:'keyboard',cermike:'cleave',axl:'baton',rappy:'cashSlap'};
 const attackKey={light:'L',heavy:'H',alt:'K'};
-const linkButtons=['light','heavy','alt','skill'];
+const linkButtons=['light','heavy','alt'];
+// Count distinct button edges, not successful hits. Projectile and healing
+// commands must work outside melee range. Store the progress in match state
+// so prediction, rollback, reconnects and spectators use the same rules.
+const COMMAND_GAP=27; // 450 ms per step at 60 Hz, excluding impact pauses.
+function resetCommand(p){
+ p.command=p.commandTime=p.pendingSkill=p.cpuCommand=p.cpuWait=0;
+}
+function skillReady(p){return p.command===3&&!p.cool&&!p.stun&&!p.thrown&&!p.pendingSkill}
+function readCommand(p,input,freeze=false){
+ if(p.stun||p.thrown||p.cool){resetCommand(p);return}
+ if(p.pendingSkill)return;
+ const keys=input?.press;
+ if(!keys?.length){
+  if(!freeze&&p.commandTime&&!--p.commandTime)p.command=0;
+  return;
+ }
+ // A chord cannot satisfy two steps. Guard is a direction, not an attack.
+ if(keys.length!==1||p.move&&!p.route){p.command=p.commandTime=0;return}
+ const key=keys[0];
+ if(key==='skill'&&skillReady(p)){
+  p.command=p.commandTime=0;
+  const second=!!input.guard;
+  if(second&&(p.y||p.takeoff||p.style==='cermike'&&p.ward))return;
+  p.pendingSkill=second?2:1;
+  p.follow=null;
+  return;
+ }
+ if(key==='light')p.command=p.command===1||p.command===2?2:1;
+ else if(key==='heavy'&&p.command===2)p.command=3;
+ else p.command=0;
+ p.commandTime=p.command?COMMAND_GAP:0;
+}
+function skillRelease(p){
+ // A completed command may branch out of a connected hit. A miss or a
+ // block must finish its normal recovery, even if the command was fast.
+ return !p.move||p.contact==='hit'&&(linkSource(p)||p.route==='LLH')&&
+  p.age>=techniques[p.move].startup+3;
+}
 // All branches use a single pending press, measured in active simulation ticks.
 // A hit pause suspends the window, but still accepts input from either player.
 const LINK={buffer:9,close:22};
@@ -49,11 +87,11 @@ function releaseAt(p){
 }
 function linkEnd(p){return p.move in lightStage?LINK.close:releaseAt(p)+6}
 function canLink(p){
- return p.confirmed&&!p.follow&&linkSource(p)&&p.age<=linkEnd(p);
+ return !p.pendingSkill&&p.confirmed&&!p.follow&&linkSource(p)&&p.age<=linkEnd(p);
 }
 function accepts(p,key){
  if(!linkSource(p))return false;
- if(key==='skill')return !p.cool;
+ if(key==='skill')return false;
  return key==='light'||(key==='heavy'||key==='alt')&&!p.route.endsWith(attackKey[key]);
 }
 function actionEnd(p){
@@ -81,12 +119,11 @@ function impactStop(move,blocked){
  return techniques[move].damage>=11?5:3;
 }
 function cancelAt(p,key){
- if(key==='skill')return techniques[p.move].startup+3;
  if(key==='alt'||key==='heavy')return techniques[p.move].startup+(p.move in lightStage?5:4);
  return releaseAt(p);
 }
 function bufferPress(p,input){
- if(!input?.press?.length||p.stun||p.thrown||!linkSource(p)||p.contact==='guard'||p.age>linkEnd(p))return;
+ if(p.pendingSkill||!input?.press?.length||p.stun||p.thrown||!linkSource(p)||p.contact==='guard'||p.age>linkEnd(p))return;
  if(!p.confirmed&&p.age>=techniques[p.move].startup+4)return;
  // A different button can be tapped during windup, but will only fire on
  // contact. One pending action, with a deliberate switch preferred to a jab repeat.
@@ -171,6 +208,7 @@ for(const m of Object.values(techniques)){
 }
 function fighter(i){
  return {i,x:i?1110:490,y:0,vy:0,vx:0,takeoff:0,drift:0,face:i?-1:1,walk:0,pace:0,hp:MAX_HP,trail:MAX_HP,power:0,uses:ULT_LIMIT,broken:0,cool:0,
+ command:0,commandTime:0,pendingSkill:0,cpuCommand:0,cpuWait:0,cpuDown:false,
  payout:null,luckStun:0,shadow:0,barrier:0,shieldTime:0,thrown:null,move:'',route:'',pursuit:0,age:0,struck:false,block:false,stun:0,flash:0,combo:0,chain:0,confirmed:false,follow:null,contact:null,fromMove:null,reaction:null,bounce:0,freezeKey:null,plan:[],think:15+i*8,
  aiDir:0,aiGuard:false,call:'',show:0};
 }
@@ -198,7 +236,7 @@ class Match{
  }
  ai(p,o){
   const d=Math.abs(p.x-o.x),r=this.rng;
-  if(--p.think<=0){
+  if(!p.cpuCommand&&!p.pendingSkill&&--p.think<=0){
    p.think=10+Math.floor(r()*14);p.aiGuard=false;p.aiDir=0;
    if(!p.plan.length&&!p.stun&&!p.move){
     if(charging(o)&&d<222&&r()<.46)p.plan=['light'];
@@ -224,14 +262,24 @@ class Match{
      if(choice<.22)p.aiGuard=true;
      else if(choice<.32)p.aiDir=-p.face;
      else if(choice<.43)p.plan=['light','light','light','light'];
-     else if(choice<.57)p.plan=['light','light',r()<.68?'heavy':'skill'];
+     else if(choice<.57)p.plan=!p.cool&&r()<.32?['skill']:['light','light','heavy'];
      else if(choice<.62)p.plan=['alt','light','heavy','light'];
      else if(choice<.67)p.plan=['alt'];
-     else if(choice<.71)p.plan=['heavy','alt','light',p.cool?'heavy':'skill'];
-     else if(choice<.78)p.plan=!p.cool&&choice<.73?['heavy','skill']:['heavy'];
+     else if(choice<.71)p.plan=['heavy','alt','light','heavy'];
+     else if(choice<.78)p.plan=['heavy'];
      else p.plan=[p.cool?'light':'skill'];
     }
    }
+  }
+  // CPU fighters press the same four buttons, including at range.
+  if(!p.move&&!p.stun&&!p.cool&&p.plan[0]==='skill'){
+   p.plan=[];p.cpuCommand=1;p.cpuWait=0;p.cpuDown=p.aiGuard;p.aiGuard=false;
+  }
+  if(p.cpuCommand){
+   if(p.cpuWait>0){p.cpuWait--;return {}}
+   const key=['light','light','heavy','skill'][p.cpuCommand-1];
+   p.cpuCommand=key==='skill'?0:p.cpuCommand+1;p.cpuWait=8;
+   return {press:[key],guard:key==='skill'&&p.cpuDown};
   }
   if(p.stun||p.move&&p.age>=techniques[p.move].startup+4&&!p.confirmed)p.plan=[];
   let press=[];
@@ -239,7 +287,12 @@ class Match{
   return {dir:p.aiDir,guard:p.aiGuard,press};
  }
  begin(p,key,guard=false){
-  const previous=p.confirmed?p.route:'';
+  if(key==='skill'){
+   if(!p.pendingSkill||p.cool||!skillRelease(p))return;
+   guard=p.pendingSkill===2;resetCommand(p);
+   if(guard&&(p.y||p.takeoff))return;
+  }
+  const previous=p.confirmed||key==='skill'&&p.contact==='hit'?p.route:'';
   const route=attackKey[key]?previous+attackKey[key]:'';
   let move=route?basicMove(p.style,route):null;
   if(this.config[p.i].style==='marci'){
@@ -279,7 +332,7 @@ class Match{
   p.skillCast=key==='skill';
   if(move==='protect'){p.barrier=12;p.shieldTime=150;}
   if(move==='rebound'){p.vy=0;p.drift=0;p.takeoff=0;p.launchY=p.y;}
-  if(key==='ult'){p.power=0;if(!this.practice)p.uses--;p.broken=0;p.payout=null;}
+  if(key==='ult'){resetCommand(p);p.power=0;if(!this.practice)p.uses--;p.broken=0;p.payout=null;}
   p.fromMove=previous?p.move:null;p.contact=null;
   p.move=move;p.route=route;
   const m=techniques[move],rival=this.players[1-p.i];
@@ -308,6 +361,7 @@ class Match{
   this.emit('move',p,move);
  }
  interrupt(p){
+  resetCommand(p);
   const key=p.move;
   if(charging(p)||channeling(p)){
    p.broken=52;p.plan=[];p.follow=null;p.show=0;
@@ -328,6 +382,7 @@ class Match{
   if(change<0)target.flash=8;
   if(!r.self&&(change<0||r.stun)&&techniques[target.move]?.super)this.interrupt(target);
   if(r.stun){
+   resetCommand(target);
    target.stun=Math.max(target.stun,r.stun);target.luckStun=r.stun;
    target.walk=0;target.takeoff=0;target.block=false;target.follow=null;target.plan=[];
    if(!r.self){target.move='';target.route='';target.confirmed=false;target.age=0;target.show=0;}
@@ -339,6 +394,7 @@ class Match{
   this.emit('payout',p,r.key);
  }
  act(p,o,input){
+  readCommand(p,input);
   if(p.payout&&!--p.payout.life)p.payout=null;
   if(p.luckStun)p.luckStun--;
   for(const k of ['shadow','cool','stun','flash','chain','show','broken'])if(p[k]>0)p[k]--;
@@ -359,10 +415,12 @@ class Match{
   else{
    const frozen=p.freezeKey;p.freezeKey=null;
    const key=frozen?.key||input.press?.[0];
-   if(!p.move){
+   if(p.pendingSkill){
+    if(skillRelease(p))this.begin(p,'skill');
+   }else if(!p.move){
     if(key){
      if(key==='jump'){if(!p.y&&!p.takeoff)p.takeoff=5;}
-     else this.begin(p,key,frozen?.guard??input.guard);
+     else if(key!=='skill')this.begin(p,key,frozen?.guard??input.guard);
     }
     if(!p.move){
      p.block=!!input.guard&&!p.takeoff&&!p.y&&p.vy===0;
@@ -577,8 +635,9 @@ class Match{
   if(this.stop){
    this.players.forEach((p,i)=>{
     const input=inputs[i],key=input?.press?.[0];
+    readCommand(p,input,true);
     if(p.move)bufferPress(p,input);
-    else if(key&&!p.stun&&!p.thrown&&!p.freezeKey&&!(key==='skill'&&p.cool))p.freezeKey={key,guard:!!input.guard};
+    else if(key&&!p.stun&&!p.thrown&&!p.freezeKey&&key!=='skill')p.freezeKey={key,guard:!!input.guard};
    });
    this.stop--;return;
   }
@@ -772,7 +831,7 @@ class Arena {
    if(!p){
     clearTimeout(timer);
     const reject=msg=>{done=true;drop(ws,msg)};
-    if(m.t!=='join'||m.v!==5)return reject('Refresh the game to join.');
+    if(m.t!=='join'||m.v!==6)return reject('Refresh the game to join.');
     if(creating){
      if(this.code)return reject('Code busy. Create again.');
     }else if(this.closed||!this.host)return reject('Room not found or expired.');
