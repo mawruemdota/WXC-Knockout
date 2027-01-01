@@ -266,11 +266,22 @@ for(const m of Object.values(techniques)){
  if(m.end>1&&m.damage>0&&!m.super)m.end+=ATTACK_RECOVERY;
 }
 function fighter(i){
- return {i,x:i?1110:490,y:0,vy:0,vx:0,takeoff:0,drift:0,face:i?-1:1,walk:0,pace:0,hp:MAX_HP,trail:MAX_HP,power:0,uses:ULT_LIMIT,broken:0,cool:[0,0,0],dazed:0,silence:0,hitAge:0,capped:false,pendingUlt:false,
+ return {i,items:[-1,-1,-1],maxHp:MAX_HP,x:i?1110:490,y:0,vy:0,vx:0,takeoff:0,drift:0,face:i?-1:1,walk:0,pace:0,hp:MAX_HP,trail:MAX_HP,power:0,uses:ULT_LIMIT,broken:0,cool:[0,0,0],dazed:0,silence:0,hitAge:0,capped:false,pendingUlt:false,
  command:'',commandTime:0,heldDirs:0,pendingSkill:0,cpuCommand:0,cpuWait:0,cpuSkill:0,
  payout:null,luckStun:0,shadow:0,barrier:0,shieldTime:0,thrown:null,move:'',route:'',pursuit:0,age:0,struck:false,block:false,stun:0,flash:0,combo:0,chain:0,confirmed:false,follow:null,contact:null,fromMove:null,reaction:null,bounce:0,freezeKey:null,plan:[],think:15+i*8,
  aiDir:0,aiGuard:false,call:'',show:0};
 }
+const GOODS=[
+ {name:'Iron Fist',effect:'+1 damage per basic hit'},
+ {name:'Arc Blade',effect:'+2 damage per skill hit'},
+ {name:'Vitality Orb',effect:'+10 max HP each round'},
+ {name:'Magic Cloak',effect:'Take 2 less damage per skill hit'},
+ {name:'Speed Boots',effect:'+12% walk speed · +4 HP'},
+ {name:'Purity Charm',effect:'−30% stun & silence · +4 HP'}
+];
+const categories=['Offense','Defense','Utility'];
+const hasGear=(p,id)=>p.items[id>>1]===id;
+const statusLength=(p,t)=>hasGear(p,5)?Math.round(t*.7):t;
 class Match{
  constructor(config,emit=()=>{},rng=Math.random,rules={}){
   this.practice=rules.practice===true;
@@ -279,6 +290,7 @@ class Match{
   this.config=config;this.emit=emit;this.rng=rng;this.wins=[0,0];
   // One ledger per match. Projectile IDs keep late and multi-hit attacks tied to their cast.
   this.stats=[0,1].map(()=>({damage:0,attacks:0,landed:0,skills:0,blocks:0,best:0,recent:[]}));
+  this.shopTime=rules.broadcast?1800:900;this.shop=null;this.stock=null;
   this.round=1;this.reset();
  }
  reset(){
@@ -287,11 +299,48 @@ class Match{
   this.players=[0,1].map(i=>({...fighter(i),style:this.config[i].style,
    uses:this.practice?Infinity:(previous?.[i].uses??ULT_LIMIT),
    power:this.practice?0:(previous?.[i].power??0)}));this.shots=[];this.timer=this.seconds*60;this.cam=800;this.zoom=.935;
+  if(previous)for(const p of this.players){
+   p.items=previous[p.i].items.slice();
+   p.hp=p.trail=p.maxHp=MAX_HP+(hasGear(p,2)?10:0)+(p.items[2]>=0?4:0);
+  }
   this.stop=0;this.phase='intro';this.delay=95;this.winner=-1;this.finished=false;this.ticks=0;
   if(this.practice){
    this.players[0].x=705;this.players[1].x=895;this.players[0].power=100;
    this.phase='fight';this.ticks=20;this.rest=0;this.tip=this.players[0].style==='cermike'?'Start with a thrust':'Start with a jab';this.dirty=false;
   }
+ }
+ openShop(){
+  // Mirror the stock for empty slots. Alternate the two items to avoid
+  // repeated rolls. An occupied slot always offers the other item.
+  if(!this.stock)this.stock=categories.map((_,j)=>2*j+Number(this.rng()>=.5));
+  else this.stock=this.stock.map(id=>id^1);
+  const offers=this.players.map(p=>p.items.map((id,j)=>id<0?this.stock[j]:id^1));
+  this.phase='shop';this.stop=0;
+  this.shop={offers,picks:[-1,-1],time:this.shopTime,reveal:0};
+ }
+ autoBuy(i){
+  const open=[0,1,2].filter(j=>this.players[i].items[j]<0);
+  const pool=open.length?open:[0,1,2];
+  return pool[Math.floor(this.rng()*pool.length)];
+ }
+ shopStep(inputs){
+  const s=this.shop;
+  if(s.reveal){
+   if(!--s.reveal){this.shop=null;this.round++;this.reset()}
+   return;
+  }
+  for(const i of [0,1]){
+   if(s.picks[i]>=0)continue;
+   const j=inputs[i]===null&&s.time<=this.shopTime-75?this.autoBuy(i):inputs[i]?.buy;
+   if(Number.isInteger(j)&&j>=0&&j<3)s.picks[i]=j;
+  }
+  if(--s.time>0&&s.picks.includes(-1))return;
+  for(const i of [0,1]){
+   if(s.picks[i]<0)s.picks[i]=this.autoBuy(i);
+   const j=s.picks[i];
+   this.players[i].items[j]=s.offers[i][j];
+  }
+  s.reveal=120;
  }
  ai(p,o){
   const d=Math.abs(p.x-o.x),r=this.rng;
@@ -302,10 +351,10 @@ class Match{
     if(charging(o)&&d<222&&r()<.46)p.plan=['light'];
     else if((o.move||this.shots.some(s=>s.owner!==p.i))&&r()<.38)p.aiGuard=true;
     else if(ultReady(p)&&(d<580||p.style==='axl'||p.style==='rappy'||p.style==='owa')&&(!o.move||o.stun||r()<.3))p.plan=['ult'];
-    else if(this.config[p.i].style==='owa'&&available(p,2)&&p.hp<=MAX_HP-12&&d>355&&r()<.75){
+    else if(this.config[p.i].style==='owa'&&available(p,2)&&p.hp<=p.maxHp-12&&d>355&&r()<.75){
      p.aiGuard=true;p.plan=['skill'];
     }
-    else if(p.style==='cermike'&&available(p,2)&&p.hp<MAX_HP-8&&d>310&&r()<.6){
+    else if(p.style==='cermike'&&available(p,2)&&p.hp<p.maxHp-8&&d>310&&r()<.6){
      p.aiGuard=true;p.plan=['skill'];
     }
     else if(d>225){
@@ -425,7 +474,7 @@ class Match{
   const r=rollAllIn(this.rng),target=r.self?p:o;
   const prior=target.hp;
   // All In changes HP directly, independent of range, guard or shield.
-  if(r.heal&&target.hp>0)target.hp=Math.min(MAX_HP,target.hp+r.heal);
+  if(r.heal&&target.hp>0)target.hp=Math.min(target.maxHp,target.hp+r.heal);
   if(r.key==='jackpot')target.hp=0;
   if(r.damage)target.hp=Math.max(0,target.hp-r.damage);
   const change=target.hp-prior;
@@ -435,11 +484,11 @@ class Match{
   if(!r.self&&(change<0||r.stun)&&techniques[target.move]?.super)this.interrupt(target);
   if(r.stun){
    resetCommand(target);target.pendingUlt=false;
-   target.stun=Math.max(target.stun,r.stun);target.luckStun=r.stun;
+   target.luckStun=statusLength(target,r.stun);target.stun=Math.max(target.stun,target.luckStun);
    target.walk=0;target.takeoff=0;target.block=false;target.follow=null;target.plan=[];
    if(!r.self){target.move='';target.route='';target.confirmed=false;target.age=0;target.show=0;}
   }
-  const detail=r.key==='jackpot'?'K.O.':r.stun?(r.stun/60)+'s':(change>=0?'+':'')+change+' HP';
+  const detail=r.key==='jackpot'?'K.O.':r.stun?+(target.luckStun/60).toFixed(2)+'s':(change>=0?'+':'')+change+' HP';
   p.payout={...r,detail,life:94};p.show=0;
   if(this.practice)this.tip=r.label+'  '+detail;
   if(r.key==='jackpot'||r.key==='big')this.stop=Math.max(this.stop,9);
@@ -481,7 +530,7 @@ class Match{
     if(!p.move){
      p.block=!!input.guard&&!p.takeoff&&!p.y&&p.vy===0;
      p.walk=p.block||p.takeoff||p.y?0:(input.dir||0);
-     p.x+=p.walk*7.4;p.pace+=p.walk*.18;
+     p.x+=p.walk*7.4*(hasGear(p,4)?1.12:1);p.pace+=p.walk*.18;
     }
    }else{
     const pending=p.follow;
@@ -523,7 +572,7 @@ class Match{
    if(p.move==='sanctuary'&&p.age===m.startup){p.barrier=8;p.shieldTime=120}
    if(p.move==='hotcake'&&p.age===m.startup){
     // Eating can be interrupted before the bite. Award the benefits once.
-    const heal=Math.min(12,MAX_HP-p.hp),charge=p.uses?Math.min(10,100-p.power):0;
+    const heal=Math.min(12,p.maxHp-p.hp),charge=p.uses?Math.min(10,100-p.power):0;
     p.hp+=heal;p.trail=Math.max(p.trail,p.hp);p.power+=charge;
     p.call=[heal&&('+'+heal+' HP'),charge&&('+'+Math.ceil(charge)+' ULT')].filter(Boolean).join('  ')||'Full!';
     p.show=40;this.emit('bite',p,p.move);
@@ -577,12 +626,14 @@ class Match{
   const current=p.move===move&&cast===p.cast;
   const power=current&&p.route?routePower(move,p.route):m.damage;
   const base=p.shadow&&!m.super?Math.round(power*SHADOW_DAMAGE):power;
-  const damage=scaledDamage(base,o.stun?p.combo:0);
+  // Gear never buffs ultimates, chip, healing or ward damage.
+  const bonus=m.super?0:skill?(hasGear(p,1)?2:0)-(hasGear(o,3)?2:0):hasGear(p,0)?1:0;
+  const damage=scaledDamage(Math.max(1,base+bonus),o.stun?p.combo:0);
   const raw=b?(move==='fivefold'||move==='lastCut'?1:move==='stoneDrop'?2:move==='stoneFinal'?3:move==='thunder'?2:move==='echo'?4:move==='unleash'?1:move==='pulseHit'?4:m.super?7:m.damage>=11?1:0):damage;
   const absorbed=Math.min(raw,o.barrier),dmg=Math.min(o.hp,raw-absorbed);
   o.barrier-=absorbed;
   if(!b&&p.hp>0&&this.config[p.i].style==='marci'&&dmg>0){
-   p.hp=Math.min(MAX_HP,p.hp+Math.floor(dmg*0.1));
+   p.hp=Math.min(p.maxHp,p.hp+Math.floor(dmg*0.1));
    p.trail=Math.max(p.hp,p.trail);
   }
   o.hp=Math.max(0,o.hp-dmg);
@@ -631,9 +682,9 @@ class Match{
    }
    // Normal hit reactions stay separate from timed stun and silence.
    const effect=dmg>0?statusMoves[move]:null;
-   if(effect?.stun)o.dazed=Math.max(o.dazed,effect.stun);
-   if(effect?.silence)o.silence=Math.max(o.silence,effect.silence);
-   o.stun=Math.max(o.luckStun,o.dazed,m.stun,linking?20:0);o.flash=8;o.combo=o.chain=0;o.show=0;
+   if(effect?.stun)o.dazed=Math.max(o.dazed,statusLength(o,effect.stun));
+   if(effect?.silence)o.silence=Math.max(o.silence,statusLength(o,effect.silence));
+   o.stun=Math.max(o.luckStun,o.dazed,move==='frostLock'&&effect?statusLength(o,m.stun):m.stun,linking?20:0);o.flash=8;o.combo=o.chain=0;o.show=0;
 
    const fall=move==='finish'||move==='rising'||move==='walrus'||move==='pulseHit'||move==='echo'||move==='stoneFinal';
    o.reaction=move==='frostLock'?'frozen':fall?'fall':m.lift?'air':move==='hook'||move==='cross'&&p.style==='owa'||move===alternate[p.style]?'body':heavyMoves.has(move)||move==='cross'?'side':'head';
@@ -671,7 +722,7 @@ class Match{
   }
   if(!owner.ward)return;
   if(w.age%60===0&&owner.hp>0&&Math.abs(owner.x-w.x)<=360){
-   owner.hp=Math.min(MAX_HP,owner.hp+2);owner.trail=Math.max(owner.trail,owner.hp);
+   owner.hp=Math.min(owner.maxHp,owner.hp+2);owner.trail=Math.max(owner.trail,owner.hp);
   }
  }
  // Commit to the rival at release. Four short aerial passes lead into
@@ -700,8 +751,9 @@ class Match{
   }
  }
  advance(inputs=[{},{}]){
+  if(this.phase==='shop'){this.shopStep(inputs);return}
   if(this.phase==='result'){
-   if(!this.finished&&--this.delay<=0){this.round++;this.reset();}
+   if(!this.finished&&--this.delay<=0)this.openShop();
    return;
   }
   if(this.phase==='intro'){if(--this.delay<=0)this.phase='fight';return;}
@@ -830,6 +882,10 @@ function onlineMatch(config,rules,seed){
  return game;
 }
 function netFrame(game,a,b){
+ // Only the server issues 64..66 during the shop, together at reveal.
+ if(game.phase==='shop'){
+  game.advance([a,b].map(v=>({buy:v-64})));return;
+ }
  for(const s of game.shots)s.previousX=s.x;
  game.advance([unpackKeys(a),unpackKeys(b)]);
 }
@@ -868,6 +924,10 @@ class Arena {
   this.pacer=setInterval(()=>this.advanceClock(),100);
   this.seq++;this.queues=[[],[]];this.started=Date.now();this.base=this.frame;
   this.publish();this.all(this.snapshot());
+  if(this.game.shop&&!this.game.shop.reveal)for(const p of this.players){
+   const slot=this.cart[p.slot];
+   if(slot>=0&&p.ws)send(p.ws,{t:'bought',seq:this.seq,round:this.game.round,slot});
+  }
  }
  invalidate(){
   this.revision++;
@@ -918,7 +978,7 @@ class Arena {
    if(!p){
     clearTimeout(timer);
     const reject=msg=>{done=true;drop(ws,msg)};
-    if(m.t!=='join'||m.v!==9)return reject('Refresh the game to join.');
+    if(m.t!=='join'||m.v!==10)return reject('Refresh the game to join.');
     if(creating){
      if(this.code)return reject('Code busy. Create again.');
     }else if(this.closed||!this.host)return reject('Room not found or expired.');
@@ -971,7 +1031,7 @@ class Arena {
   }
   if(m.t==='leave'){this.remove(p);return}
   if(['rules','start','reset','lock'].includes(m.t)&&!p.host)return fail('Only the host can do that.');
-  if(['pick','ready','input','signal','again'].includes(m.t)&&p.slot<0)return fail('Spectators cannot play.');
+  if(['pick','ready','input','signal','again','buy'].includes(m.t)&&p.slot<0)return fail('Spectators cannot play.');
   if(m.t==='reset'&&this.phase!=='lobby'){this.lobby();return}
   if(this.held)return;
   if(m.t==='again'&&this.phase==='result'&&m.matchId===this.matchId){
@@ -989,6 +1049,13 @@ class Arena {
    return;
   }
   if(this.phase==='prediction'&&m.t==='lock')return this.begin();
+  if(m.t==='buy'){
+   if(this.phase!=='fight'||m.seq!==this.seq||m.round!==this.game.round||
+      !this.game.shop||this.game.shop.reveal||!choice(m.slot,3))return;
+   if(this.cart[p.slot]<0)this.cart[p.slot]=m.slot;
+   send(p.ws,{t:'bought',seq:this.seq,round:m.round,slot:this.cart[p.slot]});
+   return;
+  }
   if(this.phase==='fight'&&m.t==='input')return this.ingest(p,m);
   if(this.phase!=='lobby')return;
   if(m.t==='rules'){
@@ -1028,8 +1095,19 @@ class Arena {
   // stops painting then contributes neutral input. A lost connection pauses.
   while(this.frame<due&&this.frame<n+24&&!this.game.finished){
    if((!a.length||!b.length)&&this.frame>=due-10)break;
-   const x=a.shift()??0,y=b.shift()??0;
-   netFrame(this.game,x,y);this.frame++;keys.push(x,y);
+   let x=a.shift()??0,y=b.shift()??0;
+   const s=this.game.shop;
+   if(s){
+    // Never disclose a pending purchase in checkpoints or peer inputs.
+    x=y=0;
+    if(!s.reveal&&(s.time<=1||!this.cart.includes(-1))){
+     if(this.cart[0]>=0)x=64+this.cart[0];
+     if(this.cart[1]>=0)y=64+this.cart[1];
+    }
+   }
+   netFrame(this.game,x,y);
+   if(!s&&this.game.shop)this.cart=[-1,-1];
+   this.frame++;keys.push(x,y);
   }
   if(!keys.length)return;
   this.active=this.progress=Date.now();
