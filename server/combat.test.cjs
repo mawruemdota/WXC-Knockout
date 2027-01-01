@@ -1,7 +1,7 @@
 // Run with node server/combat.test.cjs from a checkout. No dependencies.
 const path=require('node:path');
 const assert=require('node:assert/strict'),fs=require('fs'),code=fs.readFileSync(path.join(__dirname,'room.mjs'),'utf8').split('// One active private room')[0];
-const {Match,skillsByStyle,motionBits,motionFrom,alternate,releaseAt,strings,scaledDamage,techniques,onlineMatch,netFrame}=Function(code+';return {Match,skillsByStyle,motionBits,motionFrom,alternate,releaseAt,strings,scaledDamage,techniques,onlineMatch,netFrame}')();
+const {Match,basicMove,skillsByStyle,motionBits,motionFrom,alternate,releaseAt,strings,scaledDamage,techniques,onlineMatch,netFrame}=Function(code+';return {Match,basicMove,skillsByStyle,motionBits,motionFrom,alternate,releaseAt,strings,scaledDamage,techniques,onlineMatch,netFrame}')();
 const setup=(style,side=0,distance=190)=>{
  const g=new Match([{style},{style}]);g.phase='fight';const a=g.players[side],b=g.players[1-side];a.x=b.x-a.face*distance;
  const out=[],hits=[];g.emit=(k,p,v)=>{if(k==='move')out.push(v);if(k==='hit')hits.push([v,p.hp])}
@@ -42,7 +42,7 @@ for(const id of Object.keys(strings))for(const side of [0,1]){
  {
   const {g,a,b,step,out}=setup(id,side);
   for(let t=0;t<250;t++)step('skill')
-  assert.equal(out.length,0);assert.equal(a.cool,0);
+  assert.equal(out.length,0);assert.deepEqual(a.cool,[0,0,0]);
  }
  {
   const {g,a,b,step,out}=setup(id,side);
@@ -89,6 +89,7 @@ function routes(path){
  }
 }
 routes('')
+const keyForReverse={light:'L',heavy:'H',alt:'K'};
 const keyFor={H:'heavy',L:'light',K:'alt'};
 assert.equal(paths.length,39)
 let verified=0,rapid=0;
@@ -149,23 +150,24 @@ for(const [id,[first,m2,second,m3,third]] of Object.entries(expected))for(const 
    }
    const wanted=move==='dispose'&&distance>270?'rebound':move;
    assert.deepEqual(out,[wanted],[id,side,distance,gap,path,out].join(' '));
-   assert.equal(a.cool,300);assert.equal(a.pendingSkill,0);assert.equal(a.command,'');
+   const slot=['light','alt','heavy'].indexOf(key);
+   assert.deepEqual(a.cool,[300,480,720].map((t,i)=>i===slot?t:0));assert.equal(a.pendingSkill,0);assert.equal(a.command,'');
    for(let f=0;f<100;f++)step();
-   assert.equal(a.cool>0,true);assert.equal(a.move,'');
-   send({motion:'LDR',press:['light']});assert.equal(out.at(-1),'jab');
+   assert.equal(a.cool[slot]>0,true);assert.equal(a.move,'');
+   send({motion:path,press:[key]});assert.equal(out.at(-1),basicMove(id,keyForReverse[key]));
    checks++;
   }
  }
  for(const sequence of ['LLHK','LLHS','S','LHK','LLLL']){
   const {step,a}=setup(id,side);
   for(const button of sequence){step(keyFor[button]||'skill');for(let f=0;f<10;f++)step()}
-  assert.equal(a.cool,0);assert.equal(a.pendingSkill,0);
+  assert.deepEqual(a.cool,[0,0,0]);assert.equal(a.pendingSkill,0);
  }
 }
 console.log('PASS',checks,'motion inputs across both sides and distances')
 for(const issue of ['stale','held','wrong','interrupted','reset','chord','cooldown','early','pending']){
  const {step,g,a,b}=setup('julz',0,600);
- if(issue==='cooldown')a.cool=4;
+ if(issue==='cooldown')a.cool[0]=4;
  if(issue==='pending')step('heavy');
  if(issue==='early')step('light');
  for(const d of issue==='wrong'?'RDL':'LDR')g.advance([direction(d),{}]);
@@ -176,7 +178,7 @@ for(const issue of ['stale','held','wrong','interrupted','reset','chord','cooldo
  if(issue==='chord')g.advance([{press:['light','heavy']},{}]);
  else if(issue!=='early')step('light');
  for(let f=0;f<100;f++)step();
- assert.equal(g.players[0].cool,0,issue);
+ assert.deepEqual(g.players[0].cool,[0,0,0],issue);
 }
 {
  const {step,g,a,b}=setup('julz',0);
@@ -205,3 +207,90 @@ for(const id of ['axl','marci']){
  assert.equal(b.hp,id==='axl'?150:137)
 }
 console.log('PASS cooldown, interruption, frozen frames, new damage, guard, anti-air and meter transfer')
+// Drive the guide sequences through the real input mask. Guard from the
+// first impact onward so an accidental gap is a test failure.
+const examples={julz:'L213',cermike:'LLH13',axl:'23LH1',owa:'L31',marci:'L3L1',tusk:'3LH1',rappy:'L321'};
+function button(id,token){
+ const recipe=skillsByStyle[id][Number(token)-1];
+ return recipe?motionBits(recipe.path)|({light:16,heavy:32,alt:256})[recipe.button]:
+   ({L:16,H:32,K:256,U:128})[token]||0;
+}
+function play(id,side,path,corner=false){
+ const ctx=setup(id,side,190),{a,b,g,hits}=ctx;
+ if(corner){b.x=side?-570:2170;a.x=b.x-a.face*180}
+ a.power=100;
+ let i=0;
+ for(let t=0;t<225;t++){
+  const input=i===hits.length&&i<path.length?button(id,path[i++]):0;
+  const guard=hits.length?4:0;
+  netFrame(g,side?guard:input,side?input:guard);
+ }
+ return ctx;
+}
+for(const [id,path] of Object.entries(examples))for(const side of [0,1])for(const corner of [false,true]){
+ const {g,a,b,hits,out}=play(id,side,path,corner);
+ assert.equal(g.stats[side].best,path.length,[id,path,side,corner,out].join(' '));
+ assert.equal(out.length,path.length);
+ assert.equal(g.stats[side].skills,[...path].filter(k=>Number(k)).length)
+}
+{
+ const {a,out,g}=play('cermike',0,'LLH13U');
+ assert.deepEqual(out,['jab','cross','rising','whirlwind','moonSlash','fivefold']);
+ assert.equal(a.uses,1);assert(g.stats[1].blocks>0,'the ultimate still has counterplay')
+}
+for(const [key,type,ticks] of [['rockRoll','dazed',36],['frostLock','dazed',48],['rebound','dazed',36],...['pickpocket','moonSlash','roar','crucifix'].map(k=>[k,'silence',90])]){
+ for(const protection of ['none','block','shield']){
+  const {g,a,b}=setup('julz');
+  b.block=protection==='block';if(protection==='shield')b.barrier=100;
+  g.hit(a,b,key);
+  assert.equal(b[type],protection==='none'?ticks:0,key+' '+protection)
+ }
+}
+for(const action of ['light','heavy','alt','jump','guard','walk','ult','motion']){
+ const {g,a,b}=setup('julz',0,620);a.power=100;
+ g.hit(b,a,'roar');while(g.stop||a.stun)g.advance([{},{}]);
+ assert(a.silence>0);const x=a.x;
+ g.advance([action==='guard'?{guard:true}:action==='walk'?{dir:1}:action==='motion'?{motion:'LDR',press:['light']}:{press:[action]},{}]);
+ assert.deepEqual(a.cool,[0,0,0]);assert.equal(a.uses,2);
+ if(action==='guard')assert(a.block);
+ else if(action==='walk')assert(a.x>x);
+ else if(action==='jump')assert(a.takeoff);
+ else assert.equal(a.move,({light:'jab',heavy:'keyboard',alt:'crossKick',motion:'jab',ult:''})[action]);
+ while(a.silence)g.advance([{},{}]);
+ netFrame(g,button('julz','1'),0);assert.equal(a.cool[0],300)
+}
+{
+ const {g,a,b}=setup('tusk',0,620);
+ g.hit(b,a,'frostLock');a.power=100;
+ while(g.stop||a.dazed>1){
+  g.advance([{dir:1,guard:true,press:['ult']},{}]);
+  assert(!a.move&&!a.block&&!a.walk);assert.equal(a.uses,2)
+ }
+}
+{
+ const {g,a,b,out}=setup('julz',0,750);
+ netFrame(g,button('julz','1'),0);
+ for(let i=0;i<55;i++)netFrame(g,0,4);
+ netFrame(g,button('julz','3'),0);
+ assert.deepEqual(a.cool,[300-(g.ticks-1),0,720]);assert.deepEqual(out,['crucifix','sanctuary']);
+ while(a.cool[0])netFrame(g,0,0);
+ netFrame(g,button('julz','1'),0);assert.equal(a.cool[0],300);assert(a.cool[2]>0)
+}
+for(const interrupt of [true,false]){
+ const {g,a,b,out,step}=setup('julz');
+ step('light');step('heavy');step('alt');
+ if(interrupt)g.hit(b,a,'jab');
+ for(let i=0;i<100;i++)step();
+ assert.deepEqual(out,interrupt?['jab']:['jab','keyboard','crossKick'])
+}
+console.log('PASS guide chains on both sides and walls, ultimate windup, status locks, defense and independent timers')
+// A seventh input cannot skip the sixth hit's recovery, even with a
+// normal attack queued behind a skill or a different attack button.
+for(const [id,path] of Object.entries({tusk:'3LHLH1L',axl:'23LHL1L',julz:'L2LLH1L',cermike:'LLH13LH',owa:'L3LHL1L'})){
+ for(const side of [0,1]){
+  const {g,out}=play(id,side,path);
+  assert.equal(g.stats[side].best,6);
+  assert.equal(out.length,6)
+ }
+}
+console.log('PASS six-hit link limit')
