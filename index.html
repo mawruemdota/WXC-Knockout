@@ -868,16 +868,43 @@ html.handheld #netLobby .seat{min-height:62px}
 .moveRail .moveTile:nth-child(n+4){font-size:4.85cqw}
 .moveRail .moveTile.pressed{transform:translateY(-.065em) scale(1.08);box-shadow:0 0 .18em #fff9}
 .moveRail .linked::before,html.handheld #pads.julz button.linked::before{background:#51ffc8;box-shadow:0 0 .17em #22ffbf}
-.moveRail b,html.handheld #pads.julz button span{background:#0c0b1df5;color:white;border:1px solid var(--rim);border-radius:.24em;padding:.05em .3em;position:absolute;bottom:-.22em;white-space:nowrap;line-height:1;letter-spacing:.025em;text-shadow:0 1px 2px black}
+.moveRail b,html.handheld #pads.julz button:not(.special) span{background:#0c0b1df5;color:white;border:1px solid var(--rim);border-radius:.24em;padding:.05em .3em;position:absolute;bottom:-.22em;white-space:nowrap;line-height:1;letter-spacing:.025em;text-shadow:0 1px 2px black}
 .moveRail b{font:italic 1.47cqw Ring;right:-.1em;min-width:1.15em;text-align:center}
-html.handheld #pads.julz button[data-code]{background:none;border:none;box-shadow:none;pointer-events:auto;opacity:var(--pad-alpha);overflow:visible}
-html.handheld #pads.julz button svg{display:none}
-html.handheld #pads.julz button span{font:italic .214em Ring;left:50%;transform:translateX(-50%)}
+html.handheld #pads.julz button[data-code]:not(.special){background:none;border:none;box-shadow:none;pointer-events:auto;opacity:var(--pad-alpha);overflow:visible}
+html.handheld #pads.julz button:not(.special) svg{display:none}
+html.handheld #pads.julz button:not(.special) span{font:italic .214em Ring;left:50%;transform:translateX(-50%)}
 html.handheld #pads.julz button[data-code].held,html.handheld #pads.julz button.primed,html.handheld #pads.julz button.linked{opacity:1}
 html.handheld #pads.julz button.held::before{background:white;box-shadow:0 0 .23em white}
 #guideList .moveTile{width:100%;align-self:center;grid-column:1}
 @media(max-width:600px){#guideList .moveTile{grid-row:1/3}}
 html.handheld #pads.julz button[data-code=KeyJ] span{color:#ffdf93}
+
+/* Three normals under three role buttons, ultimate on the inside thumb arc. */
+html.handheld #pads section{width:4.44em;height:2.48em;right:max(12px,2.6vw,env(safe-area-inset-right))}
+#pads section [data-code]{bottom:.14em}
+#pads [data-code=KeyF],#pads [data-code=KeyR]{right:2.25em}
+#pads [data-code=KeyG],#pads [data-code=KeyT]{right:1.12em}
+#pads [data-code=KeyH],#pads [data-code=KeyY]{right:0}
+#pads section [data-code=KeyR],#pads section [data-code=KeyT],#pads section [data-code=KeyY]{bottom:1.38em}
+#pads section [data-code=KeyJ]{bottom:.76em;right:3.38em}
+html.handheld #pads button[data-code].special{background:#041b2bae;color:var(--rim);border-color:var(--rim)}
+html.handheld #pads button.special span{font-size:.23em;color:white}
+#pads button.special::before{content:"";position:absolute;inset:-.03em;border-radius:50%;background:conic-gradient(var(--rim) var(--fill),#2d3647 0);mask:radial-gradient(closest-side,transparent 88%,black 90%)}
+#pads button.special svg{stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#pads button.special.waiting svg,.moveRail .waiting svg{opacity:.13}
+#pads button.special.waiting{opacity:.75;border-color:transparent}
+.moveRail .moveTile{pointer-events:auto;cursor:pointer;padding:0;border:0;touch-action:manipulation}
+.moveRail .moveTile:hover{transform:translateY(-.06em)}
+.moveRail .moveTile:focus-visible{outline:2px solid white}
+.moveRail .moveTile.special::after{background:#07192df2}
+.moveRail .moveTile.special svg{display:block;width:54%;height:54%;position:absolute;top:23%;left:23%;stroke:var(--rim);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.moveRail .moveTile.special em,.special em{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;text-align:center;color:white;font:italic .36em Ring;pointer-events:none;text-shadow:1px 1px 3px black}
+#pads button.special em{top:38%}
+.moveRail .special.waiting::before{background:conic-gradient(var(--rim) var(--fill),#344354 0)}
+.moveRail .moveTile b{pointer-events:none}
+html.handheld #pads button[data-code].special{background:#061723ee;text-shadow:0 1px 2px #000,0 0 4px #000}
+html.handheld #pads button[data-code].special span{font-size:.224em;letter-spacing:.025em;line-height:1}
+html.handheld #pads button[data-code].special svg{width:.39em;height:.39em}
 
 html.turn body,html.turn #panel{
  position:fixed!important;inset:auto!important;left:50%!important;top:50%!important;
@@ -1015,10 +1042,13 @@ html.handheld .netMatch.solo #netBar:has(#netAgain:not([hidden])){max-width:97cq
     <div id="nub"></div>
    </div>
   </div>
-  <section aria-label="Attacks">
-   <button data-code="KeyF"><svg viewBox="0 0 24 24"><path d="M6 18l-3-6 2-5 3-1 2-2h8l3 3v7l-5 5H8ZM8 6v6h7l1 3-5 1m1-12v5m4-5v5"/></svg><span>Jab</span></button>
-   <button data-code="KeyG"><svg viewBox="0 0 24 24"><path d="M3 20l6-6-3-3 7-7 7 7-7 7-3-3M3 8l3-3m10 16 5-5"/></svg><span>Heavy</span></button>
-   <button data-code="KeyR"><svg viewBox="0 0 24 24"><path d="M3 17l7-8V4h6l-1 7 6 5v3H3Zm0-4 3-4m8 4 2 2"/></svg><span>Kick</span></button>
+  <section aria-label="Attacks and skills">
+   <button data-code="KeyF"><svg viewBox="0 0 24 24"><path d="M6 18l-3-6 2-5 3-1 2-2h8l3 3v7l-5 5H8ZM8 6v6h7l1 3-5 1m1-12v5m4-5v5"/></svg><span>Light</span></button>
+   <button data-code="KeyG"><svg viewBox="0 0 24 24"><path d="M3 17l7-8V4h6l-1 7 6 5v3H3Zm0-4 3-4m8 4 2 2"/></svg><span>Medium</span></button>
+   <button data-code="KeyH"><svg viewBox="0 0 24 24"><path d="M3 20l6-6-3-3 7-7 7 7-7 7-3-3M3 8l3-3m10 16 5-5"/></svg><span>Heavy</span></button>
+   <button class="special" data-code="KeyR"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg><em></em><span>S1</span></button>
+   <button class="special" data-code="KeyT"><svg viewBox="0 0 24 24"><path d="m5 5 7 7-7 7m8-14 7 7-7 7M2 12h4"/></svg><em></em><span>S2</span></button>
+   <button class="special" data-code="KeyY"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v5c0 5 5 9 9 11 4-2 9-6 9-11V6ZM12 8v8m-4-4h8"/></svg><em></em><span>S3</span></button>
    <button data-code="KeyJ"><svg viewBox="0 0 24 24"><path d="M4 18 2 7l6 5 4-9 4 9 6-5-2 11ZM6 21h12"/></svg><span>Ult</span></button>
   </section>
  </div>
@@ -1088,36 +1118,34 @@ html.handheld .netMatch.solo #netBar:has(#netAgain:not([hidden])){max-width:97cq
   <table><thead><tr><th>Action</th><th>Player 1</th><th>Player 2</th></tr></thead>
   <tbody><tr><td>Move</td><td>A / D</td><td>← / →</td></tr>
   <tr><td>Jump · Hold guard</td><td>W · S</td><td>↑ · ↓</td></tr>
-  <tr><td>Jab · Heavy</td><td>F · G</td><td>K · L</td></tr>
-  <tr><td>Kick / alternate</td><td>R</td><td>I</td></tr>
+  <tr><td>Light · close</td><td>F</td><td>K</td></tr>
+  <tr><td>Medium · mid</td><td>G</td><td>L</td></tr>
+  <tr><td>Heavy · long</td><td>H</td><td>;</td></tr>
+  <tr><td>S1 · Damage</td><td>R</td><td>U</td></tr>
+  <tr><td>S2 · Movement + damage</td><td>T</td><td>I</td></tr>
+  <tr><td>S3 · Defense</td><td>Y</td><td>O</td></tr>
   <tr><td>Ultimate</td><td>J</td><td>P</td></tr>
-  <tr><td>Four-hit combo</td><td>F F F F</td><td>K K K K</td></tr>
-  <tr><td>Mixed launcher</td><td>R G F G</td><td>I L K L</td></tr>
-  <tr><td>Heavy opener</td><td>G F R F</td><td>L K I K</td></tr>
-  <tr><td>Launcher</td><td>F F G</td><td>K K L</td></tr>
-  <tr><td>Skill 1 · All</td><td>A S D F</td><td>← ↓ → K</td></tr>
-  <tr><td>Skill 2</td><td>Motion + R</td><td>Motion + I</td></tr>
-  <tr><td>Skill 3</td><td>Motion + G</td><td>Motion + L</td></tr></tbody></table>
-  <p><b>Round picks</b> · Choose one free item per fighter between rounds. Tap a card or use F / G / R (P2 on the same keyboard uses K / L / I). Controller buttons are X / Y / B. Keep every pick until the match ends. Both items in a category can work together. Extra copies stack. Each Purity Charm cuts the remaining duration by 30%. After 15 seconds the game picks for you.</p>
-  <p><b>Combo timing</b> · Start with Light, Heavy or Kick and mix up to four attacks. Switch buttons after Heavy or Kick. Tap the next move during the swing or on impact. Misses and blocks stop normal chains.</p>
-  <p><b>Skills</b> · Move Left, Down, Right, then tap Jab for Skill 1. Directions stay the same on both sides. For Skills 2 and 3, check Fighters for your character’s sequence and finish on the ground. Allow up to 0.45 seconds per step. Skill 1 recharges in 5 seconds, Skill 2 in 8 and Skill 3 in 12. Each timer runs independently. You can cast at range. Taking a hit interrupts the command.</p>
-  <p><b>Skill combos</b> · Enter the next motion while a swing is in progress. On a hit, follow with a different skill. An offensive skill can also lead into basic attacks. After two hits, press Ultimate to start its normal windup. A block or miss prevents early recovery. After six hits you must recover.</p>
+  <tr><td>Mixed launcher</td><td>G H F H</td><td>L ; K ;</td></tr>
+  <tr><td>Launcher</td><td>F F H</td><td>K K ;</td></tr></tbody></table>
+  <p><b>Round picks</b> · Choose one free item per fighter between rounds. Tap a card or use F / G / H (P2 on the same keyboard uses K / L / ;). Controller buttons are X / Y / B. Keep every pick until the match ends. Both items in a category can work together. Extra copies stack. Each Purity Charm cuts the remaining duration by 30%. After 15 seconds the game picks for you.</p>
+  <p><b>Attacks</b> · Light strikes fastest up close. Medium reaches farther. Heavy has the longest reach and windup. Mix up to four hits, changing buttons after Medium or Heavy.</p>
+  <p><b>Skills</b> · Tap S1 for damage, S2 to move and hit, or S3 for defense. Each recharges separately in 5, 8 and 12 seconds respectively. Use S2 and S3 on the ground.</p>
+  <p><b>Combos</b> · Tap the next button as your hit lands. A block or miss stops the chain. Try S2, Light, Heavy, S1. After two hits you can start your ultimate. Its windup can still be interrupted.</p>
   <p><b>Stun and silence</b> · A stun stops actions. Silence locks skills and ultimates for 1.5 seconds. You can still move, guard and use normal attacks after the hit reaction. Block the hit to avoid either effect.</p>
   <p><b>Practice</b> · Choose Player vs CPU, pick fighters, then select Practice, press T or use controller Y. Start with full meter and train against a stationary opponent. Stand still after a combo to reset. Pause to change fighters.</p>
   <p><b>Ultimates</b> · Each fighter gets two attempts per match. Meter and unused attempts carry between rounds. Land a hit during the half-second windup to break an ultimate. The attacker loses the meter and the attempt. A hit can also stop the remaining punches of Unleash or waves of Thunder Roar. Practice has unlimited attempts.</p>
-  <p class="desktopHint"><b>Desktop</b> · Press C during a fight to show or hide your controls.</p>
-  <p><b>Touch</b> · Drag left or right to move, up to jump and down to guard. Slide the stick left, down, then right and tap Jab. The correct attack lights up when a motion is complete.</p>
-  <p><b>Controller</b> · Use the stick or D-pad to move, A to jump, LB to guard. X is Light, Y is Heavy and B is Kick. Use ← ↓ → X for Skill 1. Finish Skill 2 with B and Skill 3 with Y. LB also works as Down. RT activates your ultimate. Start pauses. In menus press A to select, X for the fighter guide and B to go back.</p>
+  <p class="desktopHint"><b>Desktop</b> · Press C in a fight to show or hide the clickable buttons. Online players use P1 keys.</p>
+  <p><b>Touch</b> · Move with the stick. Up jumps and down guards. The bottom row has three attacks and the top row has three skills. The gold crown activates your ultimate.</p>
+  <p><b>Controller</b> · Stick or D-pad to move, down to guard, A to jump. X / Y / B for Light / Medium / Heavy. LB / RB / LT use skills 1–3. RT activates the ultimate. Start pauses.</p>
   <p><b>Cermike</b> · Moon Slash fires a crescent. Crimson Spin cuts in both directions. Healing Ward restores 2 HP each second nearby until it takes three hits. Fivefold Flash lands five aerial cuts and finishes behind the rival.</p>
-  <p><b>Axl</b> · Seismic Slam launches grounded rivals. Fault Line pushes your rival away. Boulder Roll rolls toward them. Monument Fall drops three stone copies of Axl.</p>
-  <p><b>Rappy</b> · Pickpocket steals meter. Coin Toss works at range. Payday Rush launches your rival. All In rolls a random outcome, including a 1 in 1,000 instant round KO. See Fighters for the odds.</p>
+  <p><b>Axl</b> · Seismic Slam shields Axl and launches grounded rivals. Fault Line pushes your rival away. Boulder Roll rolls toward them. Monument Fall drops three stone copies of Axl.</p>
+  <p><b>Rappy</b> · Pickpocket shields Rappy and steals meter. Coin Toss works at range. Payday Rush launches your rival. All In rolls a random outcome, including a 1 in 1,000 instant round KO. See Fighters for the odds.</p>
   <p><b>Julz</b> · Sanctuary creates a shield. Holy Cross fires a projectile. Cross Rush dashes forward. Eclipse opens with a strike, then grants 75% more attack damage for 8 seconds. Guard still works.</p>
-  <p><b>Kick / alternate</b> · Tap R or I on its own or after two jabs. Marci strikes quickly with Snap Kick. Owa pushes rivals back with Big Boot. Tusk launches with Walrus Kick.</p>
-  <p><b>Tusk</b> · Frost Lock stuns on contact. Ice Shards fires a cluster. Snowball rolls forward. Use Heavy for an axe strike. At full meter Walrus Punch! launches your opponent.</p>
+  <p><b>Tusk</b> · Frost Lock grants a shield and stuns on contact. Ice Shards fires a cluster. Snowball rolls forward. Use Heavy for an axe strike. At full meter Walrus Punch! launches your opponent.</p>
   <p><b>Owa</b> · Bass Charge closes a gap. Roar sends a shockwave. Hotcake Break restores up to 12 HP and grants 10 ultimate points. Getting hit before the bite cancels recovery. Thunder Roar sends three shockwaves.</p>
-  <p><b>Marci</b> · Sky Break catches jumps. Skill 1 throws with Dispose up close or leaps with Rebound at range. Skill 2 activates Bodyguard. Heavy hits restore health. Unleash delivers five rapid punches including a final pulse.</p>
+  <p><b>Marci</b> · Sky Break catches jumps. Hold guard and tap S1 up close for Dispose. S2 leaps with Rebound and S3 activates Bodyguard. Heavy hits restore health. Unleash delivers five rapid punches including a final pulse.</p>
   <p><b>Fighters</b> · Open the fighter guide for each move, its effects and the exact inputs on your device. Practice with the same controls you use in a match.</p>
-  <p>Time four jabs for a jab, cross, body hook and uppercut. Hold a direction and jump to cross over an opponent. Tap heavy in the air for a flying punch or kick. Land or take hits to charge your ultimate to 100%.</p>
+  <p>Tap Light four times for a full attack string. Hold a direction and jump to cross over an opponent. Tap heavy in the air for a flying punch or kick. Land or take hits to charge your ultimate to 100%.</p>
   <p>Choose the timer and rounds to win in Setup. Press Esc to pause and Enter to start or replay. For local versus, use a shared keyboard, two controllers, or a controller for P1 and keyboard for P2.</p>
  </section>
  <section id="guide" hidden aria-label="Fighter guide">
@@ -1282,26 +1310,21 @@ const altNames={lowCut:'Low Cut',cleave:'Overhead Cut',whirlwind:'Crimson Spin',
 const lights=['jab','cross','hook','finish'];
 const heavyByStyle={marci:'smash',owa:'drive',tusk:'axe',julz:'keyboard',cermike:'cleave',axl:'baton',rappy:'cashSlap'};
 const attackKey={light:'L',heavy:'H',alt:'K'};
-const linkButtons=['light','heavy','alt'];
-// Absolute screen directions. The same recipes drive combat, the CPU,
-// prompts, touch highlights, and every input layout in the fighter guide.
-const COMMAND_GAP=27; // 450 ms between taps. Hit pauses suspend the timer.
-function loadout(first,second,secondPath,third,thirdPath){
- return [
-  {move:first,path:'LDR',button:'light'},
-  {move:second,path:secondPath,button:'alt'},
-  {move:third,path:thirdPath,button:'heavy'}
- ];
-}
+const linkButtons=['light','alt','heavy'];
+// Shared slot order for the simulation, AI, guide and controls.
+const skillKeys=['skill1','skill2','skill3'];
+const skillRoles=['Damage','Movement','Defense'];
+const loadout=(...moves)=>moves.map((move,i)=>({move,button:skillKeys[i]}));
 const skillsByStyle={
- marci:loadout('dispose','protect','DL','skyBreak','DR'),
- owa:loadout('roar','hotcake','DL','bassCharge','RDL'),
- tusk:loadout('shards','snowball','DR','frostLock','RD'),
- julz:loadout('crucifix','xRush','DR','sanctuary','RDL'),
- rappy:loadout('coin','payday','DR','pickpocket','RL'),
- axl:loadout('fault','rockRoll','DR','seismic','RDL'),
- cermike:loadout('whirlwind','lantern','DL','moonSlash','DR')
+ marci:loadout('skyBreak','rebound','protect'),
+ owa:loadout('roar','bassCharge','hotcake'),
+ tusk:loadout('shards','snowball','frostLock'),
+ julz:loadout('crucifix','xRush','sanctuary'),
+ rappy:loadout('coin','payday','pickpocket'),
+ axl:loadout('fault','rockRoll','seismic'),
+ cermike:loadout('moonSlash','whirlwind','lantern')
 };
+const shields={seismic:10,sanctuary:8,frostLock:8,pickpocket:8};
 // Timers advance on active match frames, never on hitstop or pause.
 const COOLDOWN=[300,480,720],LINK_LIMIT=6;
 const statusMoves={
@@ -1309,7 +1332,7 @@ const statusMoves={
  roar:{silence:90},crucifix:{silence:90},moonSlash:{silence:90},pickpocket:{silence:90}
 };
 function available(p,slot){
- return !p.silence&&!p.cool[slot-1]&&!(slot===2&&p.style==='cermike'&&p.ward);
+ return !p.silence&&!p.cool[slot-1]&&!(slot===3&&p.style==='cermike'&&p.ward);
 }
 function ultReady(p){return !p.silence&&!p.shadow&&p.uses>0&&p.power>=100}
 function canSpecial(p){
@@ -1319,48 +1342,19 @@ function fromSkill(p){
  return p.skillCast&&canSpecial(p)&&p.age-p.hitAge<=14;
 }
 function canFinish(p){return p.combo>=2&&canSpecial(p)&&ultReady(p)}
-function resetCommand(p){
- p.command='';p.commandTime=p.pendingSkill=p.cpuCommand=p.cpuWait=p.cpuSkill=0;
-}
-function skillReady(p){
- if(!p.command||p.stun||p.thrown||p.pendingSkill||p.capped)return 0;
- const index=skillsByStyle[p.style].findIndex(s=>s.path===p.command);
- if(index<0||!available(p,index+1)||index>0&&(p.y||p.takeoff))return 0;
- return index+1;
-}
-function readCommand(p,input,freeze=false){
- // Releasing a direction does not count as another press. The browser also
- // records ordered taps between frames, including a quick roll on a phone.
- const held=(input?.dir<0?1:input?.dir>0?2:0)|(input?.guard?4:0);
- const edge=held&~p.heldDirs;p.heldDirs=held;
+function resetCommand(p){p.pendingSkill=0;p.skillGuard=false}
+function readCommand(p,input){
  if(p.stun||p.thrown||p.silence||p.capped){resetCommand(p);return}
- if(p.pendingSkill||p.pendingUlt)return;
- if(p.contact==='guard'||p.move&&!p.route&&!(p.skillCast&&techniques[p.move].damage&&p.move!=='dispose')){p.command='';p.commandTime=0;return}
- const taps=input?.motion??((edge&1?'L':'')+(edge&2?'R':'')+(edge&4?'D':''));
- const book=skillsByStyle[p.style];
- for(const d of taps){
-  // Ignore stick jitter while crossing a diagonal. Keep the longest
-  // possible prefix so changing direction can start a different command.
-  if(p.command.endsWith(d))continue;
-  p.command+=d;
-  while(p.command&&!book.some(s=>s.path.startsWith(p.command)))p.command=p.command.slice(1);
-  p.commandTime=p.command?COMMAND_GAP:0;
- }
+ if(p.pendingSkill||p.pendingUlt||p.contact==='guard')return;
  const keys=input?.press;
- if(!keys?.length){
-  if(!freeze&&!taps&&p.commandTime&&!--p.commandTime)p.command='';
-  return;
- }
- const ready=skillReady(p);
- p.command='';p.commandTime=0;
- // An ultimate is only committed on an explicit press after a second hit.
- if(keys.length===1&&keys[0]==='ult'&&canFinish(p)){
+ if(keys?.length!==1)return;
+ if(keys[0]==='ult'&&canFinish(p)){
   p.follow=p.freezeKey=null;p.pendingUlt=true;return;
  }
- if(ready&&keys.length===1&&keys[0]===book[ready-1].button){
-  p.pendingSkill=ready;
-  p.follow=p.freezeKey=null;
- }
+ const slot=skillKeys.indexOf(keys[0])+1;
+ if(!slot||!available(p,slot)||slot>1&&(p.y||p.takeoff))return;
+ if(p.move&&!p.route&&!(p.skillCast&&techniques[p.move].damage&&p.move!=='dispose'))return;
+ p.pendingSkill=slot;p.skillGuard=!!input.guard;p.follow=p.freezeKey=null;
 }
 function skillRelease(p){
  return !p.move||canSpecial(p)&&p.age>=p.hitAge+3;
@@ -1473,56 +1467,56 @@ function rollAllIn(rng){
 const techniques={
  skyBreak:{name:'Sky Break',startup:9,end:34,range:254,damage:13,push:67,stun:28,step:65,lift:18,height:330},
  bassCharge:{name:'Bass Charge',startup:21,end:47,range:212,damage:16,push:235,stun:23,step:458},
- frostLock:{name:'Frost Lock',startup:17,end:39,range:285,damage:9,push:12,stun:48,step:49},
+ frostLock:{name:'Frost Lock',startup:17,end:39,range:285,damage:7,push:12,stun:48,step:49},
  sanctuary:{name:'Sanctuary',startup:10,end:32,range:293,damage:7,push:168,stun:16,step:0,radial:true},
- pickpocket:{name:'Pickpocket',startup:11,end:34,range:245,damage:10,push:30,stun:19,step:90},
- seismic:{name:'Seismic Slam',startup:20,end:46,range:420,damage:15,push:70,stun:26,step:0,lift:12,radial:true,height:42},
+ pickpocket:{name:'Pickpocket',startup:11,end:34,range:245,damage:7,push:30,stun:19,step:24},
+ seismic:{name:'Seismic Slam',startup:20,end:46,range:380,damage:8,push:70,stun:26,step:0,lift:12,radial:true,height:42},
  moonSlash:{name:'Moon Slash',startup:15,end:42,range:0,damage:13,push:99,stun:20,step:0,shot:true,reach:820},
 
- cleave:{startup:14,end:38,range:295,damage:14,push:114,stun:19,step:49},
- lowCut:{startup:10,end:31,range:268,damage:10,push:85,stun:17,step:38},
- whirlwind:{startup:12,end:37,range:308,damage:17,push:135,stun:23,step:88},
- lantern:{startup:18,end:40,range:0,damage:0,push:0,stun:0,step:0},
+ cleave:{startup:17,end:42,range:318,damage:14,push:114,stun:19,step:94},
+ lowCut:{startup:10,end:32,range:268,damage:10,push:85,stun:17,step:38},
+ whirlwind:{name:'Crimson Spin',startup:16,end:41,range:280,damage:15,push:135,stun:23,step:355},
+ lantern:{name:'Healing Ward',startup:18,end:40,range:0,damage:0,push:0,stun:0,step:0},
  fivefold:{startup:ULT_START,end:ULT_START+49,range:325,damage:8,push:0,stun:12,step:0,super:true},
  lastCut:{damage:10,push:63,stun:18,super:true},
 
- baton:{startup:13,end:38,range:276,damage:14,push:100,stun:20,step:54},
- heelStrike:{startup:11,end:34,range:279,damage:11,push:91,stun:18,step:33},
- fault:{startup:14,end:43,range:327,damage:12,push:359,stun:23,step:72,lift:7},
- rockRoll:{startup:30,end:52,range:191,damage:14,push:94,stun:21,step:725,lift:10},
+ baton:{startup:17,end:42,range:318,damage:14,push:100,stun:20,step:94},
+ heelStrike:{startup:10,end:32,range:268,damage:10,push:91,stun:18,step:38},
+ fault:{name:'Fault Line',startup:14,end:43,range:327,damage:12,push:359,stun:23,step:72,lift:7},
+ rockRoll:{name:'Boulder Roll',startup:30,end:52,range:191,damage:14,push:94,stun:21,step:725,lift:10},
  monuments:{startup:ULT_START,end:91,range:0,damage:0,push:0,stun:0,step:0,super:true},
  stoneDrop:{damage:13,push:9,stun:20,super:true},
  stoneFinal:{damage:19,push:160,stun:30,lift:11,super:true},
- cashSlap:{startup:12,end:36,range:270,damage:14,push:106,stun:21,step:58},
- cashKick:{startup:10,end:33,range:284,damage:10,push:98,stun:17,step:28},
- coin:{startup:14,end:43,range:0,damage:12,push:70,stun:18,step:0,shot:true,reach:940},
- payday:{startup:19,end:47,range:239,damage:13,push:118,stun:20,step:365,lift:8},
+ cashSlap:{startup:17,end:42,range:318,damage:14,push:106,stun:21,step:94},
+ cashKick:{startup:10,end:32,range:268,damage:10,push:98,stun:17,step:38},
+ coin:{name:'Coin Toss',startup:14,end:43,range:0,damage:12,push:70,stun:18,step:0,shot:true,reach:940},
+ payday:{name:'Payday Rush',startup:19,end:47,range:239,damage:13,push:118,stun:20,step:365,lift:8},
  allIn:{startup:ULT_START,end:48,range:0,damage:0,push:0,stun:0,step:0,super:true},
 
- keyboard:{startup:12,end:38,range:267,damage:14,push:94,stun:21,step:63},
- crossKick:{startup:10,end:32,range:288,damage:10,push:80,stun:16,step:25},
- crucifix:{startup:15,end:44,range:0,damage:12,push:82,stun:20,step:0,shot:true,reach:950},
- xRush:{startup:19,end:46,range:237,damage:12,push:114,stun:21,step:378,lift:8},
+ keyboard:{startup:17,end:42,range:318,damage:14,push:94,stun:21,step:94},
+ crossKick:{startup:10,end:32,range:268,damage:10,push:80,stun:16,step:38},
+ crucifix:{name:'Holy Cross',startup:15,end:44,range:0,damage:12,push:82,stun:20,step:0,shot:true,reach:950},
+ xRush:{name:'Cross Rush',startup:19,end:46,range:237,damage:12,push:114,stun:21,step:378,lift:8},
  eclipse:{startup:ULT_START,end:42,range:310,damage:30,push:33,stun:20,step:330,super:true},
- walrusKick:{startup:12,end:37,range:289,damage:12,push:178,stun:19,step:30,lift:7},
- axe:{startup:13,end:38,range:254,damage:14,push:68,stun:20,step:65},
- shards:{startup:16,end:45,range:0,damage:12,push:61,stun:23,step:0,shot:true,reach:970},
- snowball:{startup:24,end:51,range:229,damage:13,push:82,stun:22,step:500,lift:11},
+ walrusKick:{startup:10,end:32,range:268,damage:10,push:178,stun:19,step:38,lift:7},
+ axe:{startup:17,end:42,range:318,damage:14,push:68,stun:20,step:94},
+ shards:{name:'Ice Shards',startup:16,end:45,range:0,damage:12,push:61,stun:23,step:0,shot:true,reach:970},
+ snowball:{name:'Snowball',startup:24,end:51,range:229,damage:13,push:82,stun:22,step:500,lift:11},
  walrus:{startup:ULT_START,end:70,range:275,damage:48,push:199,stun:42,step:427,lift:20,super:true},
- snapKick:{startup:8,end:26,range:278,damage:9,push:57,stun:16,step:30},
- bigBoot: {startup:14,end:41,range:310,damage:14,push:150,stun:21,step:36},
+ snapKick:{startup:10,end:32,range:268,damage:10,push:57,stun:16,step:38},
+ bigBoot: {startup:10,end:32,range:268,damage:10,push:150,stun:21,step:38},
  hook:   {startup:7,end:26,range:249,damage:7,push:13,stun:21,step:25},
  finish: {startup:8,end:37,range:266,damage:11,push:154,stun:25,step:39,lift:11},
- hotcake: {startup:39,end:61,range:0,damage:0,push:0,stun:0,step:0},
- roar:    {startup:16,end:44,range:0,damage:13,push:147,stun:23,step:0,shot:true,sonic:true,reach:550},
+ hotcake:{name:'Hotcake Break',startup:39,end:61,range:0,damage:0,push:0,stun:0,step:0},
+ roar:{name:'Roar',startup:16,end:44,range:0,damage:13,push:147,stun:23,step:0,shot:true,sonic:true,reach:550},
  thunder: {startup:ULT_START,end:88,range:0,damage:12,push:12,stun:19,step:0,shot:true,sonic:true,reach:1230,super:true},
  echo:    {startup:1,end:1,range:0,damage:21,push:262,stun:32,step:0,shot:true,sonic:true,reach:1230,super:true,lift:14},
- drive:   {startup:14,end:39,range:233,damage:13,push:117,stun:21,step:130},
- smash:   {startup:12,end:31,range:264,damage:12,push:79,stun:21,step:52},
+ drive:   {startup:17,end:42,range:318,damage:14,push:117,stun:21,step:94},
+ smash:   {startup:17,end:42,range:318,damage:14,push:79,stun:21,step:94},
  rising:  {startup:8,end:35,range:259,damage:16,push:116,stun:32,step:53,lift:15},
  dispose: {startup:10,end:41,range:245,damage:13,push:0,stun:34,step:36},
- rebound: {startup:29,end:51,range:256,damage:12,push:47,stun:27,step:475},
- protect: {startup:1,end:12,range:0,damage:0,push:0,stun:0,step:0},
+ rebound:{name:'Rebound',startup:29,end:51,range:256,damage:12,push:47,stun:27,step:475},
+ protect:{name:'Bodyguard',startup:1,end:12,range:0,damage:0,push:0,stun:0,step:0},
  unleash: {startup:ULT_START,end:79,range:273,damage:7,push:4,stun:12,step:395,super:true},
  pulseHit:{startup:1,end:1,range:310,damage:18,push:234,stun:34,step:0,lift:15,super:true},
  jab:    {startup:5,end:24,range:228,damage:5,push:10,stun:20,step:14},
@@ -1538,7 +1532,7 @@ for(const m of Object.values(techniques)){
 }
 function fighter(i){
  return {i,items:Array(GOODS.length).fill(0),maxHp:MAX_HP,x:i?1110:490,y:0,vy:0,vx:0,takeoff:0,drift:0,face:i?-1:1,walk:0,pace:0,hp:MAX_HP,trail:MAX_HP,power:0,uses:ULT_LIMIT,broken:0,cool:[0,0,0],dazed:0,silence:0,hitAge:0,capped:false,pendingUlt:false,
- command:'',commandTime:0,heldDirs:0,pendingSkill:0,cpuCommand:0,cpuWait:0,cpuSkill:0,
+ pendingSkill:0,skillGuard:false,
  payout:null,luckStun:0,shadow:0,barrier:0,shieldTime:0,thrown:null,move:'',route:'',pursuit:0,age:0,struck:false,block:false,stun:0,flash:0,combo:0,chain:0,confirmed:false,follow:null,contact:null,fromMove:null,reaction:null,bounce:0,freezeKey:null,plan:[],think:15+i*8,
  aiDir:0,aiGuard:false,call:'',show:0};
 }
@@ -1578,7 +1572,7 @@ class Match{
   this.stop=0;this.phase='intro';this.delay=95;this.winner=-1;this.finished=false;this.ticks=0;
   if(this.practice){
    this.players[0].x=705;this.players[1].x=895;this.players[0].power=100;
-   this.phase='fight';this.ticks=20;this.rest=0;this.tip=this.players[0].style==='cermike'?'Start with a thrust':'Start with a jab';this.dirty=false;
+   this.phase='fight';this.ticks=20;this.rest=0;this.tip='Start with Light';this.dirty=false;
   }
  }
  openShop(){
@@ -1616,19 +1610,19 @@ class Match{
  }
  ai(p,o){
   const d=Math.abs(p.x-o.x),r=this.rng;
-  const free=[1,2,3].filter(slot=>available(p,slot));
-  if(!p.cpuCommand&&!p.pendingSkill&&!p.pendingUlt&&--p.think<=0){
+  const free=[1,2].filter(slot=>available(p,slot));
+  const defend=available(p,3)&&!p.move&&!p.stun&&!p.y&&!p.takeoff;
+  if(!p.pendingSkill&&!p.pendingUlt&&--p.think<=0){
    p.think=10+Math.floor(r()*14);p.aiGuard=false;p.aiDir=0;
    if(!p.plan.length&&!p.stun&&!p.move){
     if(charging(o)&&d<222&&r()<.46)p.plan=['light'];
     else if((o.move||this.shots.some(s=>s.owner!==p.i))&&r()<.38)p.aiGuard=true;
     else if(ultReady(p)&&(d<580||p.style==='axl'||p.style==='rappy'||p.style==='owa')&&(!o.move||o.stun||r()<.3))p.plan=['ult'];
-    else if(this.config[p.i].style==='owa'&&available(p,2)&&p.hp<=p.maxHp-12&&d>355&&r()<.75){
-     p.aiGuard=true;p.plan=['skill'];
+    else if(defend&&(['owa','cermike'].includes(p.style)?p.hp<=p.maxHp-10&&d>310:
+            (d<340||this.shots.some(s=>s.owner!==p.i))&&r()<.32)){
+     p.aiGuard=false;p.aiDir=0;return {press:['skill3']};
     }
-    else if(p.style==='cermike'&&available(p,2)&&p.hp<p.maxHp-8&&d>310&&r()<.6){
-     p.aiGuard=true;p.plan=['skill'];
-    }
+    else if(d>255&&d<410&&r()<.25)p.plan=['heavy'];
     else if(d>225){
      p.aiDir=p.face;
      if(free.length&&(p.style!=='axl'||d<910)&&r()<.29){
@@ -1652,24 +1646,13 @@ class Match{
     }
    }
   }
-  // Use the same directional edges and attack checks for CPU and PvP.
-  if(!p.stun&&canSpecial(p)&&p.hitAge===p.age&&!p.plan.length&&!p.cpuCommand&&!p.pendingSkill&&p.combo<=3&&free.length&&r()<.33)
+  if(!p.stun&&canSpecial(p)&&p.hitAge===p.age&&!p.plan.length&&!p.pendingSkill&&p.combo<=3&&free.length&&r()<.33)
    p.plan=['skill'];
   if((!p.move||canSpecial(p))&&!p.stun&&free.length&&p.plan[0]==='skill'){
-   const ranged=p.style==='cermike'&&d>=360;
-   const thirdRange={axl:413,owa:630,julz:280,rappy:315,marci:295,tusk:322,cermike:900};
-   const third=ranged||d<thirdRange[p.style]&&(p.style==='marci'&&o.y>50||r()<.42);
-   const second=p.aiGuard||p.style==='julz'&&d>315&&d<590&&r()<.5||p.style==='marci'&&d<225&&r()<.18;
-   const wanted=second?2:third?3:1;
-   p.plan=[];p.cpuCommand=1;p.cpuWait=0;p.cpuSkill=free.includes(wanted)?wanted:free[0];p.aiGuard=false;
-  }
-  if(p.cpuCommand){
-   if(p.cpuWait>0){p.cpuWait--;return {}}
-   const recipe=skillsByStyle[p.style][p.cpuSkill-1];
-   const d=recipe.path[p.cpuCommand-1];
-   if(!d){p.cpuCommand=0;return {press:[recipe.button]}}
-   p.cpuCommand++;p.cpuWait=3;
-   return {dir:d==='L'?-1:d==='R'?1:0,guard:d==='D',motion:d};
+   const dash=p.aiGuard||d>300&&d<620&&(p.style==='marci'||p.style==='axl'||r()<.55);
+   const slot=dash&&free.includes(2)?2:free[0];
+   p.plan=[];p.aiGuard=false;
+   return {press:[skillKeys[slot-1]]};
   }
   if(p.stun||p.plan[0]==='skill'||p.move&&p.age>=techniques[p.move].startup+4&&!p.confirmed)p.plan=[];
   let press=[];
@@ -1689,7 +1672,8 @@ class Match{
   let move=route?basicMove(p.style,route):null;
   if(slot){
    move=skillsByStyle[p.style][slot-1].move;
-   if(move==='dispose'&&(p.y||Math.abs(this.players[1-p.i].x-p.x)>270))move='rebound';
+   // Marci retains her close throw as the guarded variant of Sky Break.
+   if(move==='skyBreak'&&guard&&!p.y&&!p.takeoff&&Math.abs(this.players[1-p.i].x-p.x)<=270)move='dispose';
    if(move==='lantern'&&p.ward)return;
   }
   if(key==='ult'&&!p.shadow)move=({marci:'unleash',owa:'thunder',tusk:'walrus',julz:'eclipse',cermike:'fivefold',axl:'monuments',rappy:'allIn'})[p.style];
@@ -1700,6 +1684,7 @@ class Match{
   p.cast=offensive?++this.stats[p.i].attacks:0;
   p.skillCast=key==='skill';
   if(move==='protect'){p.barrier=12;p.shieldTime=150;}
+  if(shields[move]){p.barrier=shields[move];p.shieldTime=120}
   if(move==='rebound'){p.vy=0;p.drift=0;p.takeoff=0;p.launchY=p.y;}
   if(key==='ult'){resetCommand(p);p.power=0;if(!this.practice)p.uses--;p.broken=0;p.payout=null;}
   p.fromMove=previous||viaSkill?p.move:null;p.contact=null;
@@ -1793,7 +1778,7 @@ class Match{
     if(!canFinish(p))p.pendingUlt=false;
     else if(skillRelease(p))this.begin(p,'ult');
    }else if(p.pendingSkill){
-    if(skillRelease(p))this.begin(p,'skill');
+    if(skillRelease(p))this.begin(p,'skill',p.skillGuard);
    }else if(!p.move){
     if(key){
      if(key==='jump'){if(!p.y&&!p.takeoff)p.takeoff=5;}
@@ -1841,7 +1826,6 @@ class Match{
    if(p.move==='eclipse'&&p.age===m.startup){
     p.shadow=SHADOW_TIME;p.power=0;
    }
-   if(p.move==='sanctuary'&&p.age===m.startup){p.barrier=8;p.shieldTime=120}
    if(p.move==='hotcake'&&p.age===m.startup){
     // Eating can be interrupted before the bite. Award the benefits once.
     const heal=Math.min(12,p.maxHp-p.hp),charge=p.uses?Math.min(10,100-p.power):0;
@@ -1868,7 +1852,7 @@ class Match{
    }
    if(!p.contact&&p.age>m.startup+4)p.follow=null;
    // Never auto-cast a queued follow-up on a blocked or missed skill.
-   if(p.pendingSkill&&(p.contact==='guard'||p.skillCast&&!p.contact&&p.age>=actionEnd(p)))p.pendingSkill=0;
+   if(p.pendingSkill&&(p.contact==='guard'||!p.contact&&p.age>=actionEnd(p)))resetCommand(p);
    if(p.age>=actionEnd(p)){
     p.move='';p.route='';p.pursuit=0;p.age=0;p.capped=p.pendingUlt=false;p.fromMove=p.contact=p.follow=null;p.confirmed=false;
    }
@@ -1932,8 +1916,7 @@ class Match{
   if(current){
    p.contact=b?'guard':'hit';p.hitAge=p.age;p.capped=capped;
    if(b||capped){
-    p.pendingSkill=0;p.pendingUlt=false;p.follow=null;p.confirmed=false;
-    p.command='';p.commandTime=0;
+    resetCommand(p);p.pendingUlt=false;p.follow=null;p.confirmed=false;
    }
    if(linkSource(p)){
     p.confirmed=!b;
@@ -2033,7 +2016,7 @@ class Match{
   if(this.stop){
    this.players.forEach((p,i)=>{
     const input=inputs[i],key=input?.press?.[0];
-    readCommand(p,input,true);
+    readCommand(p,input);
     if(p.move)bufferPress(p,input);
     else if(key&&!p.pendingSkill&&!p.stun&&!p.thrown&&!p.freezeKey&&key!=='skill')p.freezeKey={key,guard:!!input.guard};
    });
@@ -3464,13 +3447,13 @@ function drawPayout(p,side,i){
 }
 
 const fighters=[
- {name:'Marci',style:'marci',look:'marci',color:'#ffb33d',role:'Brawler',skill:'Dispose / Rebound',ult:'Unleash'},
- {name:'Owa',style:'owa',look:'owa',color:'#33dfdf',role:'Powerhouse',skill:'Roar / Hotcake',ult:'Thunder Roar'},
+ {name:'Marci',style:'marci',look:'marci',color:'#ffb33d',role:'Brawler',skill:'Sky Break / Rebound',ult:'Unleash'},
+ {name:'Owa',style:'owa',look:'owa',color:'#33dfdf',role:'Powerhouse',skill:'Roar / Bass Charge',ult:'Thunder Roar'},
  {name:'Tusk',style:'tusk',look:'tusk',color:'#64baff',role:'Bruiser',skill:'Ice Shards / Snowball',ult:'Walrus Punch!'},
  {name:'Julz',style:'julz',look:'julz',color:'#bd8aff',role:'Shapeshifter',skill:'Holy Cross / Cross Rush',ult:'Eclipse'},
  {name:'Rappy',style:'rappy',look:'rappy',color:'#ffce43',role:'High Roller',skill:'Coin Toss / Payday Rush',ult:'All In'},
  {name:'Axl',style:'axl',look:'axl',color:'#a4ec52',role:'Stone Warden',skill:'Fault Line / Boulder Roll',ult:'Monument Fall'},
- {name:'Cermike',style:'cermike',look:'cermike',color:'#ff584b',role:'Katana Duelist',skill:'Crimson Spin / Healing Ward',ult:'Fivefold Flash'},
+ {name:'Cermike',style:'cermike',look:'cermike',color:'#ff584b',role:'Katana Duelist',skill:'Moon Slash / Crimson Spin',ult:'Fivefold Flash'},
 ];
 const menuModes=['solo','local','online','auto'];
 let memory;
@@ -3497,8 +3480,8 @@ const running=()=>body.classList.contains('running');
 let motion,match,clock=0,paused=false,clean=false,hud=true,loop=0;
 let shake=0,particles=[],soundOn=false,audio;
 const down=new Set(),press=[[],[]],maps=[
- ['KeyA','KeyD','KeyS','KeyW','KeyF','KeyG','KeyJ','KeyR'],
- ['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','KeyK','KeyL','KeyP','KeyI']
+ ['KeyA','KeyD','KeyS','KeyW','KeyF','KeyH','KeyJ','KeyG','KeyR','KeyT','KeyY'],
+ ['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','KeyK','Semicolon','KeyP','KeyL','KeyU','KeyI','KeyO']
 ];
 function unlock(){
  const Audio=window.AudioContext||window.webkitAudioContext;
@@ -3616,19 +3599,14 @@ function keyDown(code){
  if(down.has(code))return;
  down.add(code);maps.forEach((map,i)=>{
   const j=map.indexOf(code);
-  if(j>=0&&j<3)press[i].push('LRD'[j]);
-  else if(j>=3)press[i].push(['jump','light','heavy','ult','alt'][j-3]);
+  if(j>=3)press[i].push(['jump','light','heavy','ult','alt',...skillKeys][j-3]);
  });
 }
 function resetKeys(){releaseTouch();down.clear();press.forEach(a=>a.length=0);}
 function input(i){
  const keys=maps[i],hits=press[i].splice(0);
  if(mode.value==='auto'||mode.value==='solo'&&i)return null;
- // A fast tap can start and end between renders. Capture the order up
- // to the attack only, independently of the current state of the stick.
- const first=hits.findIndex(key=>key.length>1);
- const motion=hits.slice(0,first<0?hits.length:first).join('').slice(-3);
- return {motion:motion||undefined,dir:Number(down.has(keys[1]))-Number(down.has(keys[0])),guard:down.has(keys[2]),press:hits.filter(k=>k.length>1)};
+ return {dir:Number(down.has(keys[1]))-Number(down.has(keys[0])),guard:down.has(keys[2]),press:hits};
 }
 // One receive-only connection. Use the same channel and join frame as SSN's
 // server2 game templates. Keep credentials in memory only.
@@ -3969,7 +3947,7 @@ const counter=(()=>{
  const showing=()=>running()&&match.phase==='shop';
  const voting=()=>showing()&&isCast()&&!match.shop.reveal;
  const controls=i=>net.live()?net.playing()&&i===net.slot():!isCast()&&(mode.value==='local'||!i&&mode.value==='solo');
- const keycaps=i=>net.live()||!i?'FGR':'KLI';
+ const keycaps=i=>net.live()||!i?'FGH':'KL;';
  function enter(){
   resetKeys();touchMode();
   ballot=voting()?{since:Date.now(),votes:[new Map(),new Map()],count:[[0,0,0],[0,0,0]]}:null;
@@ -4007,7 +3985,7 @@ const counter=(()=>{
  function key(code,repeat){
   if(!showing()||isCast())return false;
   for(const i of [0,1]){
-   const j=[...keycaps(i)].indexOf(code.startsWith('Key')?code.slice(3):'');
+   const j=[...keycaps(i)].indexOf(code==='Semicolon'?';':code.startsWith('Key')?code.slice(3):'');
    if(j>=0&&controls(i)){if(!repeat)pick(i,j);return true}
   }
   return maps.some(m=>m.includes(code));
@@ -4086,12 +4064,6 @@ const counter=(()=>{
 
 function setup(live,training=false){
  if(!live)showKeys=false;
- const localFighter=roster[Math.max(0,net.slot())];
- document.querySelector('[data-code=KeyF] span').textContent=localFighter.style==='cermike'?'Thrust':'Jab';
- document.querySelector('[data-code=KeyG] span').textContent=({cermike:'Cleave',tusk:'Axe',julz:'Smash',rappy:'Slap'})[localFighter.style]||'Heavy';
- const altButton=document.querySelector('[data-code=KeyR]');
- altButton.querySelector('span').textContent=localFighter.style==='cermike'?'Low Cut':localFighter.style==='owa'?'Boot':'Kick';
- altButton.setAttribute('aria-label',altNames[alternate[localFighter.style]]);
  cheerAt=-1000;impacts.length=0;resetKeys();match=new Match(roster,eventFX,Math.random,{...rules,practice:training,broadcast:studio.live()&&!net.live()});paused=false;loop=0;particles=[];shake=0;
  body.className=[live?'running':'',mode.value,clean?'clean':''].join(' ');
  if(!live){titleDirty=true;artTicks=0;body.classList.add(selecting?'choosing':'menu');if(mapDraft)body.classList.add('mapPick');refreshMenu();}
@@ -4232,7 +4204,7 @@ function fighterHud(p,i){
  if(match.phase==='fight'){
   // Fixed slots avoid shifting the labels each time a timer starts.
   const local=!clean&&(!net.live()||net.slot()===i)&&tag==='P'+(i+1);
-  const selected=local?skillReady(p):0;
+  const selected=local?p.pendingSkill:0;
   const stun=Math.max(p.dazed,p.luckStun);
   for(let j=0;j<3;j++){
    const x=102*j,cd=p.cool[j],primed=selected===j+1;
@@ -4253,7 +4225,7 @@ function fighterHud(p,i){
   if(stun)flag('STUN '+(Math.ceil(stun/6)/10).toFixed(1),119,'#211606','#ffda68');
   if(p.silence)flag('SILENCE '+(Math.ceil(p.silence/6)/10).toFixed(1),155,'#240f28','#ffa3dd');
   if(!stun&&!p.silence){
-   if(local&&(p.command.length>=2||p.pendingSkill||p.pendingUlt))
+   if(local&&(p.pendingSkill||p.pendingUlt))
     flag(commandHint(p),194,'#06222c','#8fffe0');
    else if(local&&(canLink(p)||canSpecial(p)))
     flag(canFinish(p)?'LINK / ULT':'LINK',canFinish(p)?146:84,'#012d31','#70ffcd');
@@ -4610,14 +4582,12 @@ function drawHud(){
   textAt('PRACTICE',800,219,23,'#fff');
   const [p,o]=match.players;
   const link=canLink(p)||canSpecial(p);
-  const kick=p.style==='cermike'?'Low Cut':p.shadow?'Sweep':p.style==='owa'?'Boot':'Kick';
-  const heavy=p.style==='cermike'?'Cleave':p.style==='rappy'?'Slap':p.style==='julz'?'Smash':p.style==='tusk'?'Axe':'Heavy';
-  const names={light:p.style==='cermike'?'Thrust':'Jab',heavy:endsRoute(p.route+'H')?'Launcher':heavy,alt:kick};
+  const names={light:'Light',heavy:endsRoute(p.route+'H')?'Launcher':'Heavy',alt:'Medium'};
   const options=linkButtons.filter(key=>accepts(p,key)).map(key=>names[key]);
   const queued=p.follow?.key;
   const next=p.follow?.next?.key;
   const queuedNames=queued?[queued,next].filter(Boolean).map(key=>names[key]).join(' › '):'';
-  const tip=p.silence?'Silenced · Basic attacks only':p.command||p.pendingSkill||p.pendingUlt?commandHint(p):
+  const tip=p.silence?'Silenced · Basic attacks only':p.pendingSkill||p.pendingUlt?commandHint(p):
    queued?'Queued  /  '+queuedNames:link?[...(canLink(p)?options:[]),...(canSpecial(p)&&p.cool.some(t=>!t)?['Skill']:[]),...(canFinish(p)?['Ult']:[])].join(' / ')||match.tip:match.tip;
   poly(c,'#001e21e6',[[515,847],[1085,847],[1060,931],[490,931]]);
   textAt(tip,790,886,37,link?'#79ffce':'#fff','center',true,506);
@@ -5292,7 +5262,7 @@ function refreshMenu(){
   tab.setAttribute('aria-pressed',String(sideIndex===i));
   const info=$('bio'+i);
   info.style.setProperty('--accent',f.color);
-  info.innerHTML='<div><small>'+name+'</small> '+f.role+'</div><b>'+f.name+'</b><span>'+f.skill+' / '+techniques[skillsByStyle[f.style][2].move].name+'</span><span><em>ULT</em> '+f.ult+'</span>';
+  info.innerHTML='<div><small>'+name+'</small> '+f.role+'</div><b>'+f.name+'</b><span>'+skillsByStyle[f.style].map(s=>techniques[s.move].name).join(' / ')+'</span><span><em>ULT</em> '+f.ult+'</span>';
  });
 }
 function drawSelection(){if(mapDraft)drawMap();else selectBackdrop()}
@@ -5407,7 +5377,7 @@ const mobileTouch=/WXCKnockout\//.test(navigator.userAgent)||navigator.maxTouchP
  navigator.userAgentData?.mobile||(!desktopTouch&&matchMedia('(pointer:coarse)').matches)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
 );
 const padLayer=$('pads'),zone=$('stickZone'),stick=$('stick'),nub=$('nub');
-const ultLabel=padLayer.querySelector?.('[data-code=KeyJ] span');
+
 
 const fingers=new Map(),padState=new Map();
 let origin=null,connected=false;
@@ -5424,25 +5394,8 @@ function releaseTouch(){
  }
  fingers.clear();
 }
-function touchCommand(style,shadow=false){
- const heavy=shadow?'Claw':({cermike:'Cleave',tusk:'Axe',julz:'Smash',rappy:'Slap'})[style]||'Heavy';
- const kick=shadow?'Sweep':style==='cermike'?'Low Cut':style==='owa'?'Boot':'Kick';
- return [style==='cermike'?'Thrust':'Jab',heavy,kick,'↓'];
-}
 function commandHint(p){
- if(p.pendingUlt)return 'Ultimate queued';
- if(p.pendingSkill)return 'Skill '+p.pendingSkill+' queued';
- const side=net.live()?0:p.i,gamepad=side<padState.size;
- const keys=gamepad?['X','Y','B']:mobileTouch?touchCommand(p.style,p.shadow):side?['K','L','I']:['F','G','R'];
- const book=skillsByStyle[p.style],ready=skillReady(p);
- if(ready)return keys[linkButtons.indexOf(book[ready-1].button)]+'  ·  Skill '+ready;
- const arrows=mobileTouch||gamepad||side?{L:'←',R:'→',D:'↓'}:{L:'A',R:'D',D:'S'};
- return [...p.command].map(d=>arrows[d]).join(' › ')+(book.some(s=>s.path===p.command)?'  unavailable':'  …');
-}
-function hintButton(p,j){
- if(j===3)return canFinish(p)&&!p.pendingSkill&&!p.pendingUlt;
- const slot=skillReady(p);
- return slot?linkButtons[j]===skillsByStyle[p.style][slot-1].button:canLink(p)&&accepts(p,linkButtons[j]);
+ return p.pendingUlt?'Ultimate queued':'Skill '+p.pendingSkill+' queued';
 }
 const moveArt=(()=>{
  const katana=[['thrust','Quick Thrust','Thrust'],['cleave','Overhead Cut','Cleave'],['lowCut','Low Cut','Low Cut'],['whirlwind','Crimson Spin','Spin'],['lantern','Healing Ward','Ward'],['fivefold','Fivefold Flash','Ult']];
@@ -5451,9 +5404,9 @@ const moveArt=(()=>{
   ['crucifix','Holy Cross','Cross'],['xRush','Cross Rush','Rush'],['eclipse','Eclipse','Ult'],
   ['shadowJab','Shadow Jab','Jab'],['shadowSmash','Claw Smash','Claw'],['shadowSweep','Claw Sweep','Sweep']
  ];
- const actions=[4,5,7,6],labels=[['F','G','R','J'],['K','L','I','P'],['X','Y','B','RT']];
+ const actions=[4,7,5,8,9,10,6],labels=[['F','G','H','R','T','Y','J'],['K','L',';','U','I','O','P'],['X','Y','B','LB','RB','LT','RT']];
  const buttons=actions.map(j=>padLayer.querySelector('[data-code='+maps[0][j]+']'));
- const touch=buttons.map(el=>({el,label:el.querySelector('span')}));
+ const touch=buttons.map(el=>({el,label:el.querySelector('span'),timer:el.querySelector('em')}));
  function setText(el,val){if(el.textContent!==val)el.textContent=val}
  function setArt(el,index,sword=false){
   const [key,name]=(sword?katana:julz)[index];
@@ -5472,75 +5425,73 @@ const moveArt=(()=>{
  }
  function rail(i){
   const row=document.createElement('div');row.className='moveRail side'+i;
-  row.hidden=true;row.setAttribute('aria-hidden','true');$('arena').append(row);
-  const nodes=actions.map((_,j)=>{
-   const el=document.createElement('i'),label=document.createElement('b');
-   el.className='moveTile';el.append(buttons[j].querySelector('svg').cloneNode(true),label);
-   row.append(el);return {el,label};
+  row.hidden=true;$('arena').append(row);
+  const nodes=actions.map((index,j)=>{
+   const el=document.createElement('button'),label=document.createElement('b'),timer=document.createElement('em');
+   el.className='moveTile'+(j>=3&&j<6?' special':'');
+   el.append(buttons[j].querySelector('svg').cloneNode(true),timer,label);
+   el.onpointerdown=e=>e.preventDefault();
+   el.onclick=()=>{
+    if(row.hidden||paused||match.phase!=='fight'||panel.open)return;
+    const code=maps[net.live()?0:i][index];
+    if(!down.has(code)){keyDown(code);down.delete(code)}
+   };
+   row.append(el);return {el,label,timer};
   });
   const help=document.createElement('span');help.className='keyHelp';row.append(help);
   return {row,nodes,help};
  }
  const rails=[rail(0),rail(1)];
  function draw(nodes,p,tactile){
-  const layout=p.shadow?[6,7,8]:[0,1,2];
-  layout.push(5);
-  const side=net.live()?0:p.i;
-  const keys=labels[side<padState.size?2:side];
-  nodes.forEach(({el,label},j)=>{
-   const ix=layout[j],ult=j===3;
-   if(p.style==='julz'||p.style==='cermike')setArt(el,ix,p.style==='cermike');
+  const layout=p.shadow?[6,8,7]:[0,2,1];
+  const side=net.live()?0:p.i,keys=labels[side<padState.size?2:side];
+  const custom=p.style==='julz'||p.style==='cermike';
+  nodes.forEach(({el,label,timer},j)=>{
+   const ult=j===6,skill=j>=3&&!ult,ix=ult?5:layout[j];
+   const role=['Light','Medium','Heavy','S1','S2','S3','Ult'][j];
+   const cd=skill?p.cool[j-3]:0;
+   const link=skill?canSpecial(p)&&available(p,j-2):ult?canFinish(p):canLink(p)&&accepts(p,linkButtons[j]);
+   el.classList.toggle('linked',link&&!p.pendingSkill&&!p.pendingUlt);
+   if(!tactile)el.classList.toggle('pressed',down.has(maps[side][actions[j]]));
+   if(skill){
+    const blocked=!available(p,j-2),waiting=blocked||j>3&&!!(p.y||p.takeoff);
+    const text=p.silence?'×':cd?(Math.ceil(cd/6)/10).toFixed(1):waiting?'–':'';
+    const id=skillsByStyle[p.style][j-3].move;
+    const name=role+' · '+skillRoles[j-3]+' · '+techniques[id].name+' · '+COOLDOWN[j-3]/60+'s';
+    if(el.title!==name){el.title=name;el.setAttribute('aria-label',name);el.dataset.move=id}
+    el.classList.toggle('waiting',waiting);
+    el.style.setProperty('--rim',['#ff9f76','#6de5ff','#70ffbd'][j-3]);
+    el.style.setProperty('--fill',(1-cd/COOLDOWN[j-3])*100+'%');
+    setText(timer,text);
+   }else if(custom)setArt(el,ix,p.style==='cermike');
    else{
-    const action=['Jab','Heavy','Kick','Ultimate'][j];
-    if(el.dataset.move!==action){
-     el.classList.remove('swordTile');el.dataset.move=action;el.setAttribute('aria-label',action);
-     el.style.setProperty('--rim',ult?'#ffbc4b':roster[p.i].color);
-    }
-    if(j<3&&el.style.getPropertyValue('--rim')!==roster[p.i].color)el.style.setProperty('--rim',roster[p.i].color);
+    el.classList.remove('swordTile');
+    if(el.dataset.move!==role)el.dataset.move=role;
+    el.style.setProperty('--rim',ult?'#ffbc4b':roster[p.i].color);
    }
-   if(!tactile){
-    el.classList.toggle('pressed',down.has(maps[side][actions[j]]));
-    el.classList.toggle('linked',hintButton(p,j));
-   }
-   let caption=tactile?(p.style==='cermike'?katana:julz)[ix][2]:keys[j];
+   if(!skill&&el.title!==role){el.title=role;el.setAttribute('aria-label',role)}
    if(ult){
-    const ready=ultReady(p);
-    el.classList.toggle('primed',ready);
+    el.classList.toggle('primed',ultReady(p));
     el.classList.toggle('exhausted',!p.uses&&!p.shadow);
-    if(tactile)caption=p.shadow?'Eclipse':!p.uses?'Used':match.practice?'Ult':'Ult ×'+p.uses;
     el.style.setProperty('--fill',(p.shadow?p.shadow/SHADOW_TIME:p.power/100)*100+'%');
    }
-   setText(label,caption);
+   setText(label,tactile?ult&&!p.uses?'Used':role:keys[j]);
   });
  }
  function sync(active,tactile){
-  const online=active&&net.live();
-  const slot=online?net.slot():0;
-  const useTouch=tactile&&['julz','cermike'].includes(match.players[slot]?.style);
+  const online=active&&net.live(),slot=online?net.slot():0;
   if(tactile){
-   touch.forEach(({el},j)=>el.classList.toggle('linked',hintButton(match.players[slot],j)));
-  }
-  if(useTouch)draw(touch,match.players[slot],true);
-  if(padLayer.classList.contains('julz')!==useTouch){
-   padLayer.classList.toggle('julz',useTouch);
-   for(const {el} of touch)el.classList.toggle('moveTile',useTouch);
-   if(!useTouch){
-    const style=roster[Math.max(0,slot)]?.style;
-    const defaults=[...touchCommand(style).slice(0,3),'Ult'];
-    touch.forEach(({el,label},i)=>{
-     delete el.dataset.move;el.classList.remove('swordTile');
-     el.classList.remove('primed','exhausted');
-     el.removeAttribute('aria-label');setText(label,defaults[i]);
-     if(i===2)el.setAttribute('aria-label',altNames[alternate[style]]||'Kick');
-    });
-   }
+   const p=match.players[slot],custom=['julz','cermike'].includes(p.style);
+   padLayer.classList.toggle('julz',custom);
+   touch.forEach(({el},j)=>el.classList.toggle('moveTile',custom&&(j<3||j===6)));
+   draw(touch,p,true);
   }
   rails.forEach(({row,nodes,help},i)=>{
    const show=active&&showKeys&&!mobileTouch&&(online?slot===i:playerTag(i)==='P'+(i+1));
    if(row.hidden===show)row.hidden=!show;
    if(show){
     const player=match.players[i],side=online?0:i;
-    const hints=['A / D  Move   ·   W  Jump   ·   S  Guard','← / →  Move   ·   ↑  Jump   ·   ↓  Guard','Stick  Move   ·   A  Jump   ·   LB  Guard'];
+    const hints=['A / D  Move   ·   W  Jump   ·   S  Guard','← / →  Move   ·   ↑  Jump   ·   ↓  Guard','Stick  Move   ·   A  Jump   ·   ↓  Guard'];
     setText(help,hints[side<padState.size?2:side]);
     row.classList.toggle('standard',!['julz','cermike'].includes(player.style));
     draw(nodes,player,false);
@@ -5584,8 +5535,8 @@ function touchMode(){
   const player=match.players[Math.max(0,net.slot())];
   padLayer.classList.toggle('charged',ultReady(player));
   padLayer.classList.toggle('spent',!player.uses);
-  const ultText=match.practice?'Ult':player.uses?'Ult ×'+player.uses:'Used';
-  if(player.style!=='julz'&&ultLabel&&ultLabel.textContent!==ultText)ultLabel.textContent=ultText;
+
+  
  }
 }
 // A browser can refuse an orientation lock. In that case the layout uses
@@ -5714,8 +5665,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)resetKeys()
 // a screen transition never fires a second command.
 function readPad(pad){
  const b=i=>!!pad.buttons[i]?.pressed,x=pad.axes[0]||0,y=pad.axes[1]||0;
- return [b(14)||x<-.32,b(15)||x>.32,b(13)||y>.54||b(4),b(12)||y<-.56||b(0),
-  b(2),b(3),false,b(7),b(1),b(9),b(0),b(12)||y<-.56,b(13)||y>.54];
+ return [b(14)||x<-.32,b(15)||x>.32,b(13)||y>.54,b(12)||y<-.56||b(0),
+  b(2),b(3),false,b(7),b(1),b(9),b(0),b(12)||y<-.56,b(13)||y>.54,b(4),b(5),b(6)];
 }
 function pollPads(){
  let pads=[];
@@ -5775,9 +5726,9 @@ function pollPads(){
   }
   if(edge(9)&&!clean){pause();continue;}
   if(mode.value==='auto'||mode.value==='solo'&&i)continue;
-  // Skip the unused right bumper while preserving the menu button indices.
+  // Map combat keys separately from menu edges.
   for(let j=0;j<maps[i].length;j++){
-   const code=maps[i][j],button=j<6?j:j+1;
+   const code=maps[i][j],button=[0,1,2,3,4,8,7,5,13,14,15][j];
    if(keys[button]&&(j<3||edge(button)))keyDown(code);
    else if(!keys[button]&&prev[button])down.delete(code);
   }
@@ -7595,23 +7546,11 @@ Located in ./vendor/QRCode
 - project has been modified to work in Node and some refactoring was done for code cleanup
 
 */
-// Wire format v2. Bits 9..14 store up to three ordered direction presses between ticks.
-// The low three bits still carry held movement for prediction.
-const INPUT_LIMIT=32768;
-function motionBits(taps){
- let code=0;
- for(const d of taps)code=((code<<2)|' LRD'.indexOf(d))&63;
- return code<<9;
-}
-function motionFrom(v){
- let taps='';
- for(let code=v>>>9;code;code>>>=2)if(code&3)taps=' LRD'[code&3]+taps;
- return taps||undefined;
-}
-// Bit 64 is retired. Keep Ultimate and Kick at their original positions.
-const netActions=['jump','light','heavy',null,'ult','alt'];
+// Wire format v3. Bits 9, 10 and 11 are independent skill press edges.
+const INPUT_LIMIT=4096;
+const netActions=['jump','light','heavy',null,'ult','alt',...skillKeys];
 function unpackKeys(v){
- return {motion:motionFrom(v),dir:(v&2?1:0)-(v&1?1:0),guard:!!(v&4),press:netActions.filter((key,i)=>key&&(v&(8<<i)))};
+ return {dir:(v&2?1:0)-(v&1?1:0),guard:!!(v&4),press:netActions.filter((key,i)=>key&&(v&(8<<i)))};
 }
 function onlineMatch(config,rules,seed){
  const game=new Match(config,()=>{},()=>{game.seed=(Math.imul(1664525,game.seed)+1013904223)>>>0;return game.seed/4294967296},rules);
@@ -7818,7 +7757,7 @@ const net=(()=>{
   let ws;
   try{ws=socket=new WebSocket(endpoint+(ticket?code:creating?'new':request.code))}catch{return cleanup('Connection unavailable. Try another network.')}
   const expiry=setTimeout(()=>{if(socket===ws)ws.close()},9500);
-  ws.onopen=()=>{if(ws===socket)transmit({t:'join',v:11,...request,ticket})};
+  ws.onopen=()=>{if(ws===socket)transmit({t:'join',v:12,...request,ticket})};
   ws.onerror=()=>{};
   ws.onclose=e=>{
    clearTimeout(expiry);
@@ -7976,7 +7915,7 @@ const net=(()=>{
  }
  function capture(){
   const i=input(0);
-  return motionBits(i.motion||'')|(i.dir<0?1:i.dir>0?2:0)|(i.guard?4:0)|i.press.reduce((mask,k)=>
+  return (i.dir<0?1:i.dir>0?2:0)|(i.guard?4:0)|i.press.reduce((mask,k)=>
    mask|(8<<netActions.indexOf(k)),0);
  }
  function predict(){
@@ -8162,7 +8101,7 @@ function initGuide(){
    moves:[
     ['cleave','Overhead Cut','heavy','smash','Raise the katana and bring it down in a heavy arc.'],
     ['lowCut','Low Cut','kick','sweep','Sweep the blade across the ground to push your rival away.'],
-    ['whirlwind','Crimson Spin','skill','spin','Step in and turn once, slicing in both directions. Hits once.'],
+    ['whirlwind','Crimson Spin','skill','spin','Dash forward up to 355 units and spin once, cutting either side.'],
     ['lantern','Healing Ward','guard skill','ward','Plant one lantern. Stay within 360 units to recover 2 HP each second. Three enemy hits destroy it.','2 HP/s'],
     ['moonSlash','Moon Slash','third skill','smash','Send a crescent blade up to 820 units ahead. Jump or guard to avoid a clean hit.'],
     ['fivefold','Fivefold Flash','ult','dive','Leap at your rival for five rapid cuts and land behind them. An enemy hit can interrupt the attack.',total('fivefold','fivefold','fivefold','fivefold','lastCut')]
@@ -8196,7 +8135,7 @@ function initGuide(){
     ['smash','Heavy Cross','heavy','cross','Step forward with a hard punch that reaches farther than a jab.'],
     ['snapKick','Snap Kick','kick','kick','A fast side kick with a short recovery. Use it to interrupt a slower attack.'],
     ['dispose','Dispose','skill','burst','On the ground within 270 units, throw your rival behind you. Guard stops the throw.'],
-    ['rebound','Rebound','skill','leap','From farther away or in the air, leap forward and strike on landing.'],
+    ['rebound','Rebound','skill','leap','Leap toward your rival and strike on landing.'],
     ['protect','Bodyguard','guard skill','brace','Absorb up to 12 damage for 2.5 seconds.','12 shield'],
     ['skyBreak','Sky Break','third skill','upper','Launch your rival with an uppercut that reaches high enough to catch a jump.'],
     ['unleash','Unleash','ult','knockout','Rush in with four punches, then launch your rival with a pulse. A hit stops the remaining punches.',total('unleash','unleash','unleash','unleash','pulseHit')]
@@ -8231,17 +8170,17 @@ function initGuide(){
     ['crossKick','Cross Kick','kick','kick','Strike at mid-range. In Eclipse, Claw Sweep deals 18 damage.'],
     ['crucifix','Holy Cross','skill','burst','Send a cross up to 950 units ahead to catch a retreating rival.'],
     ['xRush','Cross Rush','guard skill','dash','Dash forward from the ground and slash to lift your rival.'],
-    ['sanctuary','Sanctuary','third skill','invoke','Push nearby rivals away on either side. Gain an 8 HP shield for 2 seconds.'],
+    ['sanctuary','Sanctuary','third skill','invoke','Push nearby rivals away on either side. '],
     ['eclipse','Eclipse','ult','shadeIdle','Lunge and transform. The boost starts after the opener.']
    ]}
  };
  const g=$('guide'), pick=$('guideRoster'), input=$('guideInput'), sections=$('guideSections');
  let current=0, combos=false, lastOpener=null;
- const act={jab:'Jab',heavy:'Heavy',kick:'Kick',ult:'Ultimate',guard:'Guard'};
- const labels={jab:'Jab',heavy:'Heavy',kick:'Kick',ult:'Ult',guard:'Down'};
- const keys=[{jab:'F',heavy:'G',kick:'R',ult:'J',guard:'S'},
-             {jab:'K',heavy:'L',kick:'I',ult:'P',guard:'↓'},
-             {jab:'X',heavy:'Y',kick:'B',ult:'RT',guard:'LB'}];
+ const act={jab:'Light',heavy:'Heavy',kick:'Medium',ult:'Ultimate',guard:'Guard'};
+ const labels={jab:'Light',heavy:'Heavy',kick:'Medium',ult:'Ult',guard:'Down',s1:'S1',s2:'S2',s3:'S3'};
+ const keys=[{jab:'F',heavy:'H',kick:'G',ult:'J',guard:'S',s1:'R',s2:'T',s3:'Y'},
+             {jab:'K',heavy:';',kick:'L',ult:'P',guard:'↓',s1:'U',s2:'I',s3:'O'},
+             {jab:'X',heavy:'B',kick:'Y',ult:'RT',guard:'↓',s1:'LB',s2:'RB',s3:'LT'}];
  input.value=mobileTouch?'3':'0';
  const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
  fighters.forEach((f,i)=>{
@@ -8268,10 +8207,13 @@ function initGuide(){
    }
    return [move,title,seq.join(' '),pose,description,damage];
   };
-  const slotFor=seq=>seq==='skill'?1:seq==='guard skill'?2:seq==='third skill'?3:0;
-  const examples={julz:'L213',cermike:'LLH13',axl:'23LH1',owa:'L31',marci:'L3L1',tusk:'3LH1',rappy:'L321'};
-  const commands=profile.moves.filter(m=>m[2].includes('skill')).map(([key,name,seq,pose,desc])=>
-   [key,name,seq,pose,desc,'Skill '+slotFor(seq)]);
+  const examples={julz:'L213',cermike:'LLH21',axl:'23LH1',owa:'L21',marci:'2LK1',tusk:'3LH1',rappy:'L321'};
+  const commands=skillsByStyle[id].map(({move},j)=>{
+   const [key,name,,pose,desc]=profile.moves.find(m=>m[0]===move);
+   const shield=shields[key]?' Gain a '+shields[key]+' HP shield for 2 seconds.':'';
+   const extra=key==='skyBreak'?' Hold guard at close range to throw instead.':'';
+   return [key,name,'s'+(j+1),pose,desc+shield+extra,'Skill '+(j+1)+' · '+skillRoles[j]];
+  });
   const list=combos?[
    ...commands,
    sample('KHLH','Mixed launcher','upper','Open with '+kick[1]+', switch to '+heavy[1]+', then use a light hit to set up the launch.'),
@@ -8280,13 +8222,16 @@ function initGuide(){
    ['finish','Four-hit combo','jab jab jab jab','flow3',strings[id].join(' → ')+'.',total('jab','cross','hook','finish')],
    ['rising',cut?'Rising Blade':'Launcher','jab jab heavy','upper','Press Heavy on the second hit to launch your rival.',total('jab','cross','rising')],
    [kick[0],kick[1]+' finish','jab jab kick',kick[3],'After two hits, use '+kick[1]+' to push your rival away.',total('jab','cross',kick[0])],
-  ]:[['jab',cut?'Quick Thrust':opener,'jab','flow0','Light can repeat or link into a different attack. Heavy and Kick also start combos.'],...profile.moves];
-  const touch=id==='cermike'?{...labels,jab:'Thrust',heavy:'Cleave',kick:'Low Cut'}:{...labels,heavy:({rappy:'Slap',tusk:'Axe',julz:'Smash'})[id]||'Heavy',kick:id==='owa'?'Boot':'Kick'};
+  ]:[['jab',cut?'Quick Thrust':opener,'jab','flow0','Light · Fast close strike. Repeat to continue the combo.'],
+      [kick[0],kick[1],'kick',kick[3],'Medium · Mid-range strike. Follow with Light or Heavy.'],
+      [heavy[0],heavy[1],'heavy',heavy[3],'Heavy · Longest reach. The delayed swing leaves you open on a miss.'],
+      ...commands,...profile.moves.filter(m=>m[2]==='ult')];
+  const touch=labels;
   const map=keys[input.value]||touch;
   $('guideList').replaceChildren();
   if(combos){
    const example=document.createElement('div');example.className='skillExample';
-   const tokens=[...examples[id]].map(k=>k==='L'?touch.jab:k==='H'?touch.heavy:'Skill '+k);
+   const tokens=[...examples[id]].map(k=>k==='L'?touch.jab:k==='H'?touch.heavy:k==='K'?touch.kick:'Skill '+k);
    example.innerHTML='<b>Try up close</b><div>'+tokens.join('<i>›</i>')+'</div>';
    $('guideList').append(example);
   }
@@ -8294,15 +8239,13 @@ function initGuide(){
    const row=document.createElement('article'), image=document.createElement('img');
    image.src=art[id][pose].src;image.alt='';
  
-   const slot=slotFor(seq),recipe=skillsByStyle[id][slot-1];
-   const type=slot?'Skill '+slot:id==='cermike'&&seq==='kick'?'Low cut':id==='cermike'&&seq==='jab'?'Light':act[seq];
-   const directions=input.value==='0'?{L:'A',D:'S',R:'D'}:{L:'←',D:'↓',R:'→'};
-   const kbd=k=>'<kbd'+(directions[k]?' class="direction"':'')+'>'+(directions[k]||map[k])+'</kbd>';
-   const buttons=recipe?[...recipe.path,({light:'jab',heavy:'heavy',alt:'kick'})[recipe.button]].map(kbd).join(' '):seq.split(' ').map(kbd).join(' ');
+   const slot=/^s[123]$/.test(seq)?Number(seq[1]):0;
+   const type=slot?skillRoles[slot-1]:act[seq];
+   const buttons=seq.split(' ').map(k=>'<kbd>'+map[k]+'</kbd>').join(' ');
    const effect=statusMoves[key];
    const note=effect?.silence?' Silences for 1.5 s.':effect?.stun&&key!=='frostLock'?' Stuns for 0.6 s.':'';
    const timer=slot?' · '+COOLDOWN[slot-1]/60+'s':'';
-   row.innerHTML='<div class="guideDetail"><div class="guideLine"><h3>'+name+'</h3><span>'+(typeof value==='number'?value+' DMG':value)+timer+'</span></div><p>'+desc+note+'</p></div><div class="guideKeys">'+(combos?'':'<small>'+type+'</small>')+'<div>'+buttons+'</div></div>';
+   row.innerHTML='<div class="guideDetail"><div class="guideLine"><h3>'+name+'</h3><span>'+(typeof value==='number'?value+' DMG':value)+(slot&&techniques[key].damage?' · '+techniques[key].damage+' DMG':'')+timer+'</span></div><p>'+desc+note+'</p></div><div class="guideKeys">'+(combos?'':'<small>'+type+'</small>')+'<div>'+buttons+'</div></div>';
    row.prepend((!combos&&moveArt.guide(id,key))||image);$('guideList').append(row);
   }
   if(id==='rappy'&&!combos){
