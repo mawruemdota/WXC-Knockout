@@ -294,3 +294,88 @@ for(const [id,path] of Object.entries({tusk:'3LHLH1L',axl:'23LHL1L',julz:'L2LLH1
  }
 }
 console.log('PASS six-hit link limit')
+// Round shop: both players get exactly one offer per category and one
+// selection. Shop ticks must not run the clock or trigger combat.
+function intermission(g){
+ g.phase='fight';g.players[1].hp=0;g.advance();
+ assert.equal(g.phase,'result');
+ for(let k=0;k<155;k++)g.advance()
+}
+{
+ const cfg=[{style:'julz'},{style:'axl'}];
+ const g=new Match(cfg,()=>{},()=>.1,{toWin:3});
+ intermission(g);
+ assert.equal(g.shop.time,900);
+ assert.deepEqual(g.shop.offers,[[0,2,4],[0,2,4]]);
+ for(const buy of [3,-1,.5,'0'])g.advance([{buy},{}]);
+ assert.deepEqual(g.shop.picks,[-1,-1]);
+ g.advance([{buy:1},{}]);g.advance([{buy:0},{buy:2}]);
+ assert.deepEqual(g.shop.picks,[1,2]);
+ for(let k=0;k<120;k++)g.advance([{buy:2},{buy:1}]);
+ assert.equal(g.phase,'intro');assert.equal(g.round,2);
+ assert.equal(g.players[0].hp,160);assert.deepEqual(g.players[0].items,[-1,2,-1]);
+ assert.deepEqual(g.players[1].items,[-1,-1,4]);
+ intermission(g);
+ assert.deepEqual(g.shop.offers,[[1,3,5],[1,3,5]]);
+ g.advance([{buy:1},{}]);
+ for(let k=0;k<1019;k++)g.advance();
+ assert.equal(g.round,3);assert.equal(g.players[0].hp,150);
+ assert.deepEqual(g.players[0].items,[-1,3,-1]);
+ assert.deepEqual(g.players[1].items,[1,-1,4]);
+ intermission(g);assert(g.finished&&!g.shop);
+ const clean=new Match(cfg);assert.deepEqual(clean.players[0].items,[-1,-1,-1]);
+ const show=new Match(cfg,()=>{},()=>.8,{broadcast:true});intermission(show);
+ assert.equal(show.shop.time,1800);
+ const lab=new Match(cfg,()=>{},()=>.6,{practice:true});lab.rest=110;lab.advance();
+ assert.equal(lab.phase,'fight');assert(!lab.shop);
+}
+for(const style of Object.keys(strings)){
+ const run=(move,off,def,skill,guard=false)=>{
+  const {g,a,b}=setup(style);a.items[0]=off;b.items[1]=def;b.block=guard;
+  g.hit(a,b,move,1,skill);return 150-b.hp
+ };
+ assert.equal(run('jab',0,-1,false),run('jab',-1,-1,false)+1);
+ assert.equal(run('crucifix',1,-1,true),14);
+ assert.equal(run('crucifix',0,3,true),10);
+ assert.equal(run('crucifix',1,3,true),12);
+ assert.equal(run('crucifix',1,-1,true,true),run('crucifix',-1,-1,true,true));
+ assert.equal(run('walrus',0,3,false),48);
+ const {g,a,b}=setup(style,0,580);a.items[2]=4;b.items[2]=5;
+ const x=a.x;g.advance([{dir:1},{}]);assert(Math.abs(a.x-x-7.4*1.12)<.001);
+ g.hit(a,b,'crucifix');assert.equal(b.silence,63);
+ g.hit(a,b,'frostLock');assert.equal(b.dazed,34);assert.equal(b.stun,34);
+}
+console.log('PASS intermissions, purchases, replacement, auto picks and item effects')
+{
+ // Exercise the actual private room with three mock sockets.
+ const Arena=Function(fs.readFileSync(path.join(__dirname,'room.mjs'),'utf8').split('export class Room')[0]+';return Arena')();
+ const room=new Arena();
+ const users=room.members=[0,1,-1].map(slot=>{
+  const events=[];
+  return {slot,events,ws:{send:data=>events.push(JSON.parse(data))}}
+ });
+ const cfg=[{style:'julz'},{style:'owa'}];
+ room.phase='fight';room.frame=room.base=0;room.game=onlineMatch(cfg,{},127);
+ const g=room.game;
+ g.phase='result';g.delay=1;
+ const mirror=engine.onlineMatch(cfg,{},127);mirror.phase='result';mirror.delay=1;
+ const tick=()=>{
+  room.queues=[[65],[66]];room.started=Date.now()-19;
+  room.base=room.frame;room.advanceClock();
+  const {keys}=users[2].events.filter(x=>x.t==='frames').at(-1);
+  for(let k=0;k<keys.length;k+=2)engine.netFrame(mirror,keys[k],keys[k+1]);
+  assert.equal(JSON.stringify(mirror),JSON.stringify(g));
+ };
+ const buy=(p,slot,round=1)=>room.handle(users[p],{t:'buy',seq:room.seq,round,slot});
+ tick();
+ buy(2,1);buy(0,3);buy(1,0,9);
+ assert.deepEqual(room.cart,[-1,-1]);
+ buy(0,1);buy(0,0);tick();
+ assert.deepEqual(room.cart,[1,-1]);assert.deepEqual(room.snapshot().game.shop.picks,[-1,-1]);
+ assert(users.slice(1).every(u=>u.events.every(e=>e.t!=='bought')));
+ buy(1,2);tick();assert.deepEqual(g.shop.picks,[1,2]);
+ buy(1,0);for(let j=0;j<120;j++)tick();
+ assert.equal(g.round,2);assert.equal(g.players[1].hp,154);
+ assert(g.players[0].items[1]>=2);assert.equal(g.players[1].items[1],-1);
+}
+console.log('PASS hidden PvP purchases, spectator restrictions, client replay and round sync')
