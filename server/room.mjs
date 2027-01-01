@@ -266,7 +266,7 @@ for(const m of Object.values(techniques)){
  if(m.end>1&&m.damage>0&&!m.super)m.end+=ATTACK_RECOVERY;
 }
 function fighter(i){
- return {i,items:[-1,-1,-1],maxHp:MAX_HP,x:i?1110:490,y:0,vy:0,vx:0,takeoff:0,drift:0,face:i?-1:1,walk:0,pace:0,hp:MAX_HP,trail:MAX_HP,power:0,uses:ULT_LIMIT,broken:0,cool:[0,0,0],dazed:0,silence:0,hitAge:0,capped:false,pendingUlt:false,
+ return {i,items:Array(GOODS.length).fill(0),maxHp:MAX_HP,x:i?1110:490,y:0,vy:0,vx:0,takeoff:0,drift:0,face:i?-1:1,walk:0,pace:0,hp:MAX_HP,trail:MAX_HP,power:0,uses:ULT_LIMIT,broken:0,cool:[0,0,0],dazed:0,silence:0,hitAge:0,capped:false,pendingUlt:false,
  command:'',commandTime:0,heldDirs:0,pendingSkill:0,cpuCommand:0,cpuWait:0,cpuSkill:0,
  payout:null,luckStun:0,shadow:0,barrier:0,shieldTime:0,thrown:null,move:'',route:'',pursuit:0,age:0,struck:false,block:false,stun:0,flash:0,combo:0,chain:0,confirmed:false,follow:null,contact:null,fromMove:null,reaction:null,bounce:0,freezeKey:null,plan:[],think:15+i*8,
  aiDir:0,aiGuard:false,call:'',show:0};
@@ -280,8 +280,9 @@ const GOODS=[
  {name:'Purity Charm',effect:'−30% stun & silence · +4 HP'}
 ];
 const categories=['Offense','Defense','Utility'];
-const hasGear=(p,id)=>p.items[id>>1]===id;
-const statusLength=(p,t)=>hasGear(p,5)?Math.round(t*.7):t;
+// Per-item copy counts persist for this match. Each charm shortens
+// the remaining duration, so repeated picks cannot invert a timer.
+const statusLength=(p,t)=>Math.max(1,Math.round(t*.7**p.items[5]));
 class Match{
  constructor(config,emit=()=>{},rng=Math.random,rules={}){
   this.practice=rules.practice===true;
@@ -301,7 +302,7 @@ class Match{
    power:this.practice?0:(previous?.[i].power??0)}));this.shots=[];this.timer=this.seconds*60;this.cam=800;this.zoom=.935;
   if(previous)for(const p of this.players){
    p.items=previous[p.i].items.slice();
-   p.hp=p.trail=p.maxHp=MAX_HP+(hasGear(p,2)?10:0)+(p.items[2]>=0?4:0);
+   p.hp=p.trail=p.maxHp=MAX_HP+10*p.items[2]+4*(p.items[4]+p.items[5]);
   }
   this.stop=0;this.phase='intro';this.delay=95;this.winner=-1;this.finished=false;this.ticks=0;
   if(this.practice){
@@ -310,17 +311,17 @@ class Match{
   }
  }
  openShop(){
-  // Mirror the stock for empty slots. Alternate the two items to avoid
-  // repeated rolls. An occupied slot always offers the other item.
+  // Offer the less collected item in each pair. Break ties using the
+  // same rotating stock for both players, including after both are owned.
   if(!this.stock)this.stock=categories.map((_,j)=>2*j+Number(this.rng()>=.5));
   else this.stock=this.stock.map(id=>id^1);
-  const offers=this.players.map(p=>p.items.map((id,j)=>id<0?this.stock[j]:id^1));
+  const offers=this.players.map(p=>this.stock.map(id=>p.items[id]>p.items[id^1]?id^1:id));
   this.phase='shop';this.stop=0;
   this.shop={offers,picks:[-1,-1],time:this.shopTime,reveal:0};
  }
  autoBuy(i){
-  const open=[0,1,2].filter(j=>this.players[i].items[j]<0);
-  const pool=open.length?open:[0,1,2];
+  const held=this.shop.offers[i].map(id=>this.players[i].items[id]);
+  const pool=[0,1,2].filter(j=>held[j]===Math.min(...held));
   return pool[Math.floor(this.rng()*pool.length)];
  }
  shopStep(inputs){
@@ -338,7 +339,7 @@ class Match{
   for(const i of [0,1]){
    if(s.picks[i]<0)s.picks[i]=this.autoBuy(i);
    const j=s.picks[i];
-   this.players[i].items[j]=s.offers[i][j];
+   this.players[i].items[s.offers[i][j]]++;
   }
   s.reveal=120;
  }
@@ -530,7 +531,7 @@ class Match{
     if(!p.move){
      p.block=!!input.guard&&!p.takeoff&&!p.y&&p.vy===0;
      p.walk=p.block||p.takeoff||p.y?0:(input.dir||0);
-     p.x+=p.walk*7.4*(hasGear(p,4)?1.12:1);p.pace+=p.walk*.18;
+     p.x+=p.walk*7.4*(1+.12*p.items[4]);p.pace+=p.walk*.18;
     }
    }else{
     const pending=p.follow;
@@ -627,7 +628,7 @@ class Match{
   const power=current&&p.route?routePower(move,p.route):m.damage;
   const base=p.shadow&&!m.super?Math.round(power*SHADOW_DAMAGE):power;
   // Gear never buffs ultimates, chip, healing or ward damage.
-  const bonus=m.super?0:skill?(hasGear(p,1)?2:0)-(hasGear(o,3)?2:0):hasGear(p,0)?1:0;
+  const bonus=m.super?0:skill?2*(p.items[1]-o.items[3]):p.items[0];
   const damage=scaledDamage(Math.max(1,base+bonus),o.stun?p.combo:0);
   const raw=b?(move==='fivefold'||move==='lastCut'?1:move==='stoneDrop'?2:move==='stoneFinal'?3:move==='thunder'?2:move==='echo'?4:move==='unleash'?1:move==='pulseHit'?4:m.super?7:m.damage>=11?1:0):damage;
   const absorbed=Math.min(raw,o.barrier),dmg=Math.min(o.hp,raw-absorbed);
@@ -978,7 +979,7 @@ class Arena {
    if(!p){
     clearTimeout(timer);
     const reject=msg=>{done=true;drop(ws,msg)};
-    if(m.t!=='join'||m.v!==10)return reject('Refresh the game to join.');
+    if(m.t!=='join'||m.v!==11)return reject('Refresh the game to join.');
     if(creating){
      if(this.code)return reject('Code busy. Create again.');
     }else if(this.closed||!this.host)return reject('Room not found or expired.');
