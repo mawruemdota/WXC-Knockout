@@ -313,17 +313,17 @@ function intermission(g){
  assert.deepEqual(g.shop.picks,[1,2]);
  for(let k=0;k<120;k++)g.advance([{buy:2},{buy:1}]);
  assert.equal(g.phase,'intro');assert.equal(g.round,2);
- assert.equal(g.players[0].hp,160);assert.deepEqual(g.players[0].items,[-1,2,-1]);
- assert.deepEqual(g.players[1].items,[-1,-1,4]);
+ assert.equal(g.players[0].hp,160);assert.deepEqual(g.players[0].items,[0,0,1,0,0,0]);
+ assert.deepEqual(g.players[1].items,[0,0,0,0,1,0]);
  intermission(g);
  assert.deepEqual(g.shop.offers,[[1,3,5],[1,3,5]]);
  g.advance([{buy:1},{}]);
  for(let k=0;k<1019;k++)g.advance();
- assert.equal(g.round,3);assert.equal(g.players[0].hp,150);
- assert.deepEqual(g.players[0].items,[-1,3,-1]);
- assert.deepEqual(g.players[1].items,[1,-1,4]);
+ assert.equal(g.round,3);assert.equal(g.players[0].hp,160);
+ assert.deepEqual(g.players[0].items,[0,0,1,1,0,0]);
+ assert.deepEqual(g.players[1].items,[0,1,0,0,1,0]);
  intermission(g);assert(g.finished&&!g.shop);
- const clean=new Match(cfg);assert.deepEqual(clean.players[0].items,[-1,-1,-1]);
+ const clean=new Match(cfg);assert.deepEqual(clean.players[0].items,[0,0,0,0,0,0]);
  const show=new Match(cfg,()=>{},()=>.8,{broadcast:true});intermission(show);
  assert.equal(show.shop.time,1800);
  const lab=new Match(cfg,()=>{},()=>.6,{practice:true});lab.rest=110;lab.advance();
@@ -331,7 +331,7 @@ function intermission(g){
 }
 for(const style of Object.keys(strings)){
  const run=(move,off,def,skill,guard=false)=>{
-  const {g,a,b}=setup(style);a.items[0]=off;b.items[1]=def;b.block=guard;
+  const {g,a,b}=setup(style);if(off>=0)a.items[off]++;if(def>=0)b.items[def]++;b.block=guard;
   g.hit(a,b,move,1,skill);return 150-b.hp
  };
  assert.equal(run('jab',0,-1,false),run('jab',-1,-1,false)+1);
@@ -340,12 +340,12 @@ for(const style of Object.keys(strings)){
  assert.equal(run('crucifix',1,3,true),12);
  assert.equal(run('crucifix',1,-1,true,true),run('crucifix',-1,-1,true,true));
  assert.equal(run('walrus',0,3,false),48);
- const {g,a,b}=setup(style,0,580);a.items[2]=4;b.items[2]=5;
+ const {g,a,b}=setup(style,0,580);a.items[4]++;b.items[5]++;
  const x=a.x;g.advance([{dir:1},{}]);assert(Math.abs(a.x-x-7.4*1.12)<.001);
  g.hit(a,b,'crucifix');assert.equal(b.silence,63);
  g.hit(a,b,'frostLock');assert.equal(b.dazed,34);assert.equal(b.stun,34);
 }
-console.log('PASS intermissions, purchases, replacement, auto picks and item effects')
+console.log('PASS intermissions, picks, accumulation, auto picks and item effects')
 {
  // Exercise the actual private room with three mock sockets.
  const Arena=Function(fs.readFileSync(path.join(__dirname,'room.mjs'),'utf8').split('export class Room')[0]+';return Arena')();
@@ -376,6 +376,26 @@ console.log('PASS intermissions, purchases, replacement, auto picks and item eff
  buy(1,2);tick();assert.deepEqual(g.shop.picks,[1,2]);
  buy(1,0);for(let j=0;j<120;j++)tick();
  assert.equal(g.round,2);assert.equal(g.players[1].hp,154);
- assert(g.players[0].items[1]>=2);assert.equal(g.players[1].items[1],-1);
+ assert.equal(g.players[0].items[2]+g.players[0].items[3],1);assert.equal(g.players[1].items[2]+g.players[1].items[3],0);
 }
 console.log('PASS hidden PvP purchases, spectator restrictions, client replay and round sync')
+for(const style of Object.keys(strings)){
+ const cfg=[{style},{style}];
+ const g=new Match(cfg,()=>{},()=>.2,{toWin:3});
+ // Force a 2-2 split. Both of these builds collect four items in one category.
+ for(let round=1;round<=4;round++){
+  g.phase='fight';g.players[round%2].hp=0;
+  for(let t=0;t<156;t++)g.advance();
+  assert.deepEqual(g.shop.offers[0].map(id=>id>>1),[0,1,2]);
+  g.advance([{buy:0},{buy:2}]);
+  for(let t=0;t<120;t++)g.advance([{buy:1},{buy:0}]);
+  for(const p of g.players)assert.equal(p.items.reduce((a,b)=>a+b),round);
+ }
+ const [a,b]=g.players;
+ assert.deepEqual(a.items,[2,2,0,0,0,0]);assert.deepEqual(b.items,[0,0,0,0,2,2]);
+ assert.equal(b.hp,166);
+ g.hit(a,b,'jab',1,false);assert.equal(b.hp,166-techniques.jab.damage-2);
+ b.stun=0;g.hit(a,b,'crucifix',2,true);assert.equal(b.hp,166-techniques.jab.damage-2-16);
+ assert.equal(b.silence,44);
+}
+console.log('PASS four consecutive picks, both effects, repeated stacks and one pick per round')
