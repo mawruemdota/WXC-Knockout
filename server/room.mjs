@@ -4,6 +4,7 @@ const MAX_HP=150,ULT_START=30,ULT_LIMIT=2,SHADOW_TIME=8*60,SHADOW_DAMAGE=1.75;
 function charging(p){return !!techniques[p.move]?.super&&p.age<techniques[p.move].startup}
 function channeling(p){return p.move==='fivefold'?p.age<ULT_START+20:p.move==='monuments'?p.age<ULT_START+32:(p.move==='thunder')&&p.age<ULT_START+24}
 function gainMeter(p,points){
+ if(p.style==='julz')points*=1.3;
  if(!p.shadow&&p.uses>0)p.power=Math.min(100,Math.round((p.power+points)*100)/100);
 }
 const styles=['owa','julz','rappy','axl','cermike'];
@@ -27,8 +28,8 @@ const skillsByStyle={
 // Timers advance on active match frames, never on hitstop or pause.
 const COOLDOWN=[300,480,720],LINK_LIMIT=6;
 const statusMoves={
- rockRoll:{stun:36},
- roar:{silence:90},crucifix:{silence:90},moonSlash:{silence:90},pickpocket:{silence:90}
+ rockRoll:{stun:24},
+ roar:{silence:90},crucifix:{silence:90},moonSlash:{silence:90},pickpocket:{stun:24,silence:90}
 };
 function available(p,slot){
  return !p.silence&&!p.cool[slot-1];
@@ -167,8 +168,8 @@ function rollAllIn(rng){
 const techniques={
  bassCharge:{name:'Bass Charge',startup:21,end:47,range:212,damage:16,push:235,stun:23,step:458},
  sanctuary:{name:'Cross Retreat',startup:15,end:39,range:0,damage:7,push:125,stun:16,step:0,shot:true,reach:990},
- pickpocket:{name:'Pickpocket',startup:11,end:34,range:245,damage:7,push:30,stun:19,step:0},
- seismic:{name:'Stone Burst',startup:61,end:88,range:380,damage:15,push:125,stun:26,step:0,lift:12,radial:true,height:280},
+ pickpocket:{name:'Pickpocket',startup:11,end:34,range:245,damage:10,push:30,stun:19,step:0},
+ seismic:{name:'Stone Burst',startup:61,end:88,range:380,damage:12,push:125,stun:26,step:0,lift:12,radial:true,height:280},
  moonSlash:{name:'Moon Slash',startup:15,end:42,range:0,damage:13,push:99,stun:20,step:0,shot:true,reach:820},
 
  cleave:{startup:17,end:42,range:318,damage:14,push:114,stun:19,step:94},
@@ -181,20 +182,20 @@ const techniques={
  baton:{startup:17,end:42,range:318,damage:14,push:100,stun:20,step:94},
  heelStrike:{startup:10,end:32,range:268,damage:10,push:91,stun:18,step:38},
  fault:{name:'Fault Line',startup:14,end:43,range:327,damage:12,push:359,stun:23,step:72,lift:7},
- rockRoll:{name:'Boulder Roll',startup:30,end:52,range:191,damage:14,push:94,stun:21,step:725,lift:10},
+ rockRoll:{name:'Boulder Roll',startup:30,end:52,range:191,damage:12,push:94,stun:21,step:725,lift:10},
  monuments:{startup:ULT_START,end:91,range:0,damage:0,push:0,stun:0,step:0,super:true},
  stoneDrop:{damage:13,push:9,stun:20,super:true},
  stoneFinal:{damage:19,push:160,stun:30,lift:11,super:true},
  cashSlap:{startup:17,end:42,range:318,damage:14,push:106,stun:21,step:94},
  cashKick:{startup:10,end:32,range:268,damage:10,push:98,stun:17,step:38},
  coin:{name:'Coin Toss',startup:14,end:43,range:0,damage:12,push:70,stun:18,step:0,shot:true,reach:940},
- payday:{name:'Payday Rush',startup:19,end:47,range:239,damage:13,push:118,stun:20,step:365,lift:8},
+ payday:{name:'Payday Rush',startup:19,end:47,range:239,damage:16,push:118,stun:20,step:365,lift:8},
  allIn:{startup:ULT_START,end:48,range:0,damage:0,push:0,stun:0,step:0,super:true},
 
  keyboard:{startup:17,end:42,range:318,damage:14,push:94,stun:21,step:94},
  crossKick:{startup:10,end:32,range:268,damage:10,push:80,stun:16,step:38},
- crucifix:{name:'Holy Cross',startup:15,end:44,range:0,damage:12,push:82,stun:20,step:0,shot:true,reach:950},
- xRush:{name:'Cross Rush',startup:19,end:46,range:237,damage:12,push:114,stun:21,step:378,lift:8},
+ crucifix:{name:'Holy Cross',startup:15,end:44,range:0,damage:13,push:82,stun:20,step:0,shot:true,reach:950},
+ xRush:{name:'Cross Rush',startup:19,end:46,range:237,damage:15,push:114,stun:21,step:378,lift:8},
  eclipse:{startup:ULT_START,end:42,range:310,damage:30,push:33,stun:20,step:330,super:true},
  bigBoot: {startup:10,end:32,range:268,damage:10,push:150,stun:21,step:38},
  hook:   {startup:7,end:26,range:249,damage:7,push:13,stun:21,step:25},
@@ -423,14 +424,17 @@ class Match{
  }
  resolveAllIn(p,o){
   const r=rollAllIn(this.rng),target=r.self?p:o;
-  if(!r.self&&this.intercept(target)){
+  const evaded=!r.self&&this.evades(target);
+  const reduction=evaded||r.self?0:this.useWard(target);
+  // A ward charge still catches the special non-damage rolls (stun or instant KO).
+  if(evaded||reduction&&!r.damage){
    p.payout={...r,detail:'Blocked',life:94};p.show=0;return;
   }
   const prior=target.hp;
   // All In changes HP directly, independent of range, guard or shield.
   if(r.heal&&target.hp>0)target.hp=Math.min(target.maxHp,target.hp+r.heal);
   if(r.key==='jackpot')target.hp=0;
-  if(r.damage)target.hp=Math.max(0,target.hp-r.damage);
+  if(r.damage)target.hp=Math.max(0,target.hp-Math.max(0,r.damage-reduction));
   const change=target.hp-prior;
   if(!r.self&&(change<0||r.stun))this.recordHit(p,p.cast,false,-change);
   target.trail=Math.max(target.trail,target.hp);
@@ -521,7 +525,7 @@ class Match{
   if(p.move){
    const m=techniques[p.move];p.age++;
    if((p.move==='hotcake'||p.move==='sanctuary')&&p.age<=10){
-    const retreat=Math.min((11-p.age)*4,Math.max(0,1190-Math.abs(o.x-p.x)));
+    const retreat=Math.min((11-p.age)*(p.move==='hotcake'?5:4),Math.max(0,1190-Math.abs(o.x-p.x)));
     p.x-=p.face*retreat;
    }
    if(m.super&&p.age===m.startup)this.emit('release',p,p.move);
@@ -581,7 +585,7 @@ class Match{
   s.landed++;if(skill)s.skills++;
  }
  hit(p,o,move,cast=p.cast,skill=p.skillCast){
-  if(this.intercept(o))return;
+  if(this.evades(o))return;
   const m=techniques[move],b=o.block;
   const current=p.move===move&&cast===p.cast;
   const power=current&&p.route?routePower(move,p.route):m.damage;
@@ -590,7 +594,9 @@ class Match{
   const bonus=m.super?0:skill?2*(p.items[1]-o.items[3]):p.items[0];
   const damage=scaledDamage(Math.max(1,base+bonus),o.stun?p.combo:0);
   const raw=b?(move==='fivefold'||move==='lastCut'?1:move==='stoneDrop'?2:move==='stoneFinal'?3:move==='thunder'?2:move==='echo'?4:m.super?7:m.damage>=11?1:0):damage;
-  const absorbed=Math.min(raw,o.barrier),dmg=Math.min(o.hp,raw-absorbed);
+  const absorbed=Math.min(raw,o.barrier);
+  const remaining=raw-absorbed;
+  const dmg=Math.min(o.hp,Math.max(0,remaining-(remaining>0?this.useWard(o):0)));
   o.barrier-=absorbed;
   o.hp=Math.max(0,o.hp-dmg);
   if(b){this.stats[o.i].blocks++;this.stats[p.i].damage+=dmg}
@@ -647,14 +653,16 @@ class Match{
   this.stop=Math.max(this.stop,impactStop(move,b));this.emit(b?'guard':'hit',o,move);
  }
  // Only resolved impacts spend a charge. One impact cannot hit the ward and its owner.
- intercept(o){
+ evades(o){
   if(o.move==='seismic'&&o.age<=techniques.seismic.startup)return true;
   if(o.age<=10&&['sanctuary','hotcake','pickpocket'].includes(o.move))return true;
-  if(!o.ward)return false;
+  return false;
+ }
+ useWard(o){
+  if(!o.ward)return 0;
   o.ward.flash=10;
   if(!--o.ward.hp)o.ward=null;
-  this.stats[o.i].blocks++;this.emit('guard',o,'lantern');
-  return true;
+  return 4;
  }
  updateWard(owner){
   const w=owner.ward;
@@ -897,7 +905,7 @@ class Arena {
    if(!p){
     clearTimeout(timer);
     const reject=msg=>{done=true;drop(ws,msg)};
-    if(m.t!=='join'||m.v!==14)return reject('Refresh the game to join.');
+    if(m.t!=='join'||m.v!==15)return reject('Refresh the game to join.');
     if(creating){
      if(this.code)return reject('Code busy. Create again.');
     }else if(this.closed||!this.host)return reject('Room not found or expired.');
