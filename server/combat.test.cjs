@@ -182,7 +182,7 @@ for(const [id,book] of Object.entries(expected))for(const block of [false,true])
  assert.deepEqual(out,[key]);assert.equal(g.stats[0].attacks,1);
  assert.equal(g.stats[0].skills,Number(!block),id);
  assert.equal(b.hp,150-(block?Number(m.damage>=11):m.damage),id);
- if(id==='rappy'){assert.equal(b.power,block?50:40.1);assert.equal(a.power,block?0:15.85)}
+ if(id==='rappy'){assert.equal(b.power,block?50:41);assert.equal(a.power,block?0:17.5)}
  if(id==='julz')assert(a.x<b.x-380)
 }
 {
@@ -191,7 +191,7 @@ for(const [id,book] of Object.entries(expected))for(const block of [false,true])
  const slot=2,m=techniques[expected[id][slot]];
  g.advance([{press:['skill'+(slot+1)]},{}]);
  for(let f=1;f<m.startup+5;f++){b.y=185;b.vy=0;step()}
- assert.equal(b.hp,135)
+ assert.equal(b.hp,138)
 }
 console.log('PASS cooldown, interruption, frozen frames, new damage, guard, anti-air and meter transfer')
 // Drive the guide sequences through the real input mask. Guard from the
@@ -225,7 +225,7 @@ for(const [id,path] of Object.entries(examples))for(const side of [0,1])for(cons
  assert.deepEqual(out,['jab','cross','rising','whirlwind','moonSlash','fivefold']);
  assert.equal(a.uses,1);assert(g.stats[1].blocks>0,'the ultimate still has counterplay')
 }
-for(const [key,type,ticks] of [['rockRoll','dazed',36],...['pickpocket','moonSlash','roar','crucifix'].map(k=>[k,'silence',90])]){
+for(const [key,type,ticks] of [['rockRoll','dazed',24],['pickpocket','dazed',24],...['pickpocket','moonSlash','roar','crucifix'].map(k=>[k,'silence',90])]){
  for(const protection of ['none','block','shield']){
   const {g,a,b}=setup('julz');
   b.block=protection==='block';if(protection==='shield')b.barrier=100;
@@ -322,15 +322,15 @@ for(const style of Object.keys(strings)){
   g.hit(a,b,move,1,skill);return 150-b.hp
  };
  assert.equal(run('jab',0,-1,false),run('jab',-1,-1,false)+1);
- assert.equal(run('crucifix',1,-1,true),14);
- assert.equal(run('crucifix',0,3,true),10);
- assert.equal(run('crucifix',1,3,true),12);
+ assert.equal(run('crucifix',1,-1,true),15);
+ assert.equal(run('crucifix',0,3,true),11);
+ assert.equal(run('crucifix',1,3,true),13);
  assert.equal(run('crucifix',1,-1,true,true),run('crucifix',-1,-1,true,true));
  assert.equal(run('stoneFinal',0,3,false),19);
  const {g,a,b}=setup(style,0,580);a.items[4]++;b.items[5]++;
  const x=a.x;g.advance([{dir:1},{}]);assert(Math.abs(a.x-x-7.4*1.12)<.001);
  g.hit(a,b,'crucifix');assert.equal(b.silence,63);
- g.hit(a,b,'rockRoll');assert.equal(b.dazed,25);assert.equal(b.stun,25);
+ g.hit(a,b,'rockRoll');assert.equal(b.dazed,17);assert.equal(b.stun,21);
 }
 console.log('PASS intermissions, picks, accumulation, auto picks and item effects')
 {
@@ -388,7 +388,7 @@ for(const style of Object.keys(strings)){
  assert.deepEqual(a.items,[2,2,0,0,0,0]);assert.deepEqual(b.items,[0,0,0,0,2,2]);
  assert.equal(b.hp,166);
  g.hit(a,b,'jab',1,false);assert.equal(b.hp,166-techniques.jab.damage-2);
- b.stun=0;g.hit(a,b,'crucifix',2,true);assert.equal(b.hp,166-techniques.jab.damage-2-16);
+ b.stun=0;g.hit(a,b,'crucifix',2,true);assert.equal(b.hp,166-techniques.jab.damage-2-17);
  assert.equal(b.silence,44);
 }
 console.log('PASS four consecutive picks, both effects, repeated stacks and one pick per round')
@@ -430,12 +430,12 @@ for(const [id,book] of Object.entries(expected))for(const side of [0,1]){
   a.hp=100;b.power=50;step('skill3');
   if(id==='rappy'){assert.equal(a.face,-dir);assert.equal(a.x-b.x,170*dir)}
   for(let t=1;t<10;t++)step();
-  if(id==='julz'||id==='owa')assert.equal((start-a.x)*dir,220);
+  if(id==='julz'||id==='owa')assert.equal((start-a.x)*dir,id==='owa'?275:220);
   if(id==='axl'){
    while(a.age<60){
     g.hit(b,a,'crucifix');assert.equal(a.hp,100);assert.equal(a.silence,0);step()
    }
-   assert.equal(b.hp,150);step();assert.equal(b.hp,135);assert.equal(a.age,61);
+   assert.equal(b.hp,150);step();assert.equal(b.hp,138);assert.equal(a.age,61);
    while(g.stop)step();
    step();g.hit(b,a,'jab');assert.equal(a.hp,95)
   }
@@ -449,12 +449,15 @@ for(const [id,book] of Object.entries(expected))for(const side of [0,1]){
  const {g,a,b,step}=setup('cermike');
  a.hp=100;step('skill3');for(let k=1;k<=420;k++)step();
  assert.equal(a.hp,112);assert.equal(a.ward.hp,3);
- g.hit(b,a,'jab');assert.equal(a.ward.hp,2);
+ g.hit(b,a,'jab');assert.equal(a.ward.hp,2);assert.equal(a.hp,111);
+ while(g.stop||a.stun)step();
  g.shots.push({owner:1,x:a.x+25,dir:-1,y:232,move:'crucifix',travel:0});step();
- assert.equal(a.silence,0);assert.equal(a.ward.hp,1);
+ assert.equal(a.silence,90);assert.equal(a.ward.hp,1);assert.equal(a.hp,102);
+ while(g.stop||a.stun)step();
  g.shots.push({owner:1,x:a.x,dir:-1,y:20,stone:true,move:'stoneDrop',travel:15});step();
- assert.equal(a.ward,null);assert.equal(a.hp,112);assert.equal(a.stun,0);
- g.hit(b,a,'jab');assert.equal(a.hp,107);
+ assert.equal(a.ward,null);assert.equal(a.hp,93);assert(a.stun>0);
+ while(g.stop||a.stun)step();
+ g.hit(b,a,'jab');assert.equal(a.hp,88);
 }
 console.log('PASS reactive defense on both sides, attack cancels, hitstop, stun, stone timing, retreat, blink and ward charges')
 for(const map of ['random','court']){
@@ -474,6 +477,33 @@ for(const map of ['random','court']){
  }
 }
 console.log('PASS maps concealed through intro, fresh on each round, fixed map unchanged, browser and server agree')
+
+// Skill balance and status regressions, including meter caps and the Eclipse lock.
+for(const [move,power] of Object.entries({rockRoll:12,seismic:12,crucifix:13,xRush:15,payday:16,pickpocket:10}))
+ assert.equal(techniques[move].damage,power);
+for(const side of [0,1]){
+ const {a,b,g}=setup('julz',side);
+ g.hit(a,b,'jab');
+ assert.equal(a.power,3.58);assert.equal(b.power,1.95);
+ a.power=99;b.power=99;
+ g.hit(a,b,'jab');assert.equal(a.power,100);assert.equal(b.power,100);
+ a.power=b.power=0;a.shadow=120;b.uses=0;
+ g.hit(a,b,'jab');assert.equal(a.power,0);assert.equal(b.power,0);
+ const r=setup('rappy',side);
+ r.b.items[5]=1;r.g.hit(r.a,r.b,'pickpocket');
+ assert.equal(r.b.dazed,17);assert.equal(r.b.silence,63);
+ const w=setup('cermike',side);
+ w.step('skill3');w.g.rng=()=>.2;
+ w.g.resolveAllIn(w.b,w.a);
+ assert.equal(w.a.hp,86);assert.equal(w.a.ward.hp,2);
+ w.g.rng=()=>.7;w.g.resolveAllIn(w.b,w.a);
+ assert.equal(w.b.hp,138);assert.equal(w.a.ward.hp,2);
+ const o=setup('owa',side,1150);
+ o.a.x=side?1800:-200;o.b.x=o.a.x+1150*o.a.face;
+ o.step('skill3');for(let t=1;t<10;t++)o.step();
+ assert.equal(Math.abs(o.a.x-o.b.x),1190);
+}
+console.log('PASS skill tuning, Julz meter, Pickpocket status resistance, ward payout and retreat limits')
 
 // Optional matchup benchmark. Run with node server/combat.test.cjs --balance.
 // Pair identical seeds across seats. These results describe CPU play only.
