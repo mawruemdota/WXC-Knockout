@@ -139,7 +139,7 @@ for(const [id,book] of Object.entries(expected))for(const side of [0,1]){
   const start=a.x;
   cast(g,512<<i);
   assert.deepEqual(out,[move]);assert.deepEqual(a.cool,[300,480,720].map((n,j)=>i===j?n:0));
-  if(i===2&&!['owa','cermike'].includes(id))assert(a.barrier>=8);
+  if(i===2&&['tusk','marci'].includes(id))assert(a.barrier>=8);
   for(let t=0;t<120;t++)cast(g,512<<i);
   assert.deepEqual(out,[move],id+' repeated');
   if(i===1){assert(Math.abs(a.x-start)>180,id+' dash');assert(b.hp<150,id+' impact')}
@@ -175,25 +175,25 @@ for(const [id,book] of Object.entries(expected))for(const block of [false,true])
  b.power=50;
  const slot=({marci:0,owa:1,cermike:0})[id]??2,key=book[slot],m=techniques[key];
  g.advance([{press:['skill'+(slot+1)]},{guard:block}]);
- for(let f=1;f<(id==='cermike'?48:m.startup);f++)step(null,false,block);
+ for(let f=1;f<(id==='cermike'?48:id==='julz'?26:m.startup);f++)step(null,false,block);
  assert.deepEqual(out,[key]);assert.equal(g.stats[0].attacks,1);
  assert.equal(g.stats[0].skills,Number(!block),id);
  assert.equal(b.hp,150-(block?Number(m.damage>=11):m.damage),id);
  if(id==='rappy'){assert.equal(b.power,block?50:40.1);assert.equal(a.power,block?0:15.85)}
  if(id==='tusk')assert.equal(b.stun,block?0:48);
- if(id==='julz'){assert.equal(a.barrier,8);assert(a.shieldTime>100)}
+ if(id==='julz')assert(a.x<b.x-380)
 }
 for(const id of ['axl','marci']){
  const {step,g,a,b}=setup(id,0);
  const slot=id==='axl'?2:0,m=techniques[expected[id][slot]];
  g.advance([{press:['skill'+(slot+1)]},{}]);
  for(let f=1;f<m.startup+5;f++){b.y=185;b.vy=0;step()}
- assert.equal(b.hp,id==='axl'?150:137)
+ assert.equal(b.hp,id==='axl'?135:137)
 }
 console.log('PASS cooldown, interruption, frozen frames, new damage, guard, anti-air and meter transfer')
 // Drive the guide sequences through the real input mask. Guard from the
 // first impact onward so an accidental gap is a test failure.
-const examples={julz:'L213',cermike:'LLH21',axl:'23LH1',owa:'L21',marci:'2LK1',tusk:'3LH1',rappy:'L321'};
+const examples={julz:'2LH1',cermike:'LLH21',axl:'2LH1',owa:'L21',marci:'2LK1',tusk:'3LH1',rappy:'2LH1'};
 function button(id,token){
  const recipe=skillsByStyle[id][Number(token)-1];
  return recipe?512<<(Number(token)-1):
@@ -270,7 +270,7 @@ for(const interrupt of [true,false]){
 console.log('PASS guide chains on both sides and walls, ultimate windup, status locks, defense and independent timers')
 // A seventh input cannot skip the sixth hit's recovery, even with a
 // normal attack queued behind a skill or a different attack button.
-for(const [id,path] of Object.entries({tusk:'3LHLH1L',axl:'23LHL1L',julz:'L2LLH1L',cermike:'LLH21LH',owa:'L2LHL1L'})){
+for(const [id,path] of Object.entries({tusk:'3LHLH1L',axl:'2LHLH1L',julz:'L2LLH1L',cermike:'LLH21LH',owa:'L2LHL1L'})){
  for(const side of [0,1]){
   const {g,out}=play(id,side,path);
   assert.equal(g.stats[side].best,6);
@@ -399,3 +399,71 @@ console.log('PASS four consecutive picks, both effects, repeated stacks and one 
  }
 }
 console.log('PASS stance variant, whiff recovery and silence across all three slots')
+// Skill 3 has priority on the first unfrozen frame, from either seat.
+for(const [id,book] of Object.entries(expected))for(const side of [0,1]){
+ for(const source of ['heavy','skill2','ult','jab','dispose','frostLock','rockRoll','trade']){
+  const {a,b,g,step,out}=setup(id,side,220);
+  if(['heavy','skill2','ult'].includes(source)){
+   a.power=100;step(source);assert(a.move);
+  }else if(source==='trade'){
+   step('light');while(!g.stop)step();
+  }else g.hit(b,a,source);
+  step('skill3');while(g.stop)step();if(a.defend)step();
+  assert.equal(a.move,book[2],id+' from '+source);
+  assert(!a.stun&&!a.dazed&&!a.thrown&&!a.pendingUlt&&!a.follow&&!a.freezeKey);
+  assert.equal(a.cool[2],720);
+  if(source==='ult'){assert.equal(a.uses,1);assert.equal(a.power,0)}
+  if(source==='skill2')assert.equal(a.cool[1],479);
+  step('skill3');assert.equal(out.filter(x=>x===book[2]).length,1);
+ }
+ for(const corner of [false,true]){
+  const {a,b,g,step}=setup(id,side,200);
+  if(corner){b.x=side?-570:2170;a.x=b.x-a.face*200}
+  const start=a.x,dir=a.face;
+  a.hp=100;b.power=50;step('skill3');
+  if(id==='rappy'){assert.equal(a.face,-dir);assert.equal(a.x-b.x,170*dir)}
+  for(let t=1;t<10;t++)step();
+  if(id==='julz'||id==='owa')assert.equal((start-a.x)*dir,220);
+  if(id==='axl'){
+   while(a.age<60){
+    g.hit(b,a,'crucifix');assert.equal(a.hp,100);assert.equal(a.silence,0);step()
+   }
+   assert.equal(b.hp,150);step();assert.equal(b.hp,135);assert.equal(a.age,61);
+   while(g.stop)step();
+   step();g.hit(b,a,'jab');assert.equal(a.hp,95)
+  }
+  for(let j=0;j<60;j++)step();
+  if(id==='rappy')assert(b.power<50&&a.power>=12);
+  if(id==='julz')assert.equal(b.hp,143);
+  if(id==='owa')assert.equal(a.hp,112)
+ }
+}
+{
+ const {g,a,b,step}=setup('cermike');
+ a.hp=100;step('skill3');for(let k=1;k<=420;k++)step();
+ assert.equal(a.hp,112);assert.equal(a.ward.hp,3);
+ g.hit(b,a,'jab');assert.equal(a.ward.hp,2);
+ g.shots.push({owner:1,x:a.x+25,dir:-1,y:232,move:'crucifix',travel:0});step();
+ assert.equal(a.silence,0);assert.equal(a.ward.hp,1);
+ g.shots.push({owner:1,x:a.x,dir:-1,y:20,stone:true,move:'stoneDrop',travel:15});step();
+ assert.equal(a.ward,null);assert.equal(a.hp,112);assert.equal(a.stun,0);
+ g.hit(b,a,'jab');assert.equal(a.hp,107);
+}
+console.log('PASS reactive defense on both sides, attack cancels, hitstop, throws, stun, stone timing, retreat, blink and ward charges')
+for(const map of ['random','court']){
+ const cfg=[{style:'axl'},{style:'owa'}];
+ const g=onlineMatch(cfg,{map},51),mirror=engine.onlineMatch(cfg,{map},51);
+ let last=null;
+ for(let i=0;i<15;i++){
+  for(const sim of [g,mirror])sim.reset();
+  for(let j=0;j<95;j++){
+   assert.equal(g.phase,'intro');assert.equal(g.roundMap,last);
+   netFrame(g,0,0);engine.netFrame(mirror,0,0)
+  }
+  assert.equal(g.phase,'fight');assert.equal(g.roundMap,mirror.roundMap);
+  if(map==='random'){assert(g.roundMap);assert.notEqual(g.roundMap,last)}
+  else assert.equal(g.roundMap,null);
+  last=g.roundMap;
+ }
+}
+console.log('PASS maps concealed through intro, fresh on each round, fixed map unchanged, browser and server agree')
