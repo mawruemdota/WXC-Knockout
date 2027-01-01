@@ -25,7 +25,7 @@ const skillsByStyle={
  axl:loadout('fault','rockRoll','seismic'),
  cermike:loadout('moonSlash','whirlwind','lantern')
 };
-const shields={seismic:10,sanctuary:8,frostLock:8,pickpocket:8};
+const shields={frostLock:8};
 // Timers advance on active match frames, never on hitstop or pause.
 const COOLDOWN=[300,480,720],LINK_LIMIT=6;
 const statusMoves={
@@ -33,7 +33,7 @@ const statusMoves={
  roar:{silence:90},crucifix:{silence:90},moonSlash:{silence:90},pickpocket:{silence:90}
 };
 function available(p,slot){
- return !p.silence&&!p.cool[slot-1]&&!(slot===3&&p.style==='cermike'&&p.ward);
+ return !p.silence&&!p.cool[slot-1];
 }
 function ultReady(p){return !p.silence&&!p.shadow&&p.uses>0&&p.power>=100}
 function canSpecial(p){
@@ -43,8 +43,11 @@ function fromSkill(p){
  return p.skillCast&&canSpecial(p)&&p.age-p.hitAge<=14;
 }
 function canFinish(p){return p.combo>=2&&canSpecial(p)&&ultReady(p)}
-function resetCommand(p){p.pendingSkill=0;p.skillGuard=false}
+function resetCommand(p){p.defend=false;p.pendingSkill=0;p.skillGuard=false}
 function readCommand(p,input){
+ // Hold the edge across hitstop. The first live tick resolves it before other commands.
+ if(p.defend)return;
+ if(input?.press?.includes('skill3')&&p.hp>0&&available(p,3)){p.defend=true;return}
  if(p.stun||p.thrown||p.silence||p.capped){resetCommand(p);return}
  if(p.pendingSkill||p.pendingUlt||p.contact==='guard')return;
  const keys=input?.press;
@@ -53,7 +56,7 @@ function readCommand(p,input){
   p.follow=p.freezeKey=null;p.pendingUlt=true;return;
  }
  const slot=skillKeys.indexOf(keys[0])+1;
- if(!slot||!available(p,slot)||slot>1&&(p.y||p.takeoff))return;
+ if(!slot||slot===3||!available(p,slot)||slot>1&&(p.y||p.takeoff))return;
  if(p.move&&!p.route&&!(p.skillCast&&techniques[p.move].damage&&p.move!=='dispose'))return;
  p.pendingSkill=slot;p.skillGuard=!!input.guard;p.follow=p.freezeKey=null;
 }
@@ -169,15 +172,15 @@ const techniques={
  skyBreak:{name:'Sky Break',startup:9,end:34,range:254,damage:13,push:67,stun:28,step:65,lift:18,height:330},
  bassCharge:{name:'Bass Charge',startup:21,end:47,range:212,damage:16,push:235,stun:23,step:458},
  frostLock:{name:'Frost Lock',startup:17,end:39,range:285,damage:7,push:12,stun:48,step:49},
- sanctuary:{name:'Sanctuary',startup:10,end:32,range:293,damage:7,push:168,stun:16,step:0,radial:true},
- pickpocket:{name:'Pickpocket',startup:11,end:34,range:245,damage:7,push:30,stun:19,step:24},
- seismic:{name:'Seismic Slam',startup:20,end:46,range:380,damage:8,push:70,stun:26,step:0,lift:12,radial:true,height:42},
+ sanctuary:{name:'Cross Retreat',startup:15,end:39,range:0,damage:7,push:125,stun:16,step:0,shot:true,reach:990},
+ pickpocket:{name:'Pickpocket',startup:11,end:34,range:245,damage:7,push:30,stun:19,step:0},
+ seismic:{name:'Stone Burst',startup:61,end:88,range:380,damage:15,push:125,stun:26,step:0,lift:12,radial:true,height:280},
  moonSlash:{name:'Moon Slash',startup:15,end:42,range:0,damage:13,push:99,stun:20,step:0,shot:true,reach:820},
 
  cleave:{startup:17,end:42,range:318,damage:14,push:114,stun:19,step:94},
  lowCut:{startup:10,end:32,range:268,damage:10,push:85,stun:17,step:38},
  whirlwind:{name:'Crimson Spin',startup:16,end:41,range:280,damage:15,push:135,stun:23,step:355},
- lantern:{name:'Healing Ward',startup:18,end:40,range:0,damage:0,push:0,stun:0,step:0},
+ lantern:{name:'Healing Ward',startup:1,end:40,range:0,damage:0,push:0,stun:0,step:0},
  fivefold:{startup:ULT_START,end:ULT_START+49,range:325,damage:8,push:0,stun:12,step:0,super:true},
  lastCut:{damage:10,push:63,stun:18,super:true},
 
@@ -249,6 +252,7 @@ const categories=['Offense','Defense','Utility'];
 // Per-item copy counts persist for this match. Each charm shortens
 // the remaining duration, so repeated picks cannot invert a timer.
 const statusLength=(p,t)=>Math.max(1,Math.round(t*.7**p.items[5]));
+const arenas=['studio','rooftop','court','finals','stage'];
 class Match{
  constructor(config,emit=()=>{},rng=Math.random,rules={}){
   this.practice=rules.practice===true;
@@ -258,7 +262,14 @@ class Match{
   // One ledger per match. Projectile IDs keep late and multi-hit attacks tied to their cast.
   this.stats=[0,1].map(()=>({damage:0,attacks:0,landed:0,skills:0,blocks:0,best:0,recent:[]}));
   this.shopTime=rules.broadcast?1800:900;this.shop=null;this.stock=null;
+  this.randomArena=rules.map==='random';this.roundMap=null;
   this.round=1;this.reset();
+ }
+ startRound(){
+  this.phase='fight';
+  if(!this.randomArena||this.practice&&this.roundMap)return;
+  const pool=arenas.filter(id=>id!==this.roundMap);
+  this.roundMap=pool[Math.floor(this.rng()*pool.length)];
  }
  reset(){
   // Round transitions keep each side's stock and meter. Rematches create a new Match.
@@ -273,7 +284,7 @@ class Match{
   this.stop=0;this.phase='intro';this.delay=95;this.winner=-1;this.finished=false;this.ticks=0;
   if(this.practice){
    this.players[0].x=705;this.players[1].x=895;this.players[0].power=100;
-   this.phase='fight';this.ticks=20;this.rest=0;this.tip='Start with Light';this.dirty=false;
+   this.startRound();this.ticks=20;this.rest=0;this.tip='Start with Light';this.dirty=false;
   }
  }
  openShop(){
@@ -315,6 +326,8 @@ class Match{
   const defend=available(p,3)&&!p.move&&!p.stun&&!p.y&&!p.takeoff;
   if(!p.pendingSkill&&!p.pendingUlt&&--p.think<=0){
    p.think=10+Math.floor(r()*14);p.aiGuard=false;p.aiDir=0;
+   if(available(p,3)&&(p.stun||p.move&&!techniques[p.move].super&&o.move&&d<260)&&r()<.28)
+    return {press:['skill3']};
    if(!p.plan.length&&!p.stun&&!p.move){
     if(charging(o)&&d<222&&r()<.46)p.plan=['light'];
     else if((o.move||this.shots.some(s=>s.owner!==p.i))&&r()<.38)p.aiGuard=true;
@@ -375,7 +388,6 @@ class Match{
    move=skillsByStyle[p.style][slot-1].move;
    // Marci retains her close throw as the guarded variant of Sky Break.
    if(move==='skyBreak'&&guard&&!p.y&&!p.takeoff&&Math.abs(this.players[1-p.i].x-p.x)<=270)move='dispose';
-   if(move==='lantern'&&p.ward)return;
   }
   if(key==='ult'&&!p.shadow)move=({marci:'unleash',owa:'thunder',tusk:'walrus',julz:'eclipse',cermike:'fivefold',axl:'monuments',rappy:'allIn'})[p.style];
   if(!move||key==='ult'&&!ultReady(p))return;
@@ -391,6 +403,11 @@ class Match{
   p.fromMove=previous||viaSkill?p.move:null;p.contact=null;
   p.move=move;p.route=route;
   const m=techniques[move],rival=this.players[1-p.i];
+  if(move==='pickpocket'){
+   // Make just enough room to cross over, even with the target against a wall.
+   rival.x=clamp(rival.x,p.face<0?-400:-570,p.face>0?2000:2170);
+   p.x=rival.x+170*p.face;p.face*=-1;
+  }
   // Transfer momentum into a small, capped step. No tracking after startup,
   // no teleport, and no chase boost after the defender regains control.
   p.pursuit=0;
@@ -419,10 +436,10 @@ class Match{
   }
   this.emit('move',p,move);
  }
- interrupt(p){
+ interrupt(p,voluntary=false){
   resetCommand(p);p.pendingUlt=p.capped=false;
   const key=p.move;
-  if(charging(p)||channeling(p)){
+  if(!voluntary&&(charging(p)||channeling(p))){
    p.broken=52;p.plan=[];p.follow=null;p.show=0;
    this.emit('break',p,key);
   }
@@ -430,6 +447,9 @@ class Match{
  }
  resolveAllIn(p,o){
   const r=rollAllIn(this.rng),target=r.self?p:o;
+  if(!r.self&&this.intercept(target)){
+   p.payout={...r,detail:'Blocked',life:94};p.show=0;return;
+  }
   const prior=target.hp;
   // All In changes HP directly, independent of range, guard or shield.
   if(r.heal&&target.hp>0)target.hp=Math.min(target.maxHp,target.hp+r.heal);
@@ -460,6 +480,13 @@ class Match{
   for(const k of ['shadow','dazed','silence','stun','flash','chain','show','broken'])if(p[k]>0)p[k]--;
   if(!p.chain)p.combo=0;
   if(p.shieldTime&&!--p.shieldTime)p.barrier=0;
+  if(p.defend){
+   // Cancel any windup, held follow-up, throw or reaction. Spent meter stays spent.
+   this.interrupt(p,true);
+   p.stun=p.dazed=p.luckStun=p.vx=p.vy=p.y=p.drift=p.takeoff=p.bounce=p.flash=0;
+   p.thrown=p.reaction=null;p.plan=[];p.aiGuard=false;p.aiDir=0;
+   p.face=o.x>=p.x?1:-1;p.pendingSkill=3;
+  }
   if(p.thrown){
    // Follow an arc behind the thrower, releasing at the new ground point.
    const t=p.thrown,u=++t.age/24;
@@ -517,6 +544,10 @@ class Match{
   }
   if(p.move){
    const m=techniques[p.move];p.age++;
+   if((p.move==='hotcake'||p.move==='sanctuary')&&p.age<=10){
+    const retreat=Math.min((11-p.age)*4,Math.max(0,1190-Math.abs(o.x-p.x)));
+    p.x-=p.face*retreat;
+   }
    if(m.super&&p.age===m.startup)this.emit('release',p,p.move);
    if(p.age>0&&p.age<=m.startup&&!p.struck){
     const f=p.age/m.startup,df=1/m.startup;
@@ -535,7 +566,7 @@ class Match{
     p.show=40;this.emit('bite',p,p.move);
    }
    if(p.move==='lantern'&&p.age===m.startup){
-    p.ward={hp:3,x:clamp(p.x+96*p.face,-570,2170),age:0,flash:0,last:''};
+    p.ward={hp:3,x:clamp(p.x+96*p.face,-570,2170),age:0,flash:0};
    }
    const elapsed=p.age-m.startup;
    if(p.move==='monuments'&&elapsed>=0&&elapsed<=32&&elapsed%16===0){
@@ -579,6 +610,7 @@ class Match{
   s.landed++;if(skill)s.skills++;
  }
  hit(p,o,move,cast=p.cast,skill=p.skillCast){
+  if(this.intercept(o))return;
   const m=techniques[move],b=o.block;
   const current=p.move===move&&cast===p.cast;
   const power=current&&p.route?routePower(move,p.route):m.damage;
@@ -652,32 +684,21 @@ class Match{
   }
   this.stop=Math.max(this.stop,impactStop(move,b));this.emit(b?'guard':'hit',o,move);
  }
- // Wards live on the floor, outside the fighter collision solver. One swing
- // can hit both targets but never strips two charges over its active frames.
- wardHit(owner){
-  const w=owner.ward;
-  w.flash=10;
-  if(--w.hp===0)owner.ward=null;
+ // Only resolved impacts spend a charge. One impact cannot hit the ward and its owner.
+ intercept(o){
+  if(o.move==='seismic'&&o.age<=techniques.seismic.startup)return true;
+  if(o.age<=10&&['sanctuary','hotcake','pickpocket'].includes(o.move))return true;
+  if(!o.ward)return false;
+  o.ward.flash=10;
+  if(!--o.ward.hp)o.ward=null;
+  this.stats[o.i].blocks++;this.emit('guard',o,'lantern');
+  return true;
  }
- updateWard(owner,rival){
+ updateWard(owner){
   const w=owner.ward;
-  if(!w)return;
   if(w.flash)w.flash--;
   w.age++;
-  const m=techniques[rival.move];
-  if(m?.range&&!m.shot&&rival.y<176){
-   const t=rival.age-m.startup,gap=(w.x-rival.x)*rival.face;
-   const multi=rival.move==='fivefold'?5:rival.move==='unleash'?6:0;
-   const roll=rival.move==='rockRoll'||rival.move==='snowball';
-   const active=multi?t>=0&&t<=4*multi&&t%multi===0:
-    roll?rival.age>=(rival.move==='rockRoll'?9:12)&&t<=0:t>=0&&t<5;
-   const id=rival.cast+':'+(multi?t:0);
-   if(active&&w.last!==id&&gap>=-(m.radial||rival.move==='whirlwind'?m.range:40)&&gap<m.range+30){
-    w.last=id;this.wardHit(owner);
-   }
-  }
-  if(!owner.ward)return;
-  if(w.age%60===0&&owner.hp>0&&Math.abs(owner.x-w.x)<=360){
+  if(w.age<=360&&w.age%60===0&&owner.hp>0&&Math.abs(owner.x-w.x)<=360){
    owner.hp=Math.min(owner.maxHp,owner.hp+2);owner.trail=Math.max(owner.trail,owner.hp);
   }
  }
@@ -712,7 +733,7 @@ class Match{
    if(!this.finished&&--this.delay<=0)this.openShop();
    return;
   }
-  if(this.phase==='intro'){if(--this.delay<=0)this.phase='fight';return;}
+  if(this.phase==='intro'){if(--this.delay<=0)this.startRound();return;}
 
   if(this.stop){
    this.players.forEach((p,i)=>{
@@ -737,7 +758,7 @@ class Match{
    const gap=d>1190?1190:spacing, mid=clamp((a.x+b.x)/2,-570+gap/2,2170-gap/2);
    a.x=mid-sign*gap/2;b.x=mid+sign*gap/2;
   }
-  if(a.ward)this.updateWard(a,b);if(b.ward)this.updateWard(b,a);
+  if(a.ward)this.updateWard(a);if(b.ward)this.updateWard(b);
   // Both players' release frames are locked before resolving a trade.
   // Breaking a channel stops future strikes, never a wave already in flight.
   const released=[];
@@ -770,6 +791,7 @@ class Match{
    if((p.move==='snowball'||p.move==='rockRoll')&&!p.struck&&p.age>=(p.move==='rockRoll'?9:12)&&p.age<=m.startup&&gap>=0&&gap<m.range&&Math.abs(p.y-o.y)<165){
     p.age=m.startup;p.struck=true;this.hit(p,o,p.move);continue;
    }
+   if(p.move==='seismic'&&p.age!==m.startup)continue;
    if(m.range>0&&!m.shot&&!p.struck&&p.age>=m.startup&&p.age<m.startup+5&&(m.radial||p.move==='whirlwind'?Math.abs(gap)<m.range:gap>=0&&gap<m.range)&&Math.abs(p.y-o.y)<(m.height||165)){
     p.struck=true;this.hit(p,o,p.move);
    }
@@ -779,7 +801,6 @@ class Match{
    if(s.stone){
     const frame=++s.travel;
     s.y=805*(1-Math.min(1,frame/16)**2);
-    if(frame===16&&o.ward&&Math.abs(s.x-o.ward.x)<=105)this.wardHit(o);
     if(frame===16&&!o.thrown&&Math.abs(s.x-o.x)<=105)this.hit(this.players[s.owner],o,s.move,s.cast,s.skill);
     return frame<26;
    }
@@ -788,7 +809,6 @@ class Match{
     if(s.travel>m.reach)return false;
    }else{const speed=23;s.x+=s.dir*speed;s.travel+=speed;if(s.travel>m.reach)return false;}
    if(s.move==='coin'&&s.travel<=276)s.y-=7;
-   if(o.ward&&!s.hitWard&&Math.abs(s.x-o.ward.x)<75){s.hitWard=true;this.wardHit(o)}
    if(!o.thrown&&Math.abs(s.x-o.x)<(m.super?145:96)&&Math.abs(s.y-o.y-220)<(m.super?235:171)){
     this.hit(this.players[s.owner],o,s.move,s.cast,s.skill);return false;
    }
@@ -800,7 +820,7 @@ class Match{
   const target=clamp(1080/(Math.abs(a.x-b.x)+345),.79,.935);
   this.zoom=lerp(this.zoom,target,target<this.zoom?.29:.095);
   if(this.practice){
-   const busy=a.move||a.walk||a.y||a.takeoff||a.shadow||b.stun||b.y||this.shots.length||a.ward;
+   const busy=a.move||a.walk||a.y||a.takeoff||a.shadow||b.stun||b.y||this.shots.length||a.ward&&a.ward.age<360;
    if(busy)this.dirty=true;
    this.rest=busy||!this.dirty?0:this.rest+1;
    if(linkSource(a)&&a.age===linkEnd(a)+1&&['Wait for the hit','Hit confirmed'].includes(this.tip))
@@ -836,7 +856,6 @@ function netFrame(game,a,b){
 // One active private room per Durable Object. All authority is bound to sockets.
 // A joining client cannot choose its seat number, host status, score or result.
 const letters='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const arenas=['studio','rooftop','court','finals','stage'];
 const styles=['marci','owa','tusk','julz','rappy','axl','cermike'];
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const code6=()=>Array.from({length:6},()=>letters[random()%32]).join('');
@@ -922,7 +941,7 @@ class Arena {
    if(!p){
     clearTimeout(timer);
     const reject=msg=>{done=true;drop(ws,msg)};
-    if(m.t!=='join'||m.v!==12)return reject('Refresh the game to join.');
+    if(m.t!=='join'||m.v!==13)return reject('Refresh the game to join.');
     if(creating){
      if(this.code)return reject('Code busy. Create again.');
     }else if(this.closed||!this.host)return reject('Room not found or expired.');
@@ -1014,7 +1033,7 @@ class Arena {
    p.ready=m.ready===true;
   }else if(m.t==='start'){
    if(m.revision!==this.revision||!this.players.every(x=>x?.ready&&x.ws))return fail('Both players must be ready.');
-   this.arena=this.settings.map==='random'?arenas[random()%arenas.length]:this.settings.map;
+   this.arena=this.settings.map;
    if(!this.settings.prediction)return this.begin();
    this.phase='prediction';this.deadline=Date.now()+this.settings.prediction*1000;
   }else return;
