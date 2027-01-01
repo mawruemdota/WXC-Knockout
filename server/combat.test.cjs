@@ -70,7 +70,7 @@ for(const id of Object.keys(strings)){
  }
  assert.equal(JSON.stringify(server),JSON.stringify(local))
 }
-console.log('PASS deterministic server/client simulation, 24500 ticks')
+console.log('PASS deterministic server/client simulation, 17500 ticks')
 for(const id of Object.keys(strings))for(const side of [0,1])for(const end of ['light','heavy','alt']){
  const {g,a,b,step,hits}=setup(id,side);
  b.x=side?-570:2170;a.x=b.x-a.face*170;
@@ -125,9 +125,13 @@ for(const id of Object.keys(strings))for(const side of [0,1]){
  }
 }
 console.log('PASS',verified,'mixed paths in center and corners,',rapid,'rapid input patterns')
+const active=['owa','julz','rappy','axl','cermike'];
+assert.deepEqual(Object.keys(skillsByStyle),active);
+assert.deepEqual(Object.keys(strings).sort(),[...active].sort());
+assert.deepEqual(Function(shared+';return styles')(),active);
 const expected={
- marci:['skyBreak','rebound','protect'],owa:['roar','bassCharge','hotcake'],
- tusk:['shards','snowball','frostLock'],julz:['crucifix','xRush','sanctuary'],
+ owa:['roar','bassCharge','hotcake'],
+ julz:['crucifix','xRush','sanctuary'],
  rappy:['coin','payday','pickpocket'],axl:['fault','rockRoll','seismic'],
  cermike:['moonSlash','whirlwind','lantern']
 };
@@ -139,7 +143,6 @@ for(const [id,book] of Object.entries(expected))for(const side of [0,1]){
   const start=a.x;
   cast(g,512<<i);
   assert.deepEqual(out,[move]);assert.deepEqual(a.cool,[300,480,720].map((n,j)=>i===j?n:0));
-  if(i===2&&['tusk','marci'].includes(id))assert(a.barrier>=8);
   for(let t=0;t<120;t++)cast(g,512<<i);
   assert.deepEqual(out,[move],id+' repeated');
   if(i===1){assert(Math.abs(a.x-start)>180,id+' dash');assert(b.hp<150,id+' impact')}
@@ -161,7 +164,7 @@ for(const [id,book] of Object.entries(expected))for(const side of [0,1]){
  for(const mask of [1,4,2,16])cast(g,mask);
  assert.deepEqual(out,['jab']);assert.deepEqual(a.cool,[0,0,0]);
 }
-console.log('PASS all 21 buttons on both sides, cooldown spam, damage, dash and defense, three attack speeds and ranges');
+console.log('PASS all 15 skills on both sides, cooldown spam, damage, dash and defense, three attack speeds and ranges');
 {
  const {step,g,a,b}=setup('julz',0);
  step('light');while(!g.stop)step();
@@ -173,27 +176,27 @@ console.log('PASS all 21 buttons on both sides, cooldown spam, damage, dash and 
 for(const [id,book] of Object.entries(expected))for(const block of [false,true]){
  const {step,g,a,b,out}=setup(id,0,id==='cermike'?620:id==='owa'?540:200);
  b.power=50;
- const slot=({marci:0,owa:1,cermike:0})[id]??2,key=book[slot],m=techniques[key];
+ const slot=({owa:1,cermike:0})[id]??2,key=book[slot],m=techniques[key];
  g.advance([{press:['skill'+(slot+1)]},{guard:block}]);
  for(let f=1;f<(id==='cermike'?48:id==='julz'?26:m.startup);f++)step(null,false,block);
  assert.deepEqual(out,[key]);assert.equal(g.stats[0].attacks,1);
  assert.equal(g.stats[0].skills,Number(!block),id);
  assert.equal(b.hp,150-(block?Number(m.damage>=11):m.damage),id);
  if(id==='rappy'){assert.equal(b.power,block?50:40.1);assert.equal(a.power,block?0:15.85)}
- if(id==='tusk')assert.equal(b.stun,block?0:48);
  if(id==='julz')assert(a.x<b.x-380)
 }
-for(const id of ['axl','marci']){
+{
+ const id='axl';
  const {step,g,a,b}=setup(id,0);
- const slot=id==='axl'?2:0,m=techniques[expected[id][slot]];
+ const slot=2,m=techniques[expected[id][slot]];
  g.advance([{press:['skill'+(slot+1)]},{}]);
  for(let f=1;f<m.startup+5;f++){b.y=185;b.vy=0;step()}
- assert.equal(b.hp,id==='axl'?135:137)
+ assert.equal(b.hp,135)
 }
 console.log('PASS cooldown, interruption, frozen frames, new damage, guard, anti-air and meter transfer')
 // Drive the guide sequences through the real input mask. Guard from the
 // first impact onward so an accidental gap is a test failure.
-const examples={julz:'2LH1',cermike:'LLH21',axl:'2LH1',owa:'L21',marci:'2LK1',tusk:'3LH1',rappy:'2LH1'};
+const examples={julz:'2LH1',cermike:'LLH21',axl:'2LH1',owa:'L21',rappy:'2LH1'};
 function button(id,token){
  const recipe=skillsByStyle[id][Number(token)-1];
  return recipe?512<<(Number(token)-1):
@@ -222,7 +225,7 @@ for(const [id,path] of Object.entries(examples))for(const side of [0,1])for(cons
  assert.deepEqual(out,['jab','cross','rising','whirlwind','moonSlash','fivefold']);
  assert.equal(a.uses,1);assert(g.stats[1].blocks>0,'the ultimate still has counterplay')
 }
-for(const [key,type,ticks] of [['rockRoll','dazed',36],['frostLock','dazed',48],['rebound','dazed',36],...['pickpocket','moonSlash','roar','crucifix'].map(k=>[k,'silence',90])]){
+for(const [key,type,ticks] of [['rockRoll','dazed',36],...['pickpocket','moonSlash','roar','crucifix'].map(k=>[k,'silence',90])]){
  for(const protection of ['none','block','shield']){
   const {g,a,b}=setup('julz');
   b.block=protection==='block';if(protection==='shield')b.barrier=100;
@@ -244,8 +247,8 @@ for(const action of ['light','heavy','alt','jump','guard','walk','ult','motion']
  netFrame(g,button('julz','1'),0);assert.equal(a.cool[0],300)
 }
 {
- const {g,a,b}=setup('tusk',0,620);
- g.hit(b,a,'frostLock');a.power=100;
+ const {g,a,b}=setup('axl',0,620);
+ g.hit(b,a,'rockRoll');a.power=100;
  while(g.stop||a.dazed>1){
   g.advance([{dir:1,guard:true,press:['ult']},{}]);
   assert(!a.move&&!a.block&&!a.walk);assert.equal(a.uses,2)
@@ -270,7 +273,7 @@ for(const interrupt of [true,false]){
 console.log('PASS guide chains on both sides and walls, ultimate windup, status locks, defense and independent timers')
 // A seventh input cannot skip the sixth hit's recovery, even with a
 // normal attack queued behind a skill or a different attack button.
-for(const [id,path] of Object.entries({tusk:'3LHLH1L',axl:'2LHLH1L',julz:'L2LLH1L',cermike:'LLH21LH',owa:'L2LHL1L'})){
+for(const [id,path] of Object.entries({axl:'2LHLH1L',julz:'L2LLH1L',cermike:'LLH21LH',owa:'L2LHL1L'})){
  for(const side of [0,1]){
   const {g,out}=play(id,side,path);
   assert.equal(g.stats[side].best,6);
@@ -323,11 +326,11 @@ for(const style of Object.keys(strings)){
  assert.equal(run('crucifix',0,3,true),10);
  assert.equal(run('crucifix',1,3,true),12);
  assert.equal(run('crucifix',1,-1,true,true),run('crucifix',-1,-1,true,true));
- assert.equal(run('walrus',0,3,false),48);
+ assert.equal(run('stoneFinal',0,3,false),19);
  const {g,a,b}=setup(style,0,580);a.items[4]++;b.items[5]++;
  const x=a.x;g.advance([{dir:1},{}]);assert(Math.abs(a.x-x-7.4*1.12)<.001);
  g.hit(a,b,'crucifix');assert.equal(b.silence,63);
- g.hit(a,b,'frostLock');assert.equal(b.dazed,34);assert.equal(b.stun,34);
+ g.hit(a,b,'rockRoll');assert.equal(b.dazed,25);assert.equal(b.stun,25);
 }
 console.log('PASS intermissions, picks, accumulation, auto picks and item effects')
 {
@@ -338,6 +341,12 @@ console.log('PASS intermissions, picks, accumulation, auto picks and item effect
   const events=[];
   return {slot,events,ws:{send:data=>events.push(JSON.parse(data))}}
  });
+ for(const pick of [0,1,2,3,4]){
+  room.handle(users[0],{t:'pick',pick});assert.equal(users[0].pick,pick);
+ }
+ for(const pick of [5,6,-1,1.5]){
+  room.handle(users[0],{t:'pick',pick});assert.equal(users[0].pick,4);
+ }
  const cfg=[{style:'julz'},{style:'owa'}];
  room.phase='fight';room.frame=room.base=0;room.game=onlineMatch(cfg,{},127);
  const g=room.game;
@@ -384,8 +393,6 @@ for(const style of Object.keys(strings)){
 }
 console.log('PASS four consecutive picks, both effects, repeated stacks and one pick per round')
 {
- const {a,b,g}=setup('marci');g.advance([{guard:true,press:['skill1']},{}]);
- assert.equal(a.move,'dispose');assert.equal(a.cool[0],300);
  const w=setup('julz',0,950);
  w.step('light');w.step('skill2');for(let n=0;n<90;n++)w.step();
  assert.deepEqual(w.out,['jab']);
@@ -398,10 +405,10 @@ console.log('PASS four consecutive picks, both effects, repeated stacks and one 
   }
  }
 }
-console.log('PASS stance variant, whiff recovery and silence across all three slots')
+console.log('PASS whiff recovery and silence across all three slots')
 // Skill 3 has priority on the first unfrozen frame, from either seat.
 for(const [id,book] of Object.entries(expected))for(const side of [0,1]){
- for(const source of ['heavy','skill2','ult','jab','dispose','frostLock','rockRoll','trade']){
+ for(const source of ['heavy','skill2','ult','jab','rockRoll','trade']){
   const {a,b,g,step,out}=setup(id,side,220);
   if(['heavy','skill2','ult'].includes(source)){
    a.power=100;step(source);assert(a.move);
@@ -449,7 +456,7 @@ for(const [id,book] of Object.entries(expected))for(const side of [0,1]){
  assert.equal(a.ward,null);assert.equal(a.hp,112);assert.equal(a.stun,0);
  g.hit(b,a,'jab');assert.equal(a.hp,107);
 }
-console.log('PASS reactive defense on both sides, attack cancels, hitstop, throws, stun, stone timing, retreat, blink and ward charges')
+console.log('PASS reactive defense on both sides, attack cancels, hitstop, stun, stone timing, retreat, blink and ward charges')
 for(const map of ['random','court']){
  const cfg=[{style:'axl'},{style:'owa'}];
  const g=onlineMatch(cfg,{map},51),mirror=engine.onlineMatch(cfg,{map},51);
@@ -467,3 +474,24 @@ for(const map of ['random','court']){
  }
 }
 console.log('PASS maps concealed through intro, fresh on each round, fixed map unchanged, browser and server agree')
+
+// Optional matchup benchmark. Run with node server/combat.test.cjs --balance.
+// Pair identical seeds across seats. These results describe CPU play only.
+if(process.argv.includes('--balance')){
+ const wins=Object.fromEntries(active.map(id=>[id,0]));
+ for(const [i,a] of active.entries())for(const b of active.slice(i+1)){
+  let won=0;
+  for(let seed=500;seed<700;seed++)for(const side of [0,1]){
+   let state=0x97aa49f^Math.imul(seed+1,0x9e3779b1);
+   const rng=()=>((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296);
+   const pair=side?[b,a]:[a,b];
+   const game=new Match(pair.map(style=>({style})),()=>{},rng,{toWin:2,seconds:99});
+   for(let tick=0;tick<70000&&!game.finished;tick++)game.advance([null,null]);
+   assert(game.finished);
+   wins[pair[game.winner]]++;
+   if(game.winner===side)won++;
+  }
+  console.log(a,b,won,400-won);
+ }
+ console.log('CPU wins out of 1600 matches per fighter',wins);
+}
