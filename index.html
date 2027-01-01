@@ -1098,7 +1098,7 @@ html.handheld .netMatch.solo #netBar:has(#netAgain:not([hidden])){max-width:97cq
   <tr><td>Skill 1 · All</td><td>A S D F</td><td>← ↓ → K</td></tr>
   <tr><td>Skill 2</td><td>Motion + R</td><td>Motion + I</td></tr>
   <tr><td>Skill 3</td><td>Motion + G</td><td>Motion + L</td></tr></tbody></table>
-  <p><b>Round shop</b> · Between rounds each fighter gets 100 gold for one item. Tap a card or use F / G / R (P2 on the same keyboard uses K / L / I). Controller buttons are X / Y / B. Each category holds one item until you swap it or the match ends. At 15 seconds the game picks for you, filling empty slots first.</p>
+  <p><b>Round picks</b> · Choose one free item per fighter between rounds. Tap a card or use F / G / R (P2 on the same keyboard uses K / L / I). Controller buttons are X / Y / B. Keep every pick until the match ends. Both items in a category can work together. Extra copies stack. Each Purity Charm cuts the remaining duration by 30%. After 15 seconds the game picks for you.</p>
   <p><b>Combo timing</b> · Start with Light, Heavy or Kick and mix up to four attacks. Switch buttons after Heavy or Kick. Tap the next move during the swing or on impact. Misses and blocks stop normal chains.</p>
   <p><b>Skills</b> · Move Left, Down, Right, then tap Jab for Skill 1. Directions stay the same on both sides. For Skills 2 and 3, check Fighters for your character’s sequence and finish on the ground. Allow up to 0.45 seconds per step. Skill 1 recharges in 5 seconds, Skill 2 in 8 and Skill 3 in 12. Each timer runs independently. You can cast at range. Taking a hit interrupts the command.</p>
   <p><b>Skill combos</b> · Enter the next motion while a swing is in progress. On a hit, follow with a different skill. An offensive skill can also lead into basic attacks. After two hits, press Ultimate to start its normal windup. A block or miss prevents early recovery. After six hits you must recover.</p>
@@ -1537,7 +1537,7 @@ for(const m of Object.values(techniques)){
  if(m.end>1&&m.damage>0&&!m.super)m.end+=ATTACK_RECOVERY;
 }
 function fighter(i){
- return {i,items:[-1,-1,-1],maxHp:MAX_HP,x:i?1110:490,y:0,vy:0,vx:0,takeoff:0,drift:0,face:i?-1:1,walk:0,pace:0,hp:MAX_HP,trail:MAX_HP,power:0,uses:ULT_LIMIT,broken:0,cool:[0,0,0],dazed:0,silence:0,hitAge:0,capped:false,pendingUlt:false,
+ return {i,items:Array(GOODS.length).fill(0),maxHp:MAX_HP,x:i?1110:490,y:0,vy:0,vx:0,takeoff:0,drift:0,face:i?-1:1,walk:0,pace:0,hp:MAX_HP,trail:MAX_HP,power:0,uses:ULT_LIMIT,broken:0,cool:[0,0,0],dazed:0,silence:0,hitAge:0,capped:false,pendingUlt:false,
  command:'',commandTime:0,heldDirs:0,pendingSkill:0,cpuCommand:0,cpuWait:0,cpuSkill:0,
  payout:null,luckStun:0,shadow:0,barrier:0,shieldTime:0,thrown:null,move:'',route:'',pursuit:0,age:0,struck:false,block:false,stun:0,flash:0,combo:0,chain:0,confirmed:false,follow:null,contact:null,fromMove:null,reaction:null,bounce:0,freezeKey:null,plan:[],think:15+i*8,
  aiDir:0,aiGuard:false,call:'',show:0};
@@ -1551,8 +1551,9 @@ const GOODS=[
  {name:'Purity Charm',effect:'−30% stun & silence · +4 HP'}
 ];
 const categories=['Offense','Defense','Utility'];
-const hasGear=(p,id)=>p.items[id>>1]===id;
-const statusLength=(p,t)=>hasGear(p,5)?Math.round(t*.7):t;
+// Per-item copy counts persist for this match. Each charm shortens
+// the remaining duration, so repeated picks cannot invert a timer.
+const statusLength=(p,t)=>Math.max(1,Math.round(t*.7**p.items[5]));
 class Match{
  constructor(config,emit=()=>{},rng=Math.random,rules={}){
   this.practice=rules.practice===true;
@@ -1572,7 +1573,7 @@ class Match{
    power:this.practice?0:(previous?.[i].power??0)}));this.shots=[];this.timer=this.seconds*60;this.cam=800;this.zoom=.935;
   if(previous)for(const p of this.players){
    p.items=previous[p.i].items.slice();
-   p.hp=p.trail=p.maxHp=MAX_HP+(hasGear(p,2)?10:0)+(p.items[2]>=0?4:0);
+   p.hp=p.trail=p.maxHp=MAX_HP+10*p.items[2]+4*(p.items[4]+p.items[5]);
   }
   this.stop=0;this.phase='intro';this.delay=95;this.winner=-1;this.finished=false;this.ticks=0;
   if(this.practice){
@@ -1581,17 +1582,17 @@ class Match{
   }
  }
  openShop(){
-  // Mirror the stock for empty slots. Alternate the two items to avoid
-  // repeated rolls. An occupied slot always offers the other item.
+  // Offer the less collected item in each pair. Break ties using the
+  // same rotating stock for both players, including after both are owned.
   if(!this.stock)this.stock=categories.map((_,j)=>2*j+Number(this.rng()>=.5));
   else this.stock=this.stock.map(id=>id^1);
-  const offers=this.players.map(p=>p.items.map((id,j)=>id<0?this.stock[j]:id^1));
+  const offers=this.players.map(p=>this.stock.map(id=>p.items[id]>p.items[id^1]?id^1:id));
   this.phase='shop';this.stop=0;
   this.shop={offers,picks:[-1,-1],time:this.shopTime,reveal:0};
  }
  autoBuy(i){
-  const open=[0,1,2].filter(j=>this.players[i].items[j]<0);
-  const pool=open.length?open:[0,1,2];
+  const held=this.shop.offers[i].map(id=>this.players[i].items[id]);
+  const pool=[0,1,2].filter(j=>held[j]===Math.min(...held));
   return pool[Math.floor(this.rng()*pool.length)];
  }
  shopStep(inputs){
@@ -1609,7 +1610,7 @@ class Match{
   for(const i of [0,1]){
    if(s.picks[i]<0)s.picks[i]=this.autoBuy(i);
    const j=s.picks[i];
-   this.players[i].items[j]=s.offers[i][j];
+   this.players[i].items[s.offers[i][j]]++;
   }
   s.reveal=120;
  }
@@ -1801,7 +1802,7 @@ class Match{
     if(!p.move){
      p.block=!!input.guard&&!p.takeoff&&!p.y&&p.vy===0;
      p.walk=p.block||p.takeoff||p.y?0:(input.dir||0);
-     p.x+=p.walk*7.4*(hasGear(p,4)?1.12:1);p.pace+=p.walk*.18;
+     p.x+=p.walk*7.4*(1+.12*p.items[4]);p.pace+=p.walk*.18;
     }
    }else{
     const pending=p.follow;
@@ -1898,7 +1899,7 @@ class Match{
   const power=current&&p.route?routePower(move,p.route):m.damage;
   const base=p.shadow&&!m.super?Math.round(power*SHADOW_DAMAGE):power;
   // Gear never buffs ultimates, chip, healing or ward damage.
-  const bonus=m.super?0:skill?(hasGear(p,1)?2:0)-(hasGear(o,3)?2:0):hasGear(p,0)?1:0;
+  const bonus=m.super?0:skill?2*(p.items[1]-o.items[3]):p.items[0];
   const damage=scaledDamage(Math.max(1,base+bonus),o.stun?p.combo:0);
   const raw=b?(move==='fivefold'||move==='lastCut'?1:move==='stoneDrop'?2:move==='stoneFinal'?3:move==='thunder'?2:move==='echo'?4:move==='unleash'?1:move==='pulseHit'?4:m.super?7:m.damage>=11?1:0):damage;
   const absorbed=Math.min(raw,o.barrier),dmg=Math.min(o.hp,raw-absorbed);
@@ -3948,6 +3949,19 @@ function gearIcon(id,x,y,size){
  rect(c,itemColors[id>>1],x,y+size-3,size,3);
  c.restore();
 }
+function gearRow(p,x,y,size,dir=1){
+ let offset=0;
+ p.items.forEach((copies,id)=>{
+  if(!copies)return;
+  const left=x+dir*offset;
+  gearIcon(id,left,y,size);
+  if(copies>1){
+   rect(c,'#031322f5',left+size*.24,y+size*.49,size*.8,size*.52);
+   textAt('×'+copies,left+size*.64,y+size*.94,size*.52,'white','center',false,size*.76);
+  }
+  offset+=size+4;
+ });
+}
 // A shop ballot never replaces the match prediction or its award list.
 const counter=(()=>{
  let ballot=null;
@@ -4008,7 +4022,7 @@ const counter=(()=>{
  });
  function draw(){
   const s=match.shop,cast=isCast(),done=!!s.reveal,demo=cast&&studio.isDemo();
-  const top=done?'Items equipped':cast?'Item vote':'Round shop';
+  const top=done?'Items equipped':cast?'Item vote':'Pick an item';
   rect(c,grad(c,0,900,'#00101bed','#041224ea','#010b15fa'),0,0,1600,900);
   textAt('Round '+(match.round+1),62,95,43,'#65ffdc','left');
   textAt(top,800,113,68,'#fff');
@@ -4027,11 +4041,13 @@ const counter=(()=>{
    rect(c,tone+'30',7,154,112,86);
    portrait(c,f,7,154,112,92,1);c.restore();
    textAt('P'+(i+1),139,213,42,tone,'left');
-   textAt(title,199,214,51,'#fff','left',true,294);
-   const right=done&&cast&&!total?'Auto pick':done?'Equipped':cast?total+(total===1?' vote':' votes'):choice>=0?'Locked':human?'100 G':net.live()?'100 G':'CPU';
+   const fighter=match.players[i],held=fighter.items.some(Boolean);
+   textAt(title,199,held?190:214,held?38:51,'#fff','left',true,294);
+   gearRow(fighter,199,196,40);
+   const right=done&&cast&&!total?'Auto pick':done?'Equipped':cast?total+(total===1?' vote':' votes'):choice>=0?'Locked':human?'Pick one':net.live()?'Choosing':'CPU';
    textAt(right,699,211,36,choice>=0?tone:'#ffdf96','right',true,176);
    for(let j=0;j<3;j++){
-    const id=s.offers[i][j],item=GOODS[id],old=match.players[i].items[j];
+    const id=s.offers[i][j],item=GOODS[id],copies=fighter.items[id];
     const y=252+150*j,col=itemColors[j],selected=choice===j;
     const percent=total?Math.round(100*counts[j]/total):0;
     c.save();c.translate(0,y);
@@ -4040,7 +4056,7 @@ const counter=(()=>{
     rect(c,selected?tone:col,0,0,6,138);
     if(selected){c.strokeStyle=tone;c.lineWidth=4;c.strokeRect(2,2,722,134)}
     gearIcon(id,22,13,112);
-    textAt(categories[j]+(!done&&old>=0?'   /   Swap '+GOODS[old].name:''),155,34,26,col,'left',false,375);
+    textAt(categories[j]+(copies?'   /   '+(done?'Owned ×'+copies:'Stack ×'+copies+' → ×'+(copies+1)):''),155,34,26,col,'left',false,375);
     textAt(item.name,154,80,48,'#fff','left',true,365);
     textAt(item.effect,155,118,30,'#c9e2ed','left',false,391);
     if(selected&&cast&&total){textAt("Equipped",633,59,34,tone);textAt(percent+"%",633,104,35,"#fff")}
@@ -4050,9 +4066,8 @@ const counter=(()=>{
      textAt(percent+'%',630,104,35,'#ffffff');
     }else if(human&&!done){
      rect(c,'#1b3548',559,22,144,94);
-     textAt(connected?['X','Y','B'][j]:mobileTouch?'Buy':keycaps(i)[j],631,66,40,col);
-     textAt('100 G',631,103,29,'#ffdf96');
-    }else textAt('100 G',631,82,36,'#ffdf96');
+     textAt(connected?['X','Y','B'][j]:mobileTouch?'Pick':keycaps(i)[j],631,83,41,col);
+    }
     if(cast&&!done)rect(c,col,0,132,726*percent/100,6);
     c.restore();
    }
@@ -4060,10 +4075,10 @@ const counter=(()=>{
   }
   const tip=done?'Next round starts shortly':demo?'Rehearsal   /   Tap an item to simulate a vote':cast?
    (audience.online()?'Chat votes once per fighter   /   Send a new command to change your vote':'Chat offline   /   Waiting for reconnect'):
-   net.live()&&net.slot()<0?'Spectating   /   Both picks reveal together':mode.value==='auto'?'CPU shopping':
-   'Pick one item per fighter   /   A new item replaces the same category';
+   net.live()&&net.slot()<0?'Spectating   /   Both picks reveal together':mode.value==='auto'?'CPU choosing items':
+   'Pick one item per fighter   /   Keep every item until the match ends';
   textAt(tip,800,750,35,'#e6f6ff','center',false,1430);
-  if(!done)textAt(cast?'Highest vote wins   •   Random tie break   •   Auto pick if no votes':'100 gold each round   •   Auto pick when time runs out',800,792,28,'#99bdce','center',false,1330);
+  if(!done)textAt(cast?'Highest vote wins   •   Random tie break   •   Auto pick if no votes':'Extra copies stack   •   Auto pick when time runs out',800,792,28,'#99bdce','center',false,1330);
   if(paused){rect(c,'#001316cc',0,0,1600,900);textAt('Paused',800,467,114)}
  }
  return {enter,step,vote,voting,lock,key,pick,showing,draw};
@@ -4245,7 +4260,7 @@ function fighterHud(p,i){
    if(p.barrier)flag('Shield '+p.barrier,110,'#d3f9ff','#0b4059');
   }
   c.save();c.scale(side,1);
-  if(p.items.some(id=>id>=0))c.translate(0,49);
+  if(p.items.some(Boolean))c.translate(0,49);
   if(p.broken){
    poly(c,'#39111beb',[[0,242],[side*303,242],[side*282,301],[0,301]]);
    rect(c,'#ff644f',0,242,side*7,59);
@@ -4327,7 +4342,7 @@ function statsBoard(broadcast=false){
   textAt(net.live()?net.playerName(i):f.name,dir*306,net.live()?94:111,net.live()?48:64,'#fff','center',true,300);
   if(net.live())textAt(f.name,dir*306,131,30,col);
   textAt(String(wins[i]),dir*60,109,95,won?col:'#f2f7ff');
-  match.players[i].items.filter(id=>id>=0).forEach((id,j)=>gearIcon(id,dir*(686-45*j)-20,100,40));
+  gearRow(match.players[i],dir*686-20,100,40,-dir);
  }
  rect(c,'#b8ebff',-12,74,24,6);
  for(let j=0;j<labels.length;j++){
@@ -4586,10 +4601,7 @@ function callRound(){
 
 function drawHud(){
  match.players.forEach(fighterHud);
- for(const p of match.players){
-  const gear=p.items.filter(id=>id>=0);
-  gear.forEach((id,j)=>gearIcon(id,p.i?1514-49*j:42+49*j,242,44));
- }
+ for(const p of match.players)gearRow(p,p.i?1514:42,242,44,p.i?-1:1);
  poly(c,'#06121ffc',[[708,110],[892,110],[856,193],[744,193]],'#7affeb98',2);
  poly(c,'#06121ff5',[[743,193],[857,193],[843,228],[757,228]]);
  line(c,'#67ffde',4,[739,193],[861,193]);
@@ -7806,7 +7818,7 @@ const net=(()=>{
   let ws;
   try{ws=socket=new WebSocket(endpoint+(ticket?code:creating?'new':request.code))}catch{return cleanup('Connection unavailable. Try another network.')}
   const expiry=setTimeout(()=>{if(socket===ws)ws.close()},9500);
-  ws.onopen=()=>{if(ws===socket)transmit({t:'join',v:10,...request,ticket})};
+  ws.onopen=()=>{if(ws===socket)transmit({t:'join',v:11,...request,ticket})};
   ws.onerror=()=>{};
   ws.onclose=e=>{
    clearTimeout(expiry);
