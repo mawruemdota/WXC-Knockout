@@ -1067,6 +1067,46 @@ body[data-cup=fight] #result button{font:2cqw Ring;padding:.55em 1.4em}
 body[data-cup=fight] #pause{width:4.5cqw;height:3.4cqw;left:47.75%}
 body[data-side=studio][data-cup=fight][data-tools=hide]:not(.paused) :is(#result,#pause){display:none!important}
 html.ios #cupScreen input{font-size:max(16px,1.45cqw)}
+#cupBody{position:relative}
+.revealDraw{animation:drawIn .32s ease-out}
+@keyframes drawIn{from{opacity:.18;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
+.bracket .pair>div{position:relative}
+.bracket .out img{filter:grayscale(.95);opacity:.62}
+.bracket .out:after{content:"";position:absolute;left:2%;width:17%;height:.28cqw;background:#ff5965;transform:rotate(-28deg);box-shadow:0 .08cqw .25cqw #27031b}
+.knockedOut{animation:loseSlot .58s var(--lag) ease-out both}
+.knockedOut:after{animation:strikeSlot .4s calc(var(--lag) + .25s) ease-out backwards}
+.advancing{animation:winSlot 1.25s var(--lag) ease-out}
+.revealDraw .pair.now>div,.revealDraw .pair>div:not(.won,.out,.vacant){z-index:2}
+@keyframes loseSlot{0%{color:white;background:#922938}35%{transform:translateX(-.6cqw);background:#bc3a43}54%{transform:translateX(.28cqw)}100%{transform:none;background:transparent}}
+@keyframes strikeSlot{from{transform:rotate(-28deg) scaleX(0)}60%{transform:rotate(-28deg) scaleX(1.4)}}
+@keyframes winSlot{22%,50%{background:#8461209c;color:#fff5c8}100%{background:transparent}}
+.prize.defeated .goldCup{filter:grayscale(1);opacity:.55}
+.revealDraw .prize.defeated .goldCup{animation:dropCup .75s ease-out both}
+.prize.defeated b{color:#ff8289}
+@keyframes dropCup{from{transform:translateY(-3cqw);filter:none;opacity:1}65%{transform:translateY(1cqw) rotate(-11deg)}to{transform:rotate(-7deg)}}
+.cupFinale{position:absolute;inset:0 -4cqw;display:grid;place-items:center;overflow:hidden;isolation:isolate;z-index:5;cursor:pointer;background:radial-gradient(ellipse at 78% 48%,#8d5c1a 0,#3a3130 26%,transparent 53%),radial-gradient(ellipse at 18% 48%,#126b6a,#061729 57%);border-block:.18cqw solid #ffd369}
+.cupRays{position:absolute;z-index:-1;left:82%;top:50%;width:175cqw;aspect-ratio:1;translate:-50% -50%;background:repeating-conic-gradient(#ffe69d19 0deg 6deg,transparent 7deg 16deg);mask-image:radial-gradient(closest-side,#000,transparent)}
+.champStage{width:95%;display:grid;grid-template-columns:25% 50% 25%;align-items:center;justify-items:center}
+.winnerPose{width:100%;height:35cqw;object-fit:contain;filter:drop-shadow(0 1cqw 1cqw #00101dcc)}
+.champStage .goldCup{height:23cqw;width:23cqw;filter:drop-shadow(0 0 2cqw #ffb32984)}
+.champText{width:100%;text-align:center;text-shadow:0 .32cqw #061221}
+.champKicker{color:#71fbea;letter-spacing:.22em;font:2.15cqw Ring}
+.champText b{display:block;font:italic 11cqw/1.06 Ring;color:#ffe286;letter-spacing:-.02em;text-shadow:0 .38cqw #bd6714,0 .77cqw #431e1f}
+.champText span{display:block;font:italic 3.1cqw Ring;margin:1cqw auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.champReward{display:inline-block;padding:.4cqw 2.8cqw .55cqw;transform:skew(-9deg);background:linear-gradient(110deg,#ffd656,#ffefae,#ffc03d);color:#291c0c;font:2.7cqw Ring;text-shadow:none}
+.celebrate{animation:champShow 4s .8s both}
+.celebrate .cupRays{animation:spinRays 6s linear}
+.celebrate .goldCup{animation:liftCup .85s .87s both}
+.celebrate .champText{animation:champStamp .52s 1.06s both}
+.celebrate .winnerPose{animation:champEnter .58s .91s both}
+.celebrate i{position:absolute;top:-4%;height:1.16cqw;width:.48cqw;pointer-events:none;animation:shower linear both}
+@keyframes shower{from{transform:translateY(-2cqw) rotate(0)}to{transform:translate(var(--drift),45cqw) rotate(650deg) rotateY(820deg)}}
+@keyframes champShow{0%,100%{opacity:0}7%,91%{opacity:1}}
+@keyframes spinRays{to{transform:rotate(85deg)}}
+@keyframes liftCup{0%{opacity:0;transform:translateY(12cqw) scale(.55)}65%{opacity:1;transform:translateY(-1.1cqw) scale(1.1)}100%{transform:none}}
+@keyframes champStamp{0%{opacity:0;transform:scale(1.4)}68%{opacity:1;transform:scale(.95)}100%{transform:none}}
+@keyframes champEnter{from{opacity:0;transform:translateX(-12cqw)}to{opacity:1;transform:none}}
+
 </style>
 </head>
 <body class="loading">
@@ -1250,7 +1290,7 @@ html.ios #cupScreen input{font-size:max(16px,1.45cqw)}
   <tr><td>Mixed launcher</td><td>G H F H</td><td>L ; K ;</td></tr>
   <tr><td>Launcher</td><td>F F H</td><td>K K ;</td></tr></tbody></table>
   <p><b>Round picks</b> · Choose one free item per fighter between rounds. Tap a card or use F / G / H (P2 on the same keyboard uses K / L / ;). Controller buttons are X / Y / B. Keep every pick until the match ends. Both items in a category can work together. Extra copies stack. Each Purity Charm cuts the remaining duration by 30%. After 15 seconds the game picks for you.</p>
-  <p><b>Attacks</b> · Light strikes fastest up close. Medium reaches farther. Heavy has the longest reach and windup. Mix up to four hits, changing buttons after Medium or Heavy.</p>
+  <p><b>Attacks</b> · Light strikes fastest up close. Medium reaches farther. Heavy has the longest reach and windup. It hits through guard, including heavy launchers. Mix up to four hits, changing buttons after Medium or Heavy.</p>
   <p><b>Skills</b> · Tap S1 for damage, S2 to move and hit, or S3 for defense. Each recharges separately in 5, 8 and 12 seconds respectively. Use S2 on the ground. Tap S3 even mid-attack, in the air or while taking hits.</p>
   <p><b>Combos</b> · Tap the next button as your hit lands. A block or miss stops the chain. Try S2, Light, Heavy, S1. After two hits you can start your ultimate. Its windup can still be interrupted.</p>
   <p><b>Stun and silence</b> · S3 can break stun unless you are silenced. Silence locks skills and ultimates for 1.5 seconds. You can still move, guard and use normal attacks after the hit reaction. Block the hit to avoid either effect.</p>
@@ -1262,7 +1302,7 @@ html.ios #cupScreen input{font-size:max(16px,1.45cqw)}
   <p><b>Cermike</b> · Moon Slash fires a crescent. Crimson Spin cuts in both directions. Healing Ward reduces each of the next three hits by up to 4 damage and heals up to 12 HP nearby. Fivefold Flash lands five aerial cuts and finishes behind the rival.</p>
   <p><b>Axl</b> · Stone Burst turns Axl to stone for one second, then blasts nearby rivals. Fault Line pushes your rival away. Boulder Roll launches and stuns for 0.4 seconds. Monument Fall drops three stone copies of Axl.</p>
   <p><b>Rappy</b> · Pickpocket blinks behind a rival, steals meter, stuns for 0.4 seconds and silences for 1.5 seconds. Coin Toss works at range. Payday Rush launches your rival. All In rolls a random outcome, including a 1 in 1,000 instant round KO. See Fighters for the odds.</p>
-  <p><b>Julz</b> · Cross Retreat steps back and throws a cross. Holy Cross fires a projectile. Cross Rush dashes forward. Julz gains 30% more meter from dealing and taking damage. Eclipse opens with a strike, then grants 75% more attack damage for 8 seconds. Guard still works.</p>
+  <p><b>Julz</b> · Cross Retreat moves Julz back up to 440 units and throws a cross. Holy Cross fires a projectile. Cross Rush dashes forward. Julz gains 30% more meter from dealing and taking damage. Eclipse opens with a strike, then grants 75% more attack damage for 8 seconds. Guard still works.</p>
   <p><b>Owa</b> · Bass Charge closes a gap. Roar sends a shockwave. Hotcake Break retreats up to 275 units, restores up to 12 HP and grants 10 ultimate points. Getting hit before the bite cancels recovery. Thunder Roar sends three shockwaves.</p>
   <p><b>Fighters</b> · Open the fighter guide for each move, its effects and the exact inputs on your device. Practice with the same controls you use in a match.</p>
   <p>Tap Light four times for a full attack string. Hold a direction and jump to cross over an opponent. Tap heavy in the air for a flying punch or kick. Land or take hits to charge your ultimate to 100%.</p>
@@ -1951,7 +1991,7 @@ class Match{
   if(p.move){
    const m=techniques[p.move];p.age++;
    if((p.move==='hotcake'||p.move==='sanctuary')&&p.age<=10){
-    const retreat=Math.min((11-p.age)*(p.move==='hotcake'?5:4),Math.max(0,1190-Math.abs(o.x-p.x)));
+    const retreat=Math.min((11-p.age)*(p.move==='hotcake'?5:8),Math.max(0,1190-Math.abs(o.x-p.x)));
     p.x-=p.face*retreat;
    }
    if(m.super&&p.age===m.startup)this.emit('release',p,p.move);
@@ -2012,6 +2052,9 @@ class Match{
  }
  hit(p,o,move,cast=p.cast,skill=p.skillCast){
   if(this.evades(o))return;
+  // Heavy includes the launcher at the end of a heavy-input string.
+  // Evades already resolved above. Barriers and wards still absorb damage.
+  if(heavyMoves.has(move)||move==='rising')o.block=false;
   const m=techniques[move],b=o.block;
   const current=p.move===move&&cast===p.cast;
   const power=current&&p.route?routePower(move,p.route):m.damage;
@@ -7724,7 +7767,7 @@ const net=(()=>{
   let ws;
   try{ws=socket=new WebSocket(endpoint+(ticket?code:creating?'new':request.code))}catch{return cleanup('Connection unavailable. Try another network.')}
   const expiry=setTimeout(()=>{if(socket===ws)ws.close()},9500);
-  ws.onopen=()=>{if(ws===socket)transmit({t:'join',v:15,...request,ticket})};
+  ws.onopen=()=>{if(ws===socket)transmit({t:'join',v:16,...request,ticket})};
   ws.onerror=()=>{};
   ws.onclose=e=>{
    clearTimeout(expiry);
@@ -8176,13 +8219,67 @@ const cup=(()=>{
  function pairBox(n,j){
   const g=run.rounds[n][j],active=n===run.stage&&!run.done&&j===run.j;
   const slots=[0,1].map(k=>{
-   const id=g?.pair[k],a=run.picks[id],win=g?.winner!=null&&g.winner===id;
+   const id=g?.pair[k]??run.rounds[n-1]?.[2*j+k]?.winner,a=run.picks[id],win=g?.winner!=null&&g.winner===id;
    if(id==null)return '<div class="vacant">Winner '+(n===1?'QF':'SF')+' '+(2*j+k+1)+'</div>';
-   return '<div class="'+(win?'won':g.score?'out':id||run.show?'':'you')+'">'+photo(a)+'<span>'+(run.show?'CPU 0'+(id+1):id?'CPU 0'+id:'YOU')+'</span>'+fighters[a].name+'<b>'+(g.score?g.score[k]:'')+'</b></div>';
+   return '<div class="'+(win?'won':g?.score?'out':id||run.show?'':'you')+'">'+photo(a)+'<span>'+(run.show?'CPU 0'+(id+1):id?'CPU 0'+id:'YOU')+'</span>'+fighters[a].name+'<b>'+(g?.score?g.score[k]:'')+'</b></div>';
   });
   return '<section class="pair '+(active?'now':'')+'">'+slots.join('')+'</section>';
  }
- function bracket(){
+ // Each row belongs to a seed, so mirror matches still show the correct player advancing.
+ function playResult({stage,first,last}){
+  const trees=content.querySelectorAll('.tree'),prize=content.querySelector('.prize');
+  const animate=!reducedMotion.matches&&(!run.show||studio.motion());
+  const champion=run.title||run.show&&run.done;
+  if(run.done&&!champion)prize.classList.add('defeated');
+  if(animate){
+   content.querySelector('.bracket').classList.add('revealDraw');
+   for(let j=first;j<=last;j++){
+    const pair=trees[stage].querySelectorAll('.pair')[j];
+    const win=pair.querySelector('.won'),out=pair.querySelector('.out');
+    const delay=90*(j-first);
+    pair.style.setProperty('--lag',delay+'ms');
+    win.classList.add('advancing');out.classList.add('knockedOut');
+    if(stage===2)continue;
+    const target=trees[stage+1].querySelectorAll('.pair')[j>>1].children[j%2];
+    // Use arena coordinates even when a phone has rotated the layout 90 degrees.
+    const a=win.getBoundingClientRect(),b=target.getBoundingClientRect();
+    const dx=phone.sideways()?a.top-b.top:a.left-b.left;
+    const dy=phone.sideways()?b.left-a.left:a.top-b.top;
+    target.animate([
+     {transform:'translate('+dx+'px,'+dy+'px)',opacity:0},
+     {offset:.12,opacity:1,background:'#15665f',boxShadow:'0 0 1.3cqw #54ffdb'},
+     {offset:.76,transform:'translate(0,0) scale(1.05)',background:'#11877a',boxShadow:'0 0 1cqw #54ffdb'},
+     {transform:'none',opacity:1,background:'transparent',boxShadow:'none'}
+    ],{duration:850,delay:540+delay,fill:'backwards',easing:'cubic-bezier(.28,.65,.32,1)'});
+   }
+   if(!champion)tone(run.done?270:480,run.done?90:940,.35,.055);
+  }
+  if(!champion)return;
+  const seed=run.rounds[2][0].winner,f=fighters[run.picks[seed]];
+  const banner=document.createElement('div');
+  banner.className='cupFinale'+(animate?' celebrate':'');
+  banner.setAttribute('role','status');
+  banner.innerHTML='<div class="cupRays"></div><div class="champStage"><img class="winnerPose" alt=""><div class="champText"><div class="champKicker"></div><b>Champion</b><span></span><div class="champReward"></div></div>'+icon()+'</div>';
+  banner.querySelector('.winnerPose').src=art[f.look].win.src;
+  banner.querySelector('.champKicker').textContent=(run.show?'CPU':'Solo')+' Cup  /  Grand final';
+  banner.querySelector('.champText span').textContent=(run.show?'CPU 0'+(seed+1):run.name)+' · '+f.name;
+  banner.querySelector('.champReward').textContent=run.show?'Tournament winner':'+1 Trophy';
+  if(animate){
+   // Decorative streamers use fixed paths independent of the combat RNG.
+   for(let i=0;i<56;i++){
+    const strip=document.createElement('i');
+    strip.style.cssText='left:'+(i*37%100)+'%;background:'+['#ffce50','#64ffdf','#fff1ae','#fa8655'][i%4]+';--drift:'+(i*31%24-12)+'cqw;animation-delay:'+(850+i*137%1750)+'ms;animation-duration:'+(1500+i*197%1100)+'ms';
+    banner.append(strip);
+   }
+   setTimeout(()=>{if(banner.isConnected&&visible())tone(550,1550,.55,.08)},950);
+  }
+  content.append(banner);
+  banner.onclick=()=>banner.remove();
+  // Removing an old banner never touches a newer bracket or awards another trophy.
+  setTimeout(()=>banner.remove(),animate?4900:3200);
+ }
+
+ function bracket(result){
   const show=run.show, champ=show&&run.done?run.rounds[2][0].winner:null;
   const title=show?(run.done?'Champion!':names[run.stage]+(run.stage<2?' '+(run.j+1):'')):run.title?'Champion!':run.done?'Eliminated':names[run.stage];
   heading(title,show?'Broadcast  /  CPU Cup':'Solo Cup',run.name);
@@ -8202,6 +8299,8 @@ const cup=(()=>{
    }
   }else if(run.done)action('New tournament',entry,'Profile',()=>{run=null;filter='cup';hero=-1;page=0;profileView()});
   else action('Fight '+names[run.stage],fight);
+  if(result)playResult(result);
+
  }
  function fight(){
   if(!visible()||!run||run.done||playing())return;
@@ -8227,13 +8326,14 @@ const cup=(()=>{
  }
  function nextRound(row){return Array.from({length:row.length/2},(_,i)=>({pair:[row[2*i].winner,row[2*i+1].winner]}))}
  function step(){
-  if(!run?.show)return false;
+  if(!run)return false;
+  if(playing()&&match.finished&&loop>=315){advance();return true}
+  if(!run.show)return false;
   if(visible()&&run.wait&&!run.hold){
    if(!--run.wait)fight();
    else $('cupAction').textContent='Next match · '+Math.ceil(run.wait/60);
    return true;
   }
-  if(playing()&&match.finished&&loop>=315){advance();return true}
   return false;
  }
  function label(i,f){
@@ -8243,13 +8343,14 @@ const cup=(()=>{
  function advance(){
   if(!playing()||!match.finished)return;
   finish();run.fight=null;
+  const result={stage:run.stage,first:run.j,last:run.show?run.j:run.rounds[run.stage].length-1};
   const row=run.rounds[run.stage];
   if(run.show){
    if(!run.done&&++run.j===row.length){
     run.stage++;run.j=0;
     run.rounds[run.stage]=nextRound(row);
    }
-   setup(false);bracket();return;
+   setup(false);bracket(result);return;
   }
   const current=run;let j=1,sim;
   setup(false);heading('Updating bracket','Solo Cup',run.name);
@@ -8268,7 +8369,7 @@ const cup=(()=>{
     run.stage++;
     run.rounds[run.stage]=nextRound(row);
    }
-   bracket();
+   bracket(result);
   }
   setTimeout(progress,0);
  }
@@ -8316,12 +8417,16 @@ const cup=(()=>{
   list[current<0?0:(current+d+list.length)%list.length]?.focus({preventScroll:true});
  }
  function keyPress(e){
+  if((e.code==='Enter'||e.code==='Escape')&&content.querySelector('.cupFinale')){
+   e.preventDefault();content.querySelector('.cupFinale').remove();return;
+  }
   if(e.code==='Escape'){e.preventDefault();if(!e.repeat)back();return}
   if(e.target.matches?.('input,select'))return;
   if(e.code.startsWith('Arrow')){e.preventDefault();move(['ArrowLeft','ArrowUp'].includes(e.code)?-1:1)}
   if(e.code==='Enter'&&!screen.contains(e.target)){e.preventDefault();if(!e.repeat&&!$('cupAction').hidden)$('cupAction').click()}
  }
  function pad(edge){
+  if((edge(8)||edge(9)||edge(10))&&content.querySelector('.cupFinale')){content.querySelector('.cupFinale').remove();return}
   if(edge(8))back();
   else if(edge(0)||edge(11))move(-1);
   else if(edge(1)||edge(12))move(1);
@@ -8431,7 +8536,7 @@ function initGuide(){
     ['crossKick','Cross Kick','kick','kick','Strike at mid-range. In Eclipse, Claw Sweep deals 18 damage.'],
     ['crucifix','Holy Cross','skill','burst','Send a cross up to 950 units ahead to catch a retreating rival.'],
     ['xRush','Cross Rush','guard skill','dash','Dash forward from the ground and slash to lift your rival.'],
-    ['sanctuary','Cross Retreat','third skill','invoke','Step back and throw a cross that knocks your rival away.'],
+    ['sanctuary','Cross Retreat','third skill','invoke','Retreat up to 440 units and throw a cross that knocks your rival away.'],
     ['eclipse','Eclipse','ult','shadeIdle','Gain 30% more meter from damage dealt and taken. Lunge and transform after the opening strike.']
    ]}
  };
@@ -8479,11 +8584,11 @@ function initGuide(){
    sample('HLKL','Heavy opener',heavy[3],'Start with '+heavy[1]+', change to Light, then '+kick[1]+'. Tap Light for '+strings[id][3]+'.'),
    sample('HKHK','Alternating strikes',kick[3],'Alternate Heavy and Kick twice. The last strike creates space.'),
    ['finish','Four-hit combo','jab jab jab jab','flow3',strings[id].join(' → ')+'.',total('jab','cross','hook','finish')],
-   ['rising',cut?'Rising Blade':'Launcher','jab jab heavy','upper','Press Heavy on the second hit to launch your rival.',total('jab','cross','rising')],
+   ['rising',cut?'Rising Blade':'Launcher','jab jab heavy','upper','Press Heavy on the second hit to launch your rival through guard.',total('jab','cross','rising')],
    [kick[0],kick[1]+' finish','jab jab kick',kick[3],'After two hits, use '+kick[1]+' to push your rival away.',total('jab','cross',kick[0])],
   ]:[['jab',cut?'Quick Thrust':opener,'jab','flow0','Light · Fast close strike. Repeat to continue the combo.'],
       [kick[0],kick[1],'kick',kick[3],'Medium · Mid-range strike. Follow with Light or Heavy.'],
-      [heavy[0],heavy[1],'heavy',heavy[3],'Heavy · Longest reach. The delayed swing leaves you open on a miss.'],
+      [heavy[0],heavy[1],'heavy',heavy[3],'Heavy · Hits through guard at long range. The slow swing leaves you open on a miss.'],
       ...commands,...profile.moves.filter(m=>m[2]==='ult')];
   const touch=labels;
   const map=keys[input.value]||touch;

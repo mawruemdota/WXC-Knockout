@@ -32,7 +32,7 @@ for(const id of Object.keys(strings))for(const side of [0,1]){
    step(key,false,block);while(a.move&&g.ticks<100)step('',false,block);
    times.push(g.ticks);
   }
-  assert.ok(times[0]<times[1]&&times[1]<times[2],id+' '+key+' '+times)
+  assert.ok((key==='heavy'?times[0]===times[1]:times[0]<times[1])&&times[1]<times[2],id+' '+key+' '+times)
  }
  for(const distance of [173,950]){
   const {g,a,b,out,step}=setup(id,side,distance);
@@ -121,7 +121,8 @@ for(const id of Object.keys(strings))for(const side of [0,1]){
  for(const key of ['heavy','alt']){
   const {step,hits}=setup(id,side);
   for(let t=0;t<95;t++)step(key,false,hits.length>0);
-  assert.equal(hits.length,1,'Repeated '+key+' did not leave a guard window for '+id)
+  if(key==='heavy')assert(hits.length>=2,'Guard should not stop repeated heavies for '+id);
+  else assert.equal(hits.length,1,'Repeated '+key+' did not leave a guard window for '+id)
  }
 }
 console.log('PASS',verified,'mixed paths in center and corners,',rapid,'rapid input patterns')
@@ -178,12 +179,12 @@ for(const [id,book] of Object.entries(expected))for(const block of [false,true])
  b.power=50;
  const slot=({owa:1,cermike:0})[id]??2,key=book[slot],m=techniques[key];
  g.advance([{press:['skill'+(slot+1)]},{guard:block}]);
- for(let f=1;f<(id==='cermike'?48:id==='julz'?26:m.startup);f++)step(null,false,block);
+ for(let f=1;f<(id==='cermike'?48:id==='julz'?35:m.startup);f++)step(null,false,block);
  assert.deepEqual(out,[key]);assert.equal(g.stats[0].attacks,1);
  assert.equal(g.stats[0].skills,Number(!block),id);
  assert.equal(b.hp,150-(block?Number(m.damage>=11):m.damage),id);
  if(id==='rappy'){assert.equal(b.power,block?50:41);assert.equal(a.power,block?0:17.5)}
- if(id==='julz')assert(a.x<b.x-380)
+ if(id==='julz')assert.equal(b.x-a.x,640)
 }
 {
  const id='axl';
@@ -430,7 +431,7 @@ for(const [id,book] of Object.entries(expected))for(const side of [0,1]){
   a.hp=100;b.power=50;step('skill3');
   if(id==='rappy'){assert.equal(a.face,-dir);assert.equal(a.x-b.x,170*dir)}
   for(let t=1;t<10;t++)step();
-  if(id==='julz'||id==='owa')assert.equal((start-a.x)*dir,id==='owa'?275:220);
+  if(id==='julz'||id==='owa')assert.equal((start-a.x)*dir,id==='owa'?275:440);
   if(id==='axl'){
    while(a.age<60){
     g.hit(b,a,'crucifix');assert.equal(a.hp,100);assert.equal(a.silence,0);step()
@@ -525,3 +526,34 @@ if(process.argv.includes('--balance')){
  }
  console.log('CPU wins out of 1600 matches per fighter',wins);
 }
+
+for(const style of Object.keys(strings))for(const side of [0,1]){
+ for(const [route,damage] of [['H',14],['LLH',16],['KHLH',16]]){
+  const {g,a,b}=setup(style,side),move=basicMove(style,route);
+  a.move=move;a.route=route;a.cast=1;b.block=true;
+  g.hit(a,b,move);
+  assert.equal(b.hp,150-damage);
+  assert.equal(a.contact,'hit');assert(!b.block&&b.stun>0);
+  assert.equal(g.stats[1-side].blocks,0);assert.equal(g.stats[side].landed,1);
+  assert(a.power>0&&b.power>0);
+ }
+ for(const route of ['K','L','LLLL']){
+  const {g,a,b}=setup(style,side);
+  b.block=true;g.hit(a,b,basicMove(style,route));
+  assert.equal(g.stats[1-side].blocks,1);
+ }
+ const {g,a,b}=setup(style,side);
+ b.barrier=10;b.block=true;g.hit(a,b,basicMove(style,'H'));
+ assert.equal(b.hp,146);assert.equal(b.barrier,0);
+}
+for(const side of [0,1]){
+ const {a,b,step}=setup('julz',side,1100);
+ a.x=side?1800:-200;b.x=a.x+a.face*1100;
+ step('skill3');for(let t=1;t<10;t++)step();
+ assert.equal(Math.abs(b.x-a.x),1190);
+ const corner=setup('julz',side);corner.a.x=side?2150:-550;
+ corner.b.x=corner.a.x+corner.a.face*200;
+ corner.step('skill3');for(let t=1;t<10;t++)corner.step();
+ assert.equal(corner.a.x,side?2170:-570);
+}
+console.log('PASS heavy guard bypass, light and medium guard, barrier, retreat spacing and arena limits')

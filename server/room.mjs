@@ -525,7 +525,7 @@ class Match{
   if(p.move){
    const m=techniques[p.move];p.age++;
    if((p.move==='hotcake'||p.move==='sanctuary')&&p.age<=10){
-    const retreat=Math.min((11-p.age)*(p.move==='hotcake'?5:4),Math.max(0,1190-Math.abs(o.x-p.x)));
+    const retreat=Math.min((11-p.age)*(p.move==='hotcake'?5:8),Math.max(0,1190-Math.abs(o.x-p.x)));
     p.x-=p.face*retreat;
    }
    if(m.super&&p.age===m.startup)this.emit('release',p,p.move);
@@ -586,6 +586,9 @@ class Match{
  }
  hit(p,o,move,cast=p.cast,skill=p.skillCast){
   if(this.evades(o))return;
+  // Heavy includes the launcher at the end of a heavy-input string.
+  // Evades already resolved above. Barriers and wards still absorb damage.
+  if(heavyMoves.has(move)||move==='rising')o.block=false;
   const m=techniques[move],b=o.block;
   const current=p.move===move&&cast===p.cast;
   const power=current&&p.route?routePower(move,p.route):m.damage;
@@ -905,7 +908,7 @@ class Arena {
    if(!p){
     clearTimeout(timer);
     const reject=msg=>{done=true;drop(ws,msg)};
-    if(m.t!=='join'||m.v!==15)return reject('Refresh the game to join.');
+    if(m.t!=='join'||m.v!==16)return reject('Refresh the game to join.');
     if(creating){
      if(this.code)return reject('Code busy. Create again.');
     }else if(this.closed||!this.host)return reject('Room not found or expired.');
